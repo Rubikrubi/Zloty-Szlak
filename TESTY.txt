@@ -1,0 +1,85 @@
+ZŁOTY SZLAK 1.1.0  •  WYNIKI TESTÓW  •  16 grudnia 2026
+
+Przeszły wszystkie 143 testy symulacji. Automat ukończył każdy z 30 poziomów na trzech stopniach trudności. W 90 próbach potrzebował jednego powrotu do chorągwi na poziomie 6 w trybie trudnym. Uruchomiono gotową aplikację Windows x64 i przetestowano wersję przeglądarkową w Chrome.
+
+KAMPANIA
+
+Program testowy odczytuje geometrię planszy i pozycje rywali. Steruje postacią poleceniami ruchu, biegu, skoku, wspinania i walki. W Chrome odtworzono te polecenia w przyspieszonym przebiegu na poziomie normalnym od wyboru bohatera do finału. Stan zdrowia, pozycje, przedmioty i postęp zmieniała gra. Po odświeżeniu strony sprawdzono 30 wyników i pięć stron wyboru rozdziałów.
+
+Tabela podaje czasy automatu w sekundach. Ostatnia kolumna pokazuje skarby zebrane w biegu na poziomie normalnym oraz łączną liczbę skarbów na planszy.
+
+Poziom                              Łatwy  Normalny    Trudny    Skarby
+1. Preria o świcie                  81,53     81,53     81,53     4 / 15
+2. Kanion Skorpionów                84,10     84,10     84,10     8 / 17
+3. Opuszczona kopalnia              89,65     89,65     90,08     9 / 15
+4. Miasteczko bandytów              94,19     94,19     94,19     4 / 16
+5. Wąwóz o zachodzie słońca         86,78     87,24     87,24    10 / 16
+6. Twierdza herszta                111,03    110,95    113,12     7 / 11
+7. Pierwszy list                    87,18     87,18     87,18     7 / 18
+8. Mosty kurierów                   93,83     93,83     93,31    12 / 17
+9. Dachy poczty                     92,86     92,87     92,41     7 / 19
+10. Poczta lotnicza                 90,17     89,76     89,76    10 / 18
+11. Nocny dyliżans                  93,35     92,88     92,53    10 / 18
+12. Blokada na trakcie             108,80    107,29    106,72     9 / 16
+13. Ślad pirytu                     87,73     87,73     87,20    11 / 19
+14. Szyb pod zegarem                95,12     95,12     95,74    15 / 22
+15. Szyb Bursztynowy                91,38     91,38     90,83    11 / 18
+16. Kamienne organy                 92,06     92,03     91,89    11 / 18
+17. Czerwony pył                    92,37     92,37     91,92    11 / 18
+18. Skarbiec pod górą              103,03    104,86    105,47     9 / 17
+19. Dworzec na wzgórzu              93,05     92,15     92,15     8 / 17
+20. Most Siedmiu Filarów            92,28     91,98     91,98    15 / 21
+21. Nocny rozładunek                90,17     90,17     89,77    11 / 20
+22. Złota zwrotnica                 95,71     95,71     95,22    11 / 20
+23. Nad przepaścią                  89,18     89,18     89,18     9 / 19
+24. Nocny peron                     99,64    102,52    102,23     7 / 14
+25. Śladami bizonów                 98,60     99,04     99,04    10 / 18
+26. Studnia bez dna                 95,76     95,70     95,70    10 / 18
+27. Dolina Sokoła                   89,62     89,62     89,62    11 / 17
+28. Rynek na palach                 93,41     93,41     93,41     5 / 19
+29. Podniebny szlak                 94,26     94,68     94,24    16 / 20
+30. Ostatni bastion                110,04    111,58    112,29    10 / 19
+
+W głównym przebiegu zebrano 288 skarbów. Pozostałe 242 sprawdzono w osobnych próbach od wejścia na boczną odnogę. Potwierdzono indywidualną dostępność wszystkich 530 skarbów, w tym 440 nowych. Test nie mierzy czasu zebrania kompletu w jednym przejściu.
+
+Sprawdzono różnice między układami terenu po pominięciu ozdób i uwzględnieniu odbicia lustrzanego. Każda trasa ma własny układ. Wszystkie próby obejmują chorągwie i metę, a na poziomach 6, 12, 18, 24 i 30 także trzy fazy walki z hersztem. Sprawdzono ekran wyników i końcową sumę gwiazdek.
+
+NOWOŚCI W WERSJI 1.1
+
+• Tropiciel występuje na wszystkich 24 nowych trasach. Testy obejmują zapowiedź ataku, lot toporka po łuku w obie strony, unik, trafienie, zderzenie z sufitem, przesłonięcie gracza ścianą oraz ograniczony zasięg ataku.
+• Trzy stopnie trudności zmieniają zdrowie, zapasy, tempo ataków, czas ostrzeżenia, prędkość pocisków i ochronę po zranieniu. Ruch bohatera i zasięg skoków są jednakowe. Sprawdzono zmianę w pauzie, restart, zapis wyboru i wpływ na poziom testowy edytora.
+• W izolowanym profilu Chrome wczytano próbne dane w formacie 1.0. Ukończenie poziomu 6 otwiera 7, samo odblokowanie szóstego nie daje tego dostępu. Starsza chorągiew bez pola trudności odtwarza pozycję i zapasy.
+• Sprawdzono nowego przeciwnika w palecie, wybór jednego z 12 teł i uruchomienie własnej planszy. Obejrzano ruchomy podest w edytorze i podczas lądowania w kampanii. Białe prowadnice i strzałki zostały usunięte.
+
+MECHANIKA I STEROWANIE
+
+• Różne wysokości skoku, tolerancja skoku po minięciu krawędzi i bufor przed lądowaniem. Drabiny, przejście przez deski, przenoszenie pasażerów, zapadanie i powrót pomostów.
+• Kolizje postaci, przeciwników i pocisków z terenem, amunicja, automatyczne przeładowanie, odliczanie dynamitu, nurkowanie sępa, zranienia, czasowa ochrona i powrót po upadku.
+• Klawiatura i mysz w uruchomionej grze. Nawigacja, ruch, bieg, skok, strzał, dynamit i pauza przez symulowany standardowy Gamepad API. Sklep otwarty w kampanii, sprawdzone koszty, zakup i odmowa zakupu.
+• Poprawiono pomijanie chorągwi podczas wysokiego skoku. Sprawdzono ponowne otwarcie strony, odzyskanie zapasów i pozycji z chorągwi oraz restart bez tego zapisu.
+• Dopasowanie menu do 960 × 540, 1024 × 768, 1366 × 768, 1920 × 1080 i 2560 × 1080. Pełny ekran oraz przełączenie bufora obrazu między 1920 × 1080 i 1280 × 720 w gotowej aplikacji.
+
+EDYTOR
+
+Sprawdzono wstawianie, zaznaczanie, kopiowanie, przenoszenie, usuwanie, historię cofania i ponawiania, parametry obiektów, nawigację, skalę i błędy plansz. Testy obejmują zapis, ponowne otwarcie, bibliotekę, duplikowanie, usuwanie, import nieprawidłowego pliku i poprawny eksport z ponownym importem. Wyeksportowany przykład „Most nad suchą rzeką” zgadza się z dokumentem edytora. Program testowy przeszedł go w 9,27 s bez utraty życia.
+
+W pełnej grze sprawdzono powrót bez utraty niezapisanych zmian zarówno przyciskiem, jak i z pauzy. Zmiany w bibliotece i gra na własnej planszy nie zmieniły kampanii. Wersję przeglądarkową sprawdzono także bez serwera przez plik HTML.
+
+OBRAZ, DŹWIĘK I WYDAJNOŚĆ
+
+Przetestowano 108 kombinacji postaci i stanów dla 9 lalek. Atlasy zawierają 84 klatki wraz z rekwizytem. Wyrenderowano osiem pełnych aranżacji oraz sprawdzono 31 efektów, osobne wyciszanie i pauzę. Album zawiera osiem plików OGG i 31 plików WAV, w tym świst toporka. Zapisano 39 zrzutów 1920 × 1080 z menu, edytora, wszystkich tras, walki z hersztem, rzutu Tropiciela i przejazdu na ruchomym pomoście.
+
+W krótkiej próbie gotowej aplikacji Windows naliczono 900 wywołań rysowania zegara HUD w ciągu 5,002 s, czyli około 180 narysowanych klatek na sekundę. Bufor gry miał 1920 × 1080, a pełnoekranowy obszar w jednostkach CSS 1536 × 864. Jest to pomiar na początku pierwszego poziomu na tym komputerze. Nie określa minimalnej płynności wszystkich scen ani liczby różnych póz lalki na sekundę.
+
+ZNANE OGRANICZENIA
+
+• Obsługę pada sprawdzono przez symulację API. Fizycznego kontrolera nie podłączano. Mapowanie może zależeć od sterownika.
+• Edytor szacuje osiągalność na podstawie skoków i zasięgu platform. Może przeoczyć trudną sekwencję albo ostrzec o przejściu wymagającym szczególnego wyczucia czasu. Ostatecznym sprawdzianem własnej trasy jest „Testuj poziom”.
+• Postęp i własne plansze są lokalne. Przeglądarka, aplikacja Windows i inne profile nie synchronizują zapisów. Tryb prywatny może usunąć dane po zamknięciu. Dźwięk w przeglądarce wymaga pierwszej interakcji.
+• Wydanie Windows x64 jest przenośne, bez podpisu cyfrowego. Platformy mobilne i sterowanie dotykowe nie były testowane.
+
+ODTWORZENIE TESTÓW ZE ŹRÓDEŁ
+
+Po npm ci wykonaj npm test, npm run test:editor oraz npm run test:audio. Pełny test partytur uruchamia node tools/puppets-check.mjs. Testy graficzne korzystają z lokalnego Chrome.
+
+Przy działającym npm run dev na porcie 5173 uruchom kolejno npm run test:campaign, npm run test:expansion, npm run test:controls i npm run test:integration. Test kampanii i rozszerzenia odświeżają pliki w screenshots. Aby przetestować działanie offline, przekaż do node tests/editor-game.mjs pełny adres lokalnego pliku dist/index.html w formacie file:///. Po npm run windows uruchom npm run test:windows. Testy przeglądarkowe i test aplikacji używają odrębnych profili.

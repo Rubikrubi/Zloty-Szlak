@@ -1,0 +1,371 @@
+import { levels, chapters, chapterSize } from './levels.js'
+import { SHOP, DIFFICULTIES } from './sim.js'
+import { path, backdrops, shadow } from './world.js'
+import { puppet } from './puppets.js'
+import { clock } from './stage.js'
+const paths = {
+  settings:
+    '<circle cx="12" cy="12" r="3.3"/><path d="M10 2h4l.7 2.8 2 .9 2.5-1.3 2.6 3.4-2.1 2.1v4.2l2.1 2.1-2.6 3.4-2.5-1.3-2 .9L14 22h-4l-.7-2.8-2-.9-2.5 1.3-2.6-3.4 2.1-2.1V9.9L2.2 7.8l2.6-3.4 2.5 1.3 2-.9Z"/>',
+  help: '<path d="M6.5 7a5.5 5.5 0 0 1 11 0c0 3.9-5.5 4-5.5 7.8M12 20v.2"/>',
+  fullscreen: '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
+  close: '<path d="m5 5 14 14m0-14L5 19"/>',
+  pause: '<path d="M8 5v14m8-14v14" stroke-width="5"/>',
+  mute: '<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
+  sound: '<path d="M2 9h4l5-5v16l-5-5H2zM15 8q4 4 0 8m3-12q8 8 0 16"/>',
+  exit: '<path d="M10 4H4v16h6m-1-8h13m-5-5 5 5-5 5"/>',
+}
+export const escapeText = (s) =>
+  String(s).replace(/[&<>"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x])
+const image = (name, cls = '') => '<img alt="" class="' + cls + '" src="' + path(name) + '">'
+const button = (id, text, style = '') =>
+  '<button data-act="' + id + '" class="plank ' + style + '">' + text + '</button>'
+const round = (id, title, cls = '', svg = id) =>
+  '<button data-act="' +
+  id +
+  '" data-tip aria-label="' +
+  title +
+  '" class="round ' +
+  cls +
+  '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  paths[svg] +
+  '</svg><span class="tip">' +
+  title +
+  '</span></button>'
+function panel(title, body, cls = '', back = true) {
+  return (
+    '<div class="veil"><section class="panel ' +
+    cls +
+    '">' +
+    (back ? round('back', 'Wróć', 'closeButton', 'close') : '') +
+    '<h1>' +
+    title +
+    '</h1>' +
+    body +
+    '</section></div>'
+  )
+}
+const back = () => '<div class="buttons">' + button('back', 'Wróć', 'teal compact') + '</div>'
+function difficulty(id, paused = false, flag = null) {
+  const { hp, ammo, dynamite } = DIFFICULTIES[id]
+  return (
+    '<div class="difficulty"><div class="choices" role="group" aria-label="Poziom trudności">' +
+    '<strong>Trudność</strong>' +
+    Object.entries(DIFFICULTIES)
+      .map(
+        ([key, mode]) =>
+          '<button class="tab" data-act="mode-' +
+          key +
+          '" aria-pressed="' +
+          (key === id) +
+          '">' +
+          mode.name +
+          '</button>',
+      )
+      .join('') +
+    '</div><p>' +
+    (paused
+      ? 'Zmiana zadziała przy ponownym starcie lub na kolejnej trasie.'
+      : flag
+        ? hp + (hp === 4 ? ' serca' : ' serc') + '  ·  Zachowujesz zapasy z chorągwi.'
+        : hp +
+          (hp === 4 ? ' serca' : ' serc') +
+          '  ·  ' +
+          ammo +
+          (ammo === 30 ? ' nabojów' : ' naboje') +
+          '  ·  ' +
+          dynamite +
+          (dynamite === 5 ? ' lasek' : ' laski') +
+          ' dynamitu') +
+    '</p></div>'
+  )
+}
+export function markup(app) {
+  const { mode, save, sim, index, kind } = app,
+    o = save.options
+  const p = sim?.player
+  const returnTitle = { test: 'Wróć do edytora', custom: 'Moje poziomy', campaign: 'Menu główne' }[kind]
+  switch (mode) {
+    case 'menu':
+      return (
+        '<div class="title-screen"><div class="title-stack"><img alt="Złoty Szlak" class="brand" src="' +
+        path('logo') +
+        '"><nav>' +
+        button('play', image('badge') + (save.unlocked > 1 || save.flag ? 'Kontynuuj' : 'Graj'), 'gold primary') +
+        button('levels', 'Wybór poziomu', 'teal') +
+        button('editor', 'Edytor poziomów') +
+        button('library', 'Moje poziomy') +
+        '</nav><div class="title-row">' +
+        round('settings', 'Ustawienia') +
+        round('help', 'Jak grać') +
+        round('mute', o.muted ? 'Włącz dźwięk' : 'Wycisz dźwięk', '', o.muted ? 'mute' : 'sound') +
+        round('fullscreen', 'Pełny ekran') +
+        (app.desktop ? round('exit', 'Zamknij grę') : '') +
+        '</div></div></div>'
+      )
+    case 'heroes':
+      return panel(
+        'Wybierz postać',
+        '<p class="sub">' +
+          (app.resumeFlag ? 'Powrót do chorągwi · ' : 'Poziom ' + (app.requested + 1) + ' · ') +
+          levels[app.requested].name +
+          '</p><div class="heroes">' +
+          ['cowboy', 'cowgirl']
+            .map(
+              (hero, i) =>
+                '<button data-act="' +
+                hero +
+                '" class="heroCard"><canvas width="470" height="584" data-hero="' +
+                hero +
+                '"></canvas><b>' +
+                (i ? 'Róża' : 'Bruno') +
+                '</b><span>' +
+                (i ? 'Kowbojka' : 'Kowboj') +
+                '</span></button>',
+            )
+            .join('') +
+          '</div>' +
+          difficulty(o.difficulty, false, app.resumeFlag) +
+          back(),
+        'selection',
+      )
+    case 'levels': {
+      const page = app.chapter ?? 0
+      const first = page * chapterSize
+      return panel(
+        'Wybór poziomu',
+        '<div class="chapterNav choices" role="group" aria-label="Rozdziały"><h2>' +
+          ['I', 'II', 'III', 'IV', 'V'][page] +
+          ' · ' +
+          chapters[page] +
+          '</h2>' +
+          chapters
+            .map(
+              (chapter, i) =>
+                '<button class="tab" data-act="chapter-' +
+                i +
+                '" aria-pressed="' +
+                (i === page) +
+                '" title="' +
+                chapter +
+                '">' +
+                (i * chapterSize + 1) +
+                '–' +
+                (i + 1) * chapterSize +
+                '</button>',
+            )
+            .join('') +
+          '</div><div class="cards">' +
+          levels
+            .slice(first, first + chapterSize)
+            .map((l, offset) => {
+              const i = first + offset
+              const locked = i >= save.unlocked,
+                r = save.results[i]
+              return (
+                '<button class="level" data-act="level-' +
+                i +
+                '" ' +
+                (locked ? 'disabled' : '') +
+                '>' +
+                image(backdrops[l.background], 'vista') +
+                '<span class="number">' +
+                (i + 1) +
+                '</span>' +
+                (locked ? image('lock', 'lock') : '') +
+                '<span class="cap">' +
+                l.name +
+                '<small>' +
+                (locked
+                  ? 'Ukończ poziom ' + i
+                  : r
+                    ? '★'.repeat(r.stars) + '  ·  ' + clock(r.time) + '  ·  ' + r.treasures + ' skarbów'
+                    : 'Gotowy do gry') +
+                '</small></span></button>'
+              )
+            })
+            .join('') +
+          '</div>' +
+          back(),
+        'atlas',
+      )
+    }
+    case 'play':
+      return (
+        round('pause', 'Pauza', 'pauseButton') +
+        (kind === 'test' ? button('leave', 'Wróć do edytora', 'compact editReturn') : '')
+      )
+    case 'pause':
+      return panel(
+        'Pauza',
+        '<p class="sub">' +
+          escapeText(sim.level.name) +
+          ' · ' +
+          DIFFICULTIES[sim.difficulty].name +
+          '</p><div class="stack">' +
+          button('resume', 'Wznów grę', 'teal') +
+          button('restart', 'Zacznij od nowa') +
+          button('settings', 'Ustawienia') +
+          button('help', 'Jak grać') +
+          button('leave', returnTitle, 'red') +
+          '</div>',
+      )
+    case 'settings': {
+      const flip = (id, text, on) =>
+        '<button data-act="opt-' +
+        id +
+        '" class="switch ' +
+        (on ? 'on' : '') +
+        '" aria-pressed="' +
+        on +
+        '">' +
+        text +
+        '</button>'
+      const volume = (id, name) =>
+        '<div class="setting"><span>' +
+        name +
+        '</span><input aria-label="' +
+        name +
+        '" type="range" min="0" max="100" step="5" data-option="' +
+        id +
+        '" value="' +
+        o[id] +
+        '"><output>' +
+        o[id] +
+        '%</output>' +
+        flip(id + 'Off', o[id + 'Off'] ? 'Włącz' : 'Wycisz', !o[id + 'Off']) +
+        '</div>'
+      const setting = (id, title, b = 'Włączone', a = 'Wyłączone') =>
+        '<div class="setting"><span>' + title + '</span>' + flip(id, o[id] ? b : a, !!o[id]) + '</div>'
+      return panel(
+        'Ustawienia',
+        '<div class="settings">' +
+          volume('music', 'Muzyka') +
+          volume('sfx', 'Efekty') +
+          setting('muted', 'Wyciszenie całości') +
+          setting('shake', 'Wstrząsy kamery') +
+          setting('particles', 'Liczba cząsteczek', 'Pełna', 'Mała') +
+          setting('hd', 'Rozdzielczość', '1920 × 1080', '1280 × 720') +
+          '<div class="setting"><span>Pełny ekran</span><button class="switch on" data-act="fullscreen">Przełącz</button></div></div>' +
+          difficulty(o.difficulty, app.fromPanel === 'pause') +
+          back(),
+        'options',
+      )
+    }
+    case 'help': {
+      const rows = [
+        ['Ruch i drabiny', 'Strzałki lub WASD', 'Lewa gałka lub krzyżak'],
+        ['Bieg', 'Przytrzymaj Shift', 'RT lub RB'],
+        ['Skok', 'Spacja', 'A'],
+        ['Zejście z pomostu', '↓ i spacja', 'Dół i A'],
+        ['Strzał', 'X lub lewy przycisk myszy', 'X'],
+        ['Dynamit', 'C', 'B'],
+        ['Sklep', 'E', 'Y'],
+        ['Pauza', 'Esc lub P', 'Start'],
+        ['Pełny ekran', 'F11', 'Przycisk w menu'],
+      ]
+      return panel(
+        'Jak grać',
+        '<table><thead><tr><th>Akcja</th><th>Klawiatura i mysz</th><th>Pad</th></tr></thead><tbody>' +
+          rows.map((r) => '<tr>' + r.map((s) => '<td>' + s + '</td>').join('') + '</tr>').join('') +
+          '</tbody></table><p>Przytrzymaj skok, żeby sięgnąć wyżej. X celuje we wroga przed tobą. Myszą wybierasz cel samodzielnie. Możesz też skoczyć na przeciwnika.</p><p>Zielona chorągiew zapisuje postęp. Za metę, połowę skarbów i przejście bez utraty życia dostaniesz po jednej gwiazdce.</p>' +
+          back(),
+        'help',
+      )
+    }
+    case 'shop':
+      return panel(
+        'Sklep na szlaku',
+        '<h2>Monety w sakiewce · ' +
+          p.coins +
+          '</h2><div class="shop-grid">' +
+          SHOP.map(
+            (a) =>
+              '<button class="merch" data-act="buy-' +
+              a.type +
+              '" ' +
+              (p.coins < a.price || (a.type === 'heart' && p.hp >= p.maxHp) ? 'disabled' : '') +
+              '>' +
+              image(a.type) +
+              '<b>' +
+              a.name +
+              '</b><span>' +
+              image('coin') +
+              a.price +
+              '</span></button>',
+          ).join('') +
+          '</div><p>Zdrowie ' +
+          p.hp +
+          ' / ' +
+          p.maxHp +
+          '　 • 　Naboje ' +
+          p.ammo +
+          '　 • 　Dynamit ' +
+          p.dynamite +
+          '</p>' +
+          back(),
+      )
+    case 'results':
+      return panel(
+        kind === 'test' ? 'Udany test!' : 'Poziom ukończony',
+        '<p class="sub">' +
+          escapeText(sim.level.name) +
+          ' · ' +
+          DIFFICULTIES[sim.difficulty].name +
+          '</p><div class="stars">' +
+          [1, 2, 3].map((n) => image('star', n > app.stars ? 'empty' : '')).join('') +
+          '</div><div class="stats">' +
+          [
+            ['Czas', clock(sim.time)],
+            ['Skarby', p.treasures + ' / ' + sim.totalTreasures],
+            ['Sekrety', p.secrets],
+            ['Powroty', sim.deaths],
+          ]
+            .map(([k, v]) => '<div><strong>' + v + '</strong>' + k + '</div>')
+            .join('') +
+          '</div><p>' +
+          (app.stars === 3
+            ? 'Trzy gwiazdki!'
+            : (p.treasures * 2 < sim.totalTreasures ? 'Zbierz co najmniej połowę skarbów. ' : '') +
+              (sim.deaths ? 'Przejdź trasę bez utraty życia.' : '')) +
+          '</p>' +
+          '<div class="buttons">' +
+          (kind === 'campaign'
+            ? button('next', index === levels.length - 1 ? 'Finał' : 'Następny poziom', 'teal compact')
+            : '') +
+          button('restart', 'Jeszcze raz', 'compact') +
+          button('leave', returnTitle, 'compact') +
+          '</div>',
+        '',
+        false,
+      )
+    case 'ending':
+      return panel(
+        'Koniec wyprawy',
+        image('badge', 'endBadge') +
+          '<h2>Szlak znów jest bezpieczny!</h2><p>Herszt pokonany! Za tobą wszystkie ' +
+          levels.length +
+          ' poziomów.<br>Wróć po brakujące skarby albo zbuduj własną przygodę.</p><div class="stats"><div><strong>' +
+          save.results.reduce((n, r) => n + (r?.stars || 0), 0) +
+          ' / ' +
+          levels.length * 3 +
+          '</strong>Gwiazdki kampanii</div></div><div class="buttons">' +
+          button('menu', 'Menu główne', 'teal compact') +
+          button('levels', 'Wybór poziomu', 'compact') +
+          '</div>',
+        '',
+        false,
+      )
+    default:
+      return ''
+  }
+}
+export function paintHeroes(t) {
+  for (const canvas of document.querySelectorAll('canvas[data-hero]')) {
+    const c = canvas.getContext('2d')
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.clearRect(0, 0, 470, 584)
+    c.translate(235, 558)
+    shadow(c, 0, 0, 276)
+    puppet(c, canvas.dataset.hero, { dir: canvas.dataset.hero === 'cowboy' ? 1 : -1, menu: true }, t, 520)
+  }
+}

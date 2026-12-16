@@ -1,0 +1,248 @@
+{
+  "name": "Most nad suchą rzeką",
+  "width": 3600,
+  "height": 720,
+  "theme": 0,
+  "background": 0,
+  "music": 0,
+  "objects": [
+    {
+      "type": "ground",
+      "x": 0,
+      "y": 560,
+      "w": 760,
+      "h": 160
+    },
+    {
+      "type": "ground",
+      "x": 1020,
+      "y": 560,
+      "w": 700,
+      "h": 160
+    },
+    {
+      "type": "ground",
+      "x": 1960,
+      "y": 520,
+      "w": 560,
+      "h": 200
+    },
+    {
+      "type": "ground",
+      "x": 2820,
+      "y": 560,
+      "w": 780,
+      "h": 160
+    },
+    {
+      "type": "fence",
+      "x": 100,
+      "y": 560
+    },
+    {
+      "type": "cactus",
+      "x": 400,
+      "y": 560
+    },
+    {
+      "type": "rock",
+      "x": 660,
+      "y": 560
+    },
+    {
+      "type": "sign",
+      "x": 248,
+      "y": 560,
+      "text": "Po diament wejdź po drabinie. Potem wskocz na ruchomy most!"
+    },
+    {
+      "type": "cactus",
+      "x": 1500,
+      "y": 560
+    },
+    {
+      "type": "start",
+      "x": 140,
+      "y": 560
+    },
+    {
+      "type": "platform",
+      "x": 420,
+      "y": 400,
+      "w": 240,
+      "h": 24
+    },
+    {
+      "type": "ladder",
+      "x": 460,
+      "y": 400,
+      "w": 60,
+      "h": 160
+    },
+    {
+      "type": "coin",
+      "x": 280,
+      "y": 480
+    },
+    {
+      "type": "coin",
+      "x": 340,
+      "y": 460
+    },
+    {
+      "type": "coin",
+      "x": 400,
+      "y": 440
+    },
+    {
+      "type": "gem",
+      "x": 580,
+      "y": 360
+    },
+    {
+      "type": "moving",
+      "x": 800,
+      "y": 480,
+      "w": 160,
+      "h": 24,
+      "range": 100,
+      "speed": 75,
+      "axis": "x"
+    },
+    {
+      "type": "coin",
+      "x": 820,
+      "y": 400
+    },
+    {
+      "type": "coin",
+      "x": 900,
+      "y": 380
+    },
+    {
+      "type": "coin",
+      "x": 980,
+      "y": 400
+    },
+    {
+      "type": "platform",
+      "x": 1120,
+      "y": 420,
+      "w": 220,
+      "h": 24
+    },
+    {
+      "type": "chest",
+      "x": 1240,
+      "y": 420
+    },
+    {
+      "type": "patrol",
+      "x": 1340,
+      "y": 560,
+      "range": 110,
+      "speed": 68,
+      "delay": 2.2
+    },
+    {
+      "type": "heart",
+      "x": 1580,
+      "y": 500
+    },
+    {
+      "type": "crumble",
+      "x": 1760,
+      "y": 460,
+      "w": 160,
+      "h": 24,
+      "delay": 0.85
+    },
+    {
+      "type": "coin",
+      "x": 1840,
+      "y": 380
+    },
+    {
+      "type": "checkpoint",
+      "x": 2040,
+      "y": 520
+    },
+    {
+      "type": "wagon",
+      "x": 2220,
+      "y": 520
+    },
+    {
+      "type": "ammo",
+      "x": 2180,
+      "y": 480
+    },
+    {
+      "type": "spikes",
+      "x": 2340,
+      "y": 480,
+      "w": 80,
+      "h": 40
+    },
+    {
+      "type": "platform",
+      "x": 2260,
+      "y": 380,
+      "w": 220,
+      "h": 24
+    },
+    {
+      "type": "coin",
+      "x": 2340,
+      "y": 320
+    },
+    {
+      "type": "coin",
+      "x": 2420,
+      "y": 320
+    },
+    {
+      "type": "moving",
+      "x": 2580,
+      "y": 460,
+      "w": 160,
+      "h": 24,
+      "range": 80,
+      "speed": 70,
+      "axis": "y"
+    },
+    {
+      "type": "gem",
+      "x": 2660,
+      "y": 320
+    },
+    {
+      "type": "scorpion",
+      "x": 3000,
+      "y": 560,
+      "range": 110,
+      "speed": 94,
+      "delay": 2.2
+    },
+    {
+      "type": "barrel",
+      "x": 3220,
+      "y": 560
+    },
+    {
+      "type": "chest",
+      "x": 3260,
+      "y": 560
+    },
+    {
+      "type": "fence",
+      "x": 3480,
+      "y": 560
+    },
+    {
+      "type": "finish",
+      "x": 3440,
+      "y": 560
+    }
+  ]
+}

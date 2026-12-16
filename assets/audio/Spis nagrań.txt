@@ -1,0 +1,50 @@
+﻿Złoty Szlak  •  Muzyka i efekty dźwiękowe
+
+Otwórz Zloty-Szlak.m3u8 w odtwarzaczu obsługującym OGG Vorbis.
+Wszystkie utwory i efekty powstały na potrzeby gry. Kod w src/audio.js
+tworzy brzmienia instrumentów bez zewnętrznych sampli i nagrań.
+
+ŚCIEŻKA DŹWIĘKOWA  •  19:19  •  OGG Vorbis, stereo, 32 kHz
+
+01  2:31   Droga na Zachód  (menu)
+02  2:23   Poranna rosa  (poziomy 1, 7, 13, 25)
+03  2:11   Ostre skały  (poziomy 2, 8, 16, 20, 27)
+04  3:06   Złota żyła  (poziomy 3, 14, 15, 26)
+05  2:02   Na rynku  (poziomy 4, 9, 19, 21, 24, 28)
+06  2:57   Ostatni promień  (poziomy 5, 10, 11, 17, 22, 23, 29)
+07  2:18   Nocna warta  (poziomy 6, 12, 18, 30)
+08  1:52   Pióro herszta  (walka z hersztem)
+
+EFEKTY  •  WAV PCM, 16 bitów, stereo, 32 kHz
+
+step.wav             Krok
+jump.wav             Skok
+land.wav             Lądowanie
+shoot.wav            Strzał
+enemyShoot.wav       Strzał bandyty
+hatchet.wav          Świst toporka
+reload.wav           Przeładowanie
+throw.wav            Rzut dynamitem
+explode.wav          Wybuch
+coin.wav             Moneta
+gem.wav              Diament
+open.wav             Otwarcie skrzyni
+chest.wav            Skarb ze skrzyni
+heart.wav            Serce
+ammo.wav             Naboje
+dynamite.wav         Dynamit
+secret.wav           Sekret
+hit.wav              Obrażenia
+enemyHit.wav         Trafienie przeciwnika
+defeat.wav           Pokonanie przeciwnika
+death.wav            Utrata życia
+respawn.wav          Powrót do gry
+checkpoint.wav       Chorągiew
+buy.wav              Zakup
+shop.wav             Sklep
+boss.wav             Pojawienie się herszta
+phase.wav            Nowa faza walki
+finish.wav           Meta
+collapse.wav         Zapadające się deski
+empty.wav            Brak zapasów
+click.wav            Przycisk menu

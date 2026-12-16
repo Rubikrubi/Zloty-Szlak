@@ -1,0 +1,49 @@
+ZŁOTY SZLAK 1.1.0
+Autorzy, pochodzenie materiałów i licencje
+
+MATERIAŁY PRZYGOTOWANE DO TEJ GRY
+
+Kod gry, kampania, edytor, oprawa dźwiękowa i projekt graficzny powstały w ramach tego projektu z pomocą Codex. Scenografie, logo, rekwizyty i arkusze póz wykonano przy użyciu wbudowanego generatora obrazów OpenAI imagegen. Teksty poleceń znajdują się w assets/prompts.json, assets/puppets/prompts.json i assets/prompts-expansion.json. Ostatni plik opisuje sześć nowych teł, Tropiciela i jego rekwizyt. Źródłowe obrazy są w assets/originals oraz assets/puppets. Narzędzia w tools przygotowują z nich atlasy i pliki do wydania.
+
+Osiem partytur, brzmienia instrumentów i efekty w src/audio.js są oryginalne. Dźwięki powstają w Web Audio. Eksporty do odsłuchu są w assets/audio. Gra nie korzysta z zewnętrznych sampli ani utworów.
+
+Punktem odniesienia dla ogólnych mechanik była dokumentacja projektu Rubikrubi/dziki-zachod
+https://github.com/Rubikrubi/dziki-zachod
+Z tego repozytorium nie pobierano kodu, plansz, nazw własnych, muzyki ani grafik do gry. Klasyczna polska animacja lalkowa stanowiła inspirację estetyczną. Wszystkie postacie i dekoracje zaprojektowano do tej gry.
+
+Złoty Szlak jest udostępniony na licencji MIT, Copyright (c) 2026 Rubikrubi. Pełny tekst znajduje się w pliku LICENSE. Komponenty zewnętrzne zachowują własne licencje opisane poniżej.
+
+KOMPONENTY DOSTARCZANE Z GRĄ
+
+• Phaser 3.90.0 — Richard Davey i Phaser Studio Inc. Licencja MIT.
+  https://github.com/phaserjs/phaser
+  Pełny tekst w Phaser.txt.
+
+• EventEmitter3 — Arnout Kazemier. Licencja MIT. Zależność silnika.
+  https://github.com/primus/eventemitter3
+  Pełny tekst w EventEmitter3.txt.
+
+• Rye — Sorkin Type Co, 2012. Zastrzeżona nazwa kroju Rye.
+  https://github.com/google/fonts/tree/main/ofl/rye
+  SIL Open Font License 1.1. Tekst w rye.txt.
+
+• Alegreya — The Alegreya Project Authors, 2011.
+  https://github.com/huertatipografica/Alegreya
+  SIL Open Font License 1.1. Tekst w alegreya.txt.
+
+• Nunito — The Nunito Project Authors, 2014.
+  https://github.com/googlefonts/nunito
+  SIL Open Font License 1.1. Tekst w nunito.txt.
+
+Kroje z podzbiorów Latin i Latin Extended dostarcza Fontsource. Aplikacja zawiera lokalne kopie potrzebnych odmian WOFF2.
+
+• Electron 39.8.10 — Electron contributors i GitHub Inc. Licencja MIT.
+  https://github.com/electron/electron
+  Pełny tekst w Electron.txt oraz w Windows/LICENSE.
+  Wydanie Windows zawiera Chromium, Node.js i biblioteki towarzyszące. Pełne informacje o tych składnikach, autorach i warunkach ich dystrybucji zawiera Windows/LICENSES.chromium.html.
+
+Tekstów licencji szukaj w public/licencje w źródłach, w licencje przy przeglądarkowym index.html albo w Windows/resources/app/dist/licencje w aplikacji Windows.
+
+NARZĘDZIA DEWELOPERSKIE
+
+Wersje i zależności narzędzi zapisano w package-lock.json. Vite — VoidZero Inc. i współtwórcy, MIT. Playwright — Microsoft, Apache 2.0. Sharp — Lovell Fuller i współtwórcy, Apache 2.0. ResEdit i pe-library — jet, MIT. Prettier — współtwórcy projektu Prettier, MIT. Do przygotowania dodatkowych odsłuchów użyto lokalnych programów FFmpeg i ffprobe. Pliki wykonywalne tych narzędzi deweloperskich nie są potrzebne do gry.

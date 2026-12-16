@@ -1,0 +1,559 @@
+import Phaser from 'phaser'
+import './style.css'
+import { loadArt, world, icon, path, limit } from './world.js'
+import { Stage } from './stage.js'
+import { levels, chapters, chapterSize } from './levels.js'
+import { Simulation, DIFFICULTIES } from './sim.js'
+import { Soundtrack } from './audio.js'
+import { markup, paintHeroes } from './menu.js'
+import { createEditor } from './editor.js'
+
+const ui = document.querySelector('#ui'),
+  frame = document.querySelector('#frame'),
+  gameRoot = document.querySelector('#game')
+const key = 'zloty-szlak.progress.1'
+const root = document.documentElement
+const resize = () => root.style.setProperty('--scale', Math.min(innerWidth / 1280, innerHeight / 720))
+window.addEventListener('resize', resize)
+resize()
+for (const [v, k] of Object.entries({
+  cover: 'title',
+  badge: 'badge',
+  paper: 'paper',
+  wood: 'timber',
+  gold: 'gold',
+  walnut: 'walnut',
+  teal: 'teal',
+  redboard: 'red',
+}))
+  root.style.setProperty('--' + v, 'url("' + path(k) + '")')
+const defaultSave = {
+  unlocked: 1,
+  hero: 'cowboy',
+  results: [],
+  options: {
+    difficulty: 'normal',
+    hd: true,
+    shake: true,
+    particles: true,
+    sfx: 75,
+    music: 45,
+    sfxOff: false,
+    musicOff: false,
+    muted: false,
+  },
+}
+const toast = document.querySelector('#toast')
+let toastTimer
+function notice(s) {
+  toast.textContent = s
+  toast.hidden = false
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => (toast.hidden = true), 3700)
+}
+function restore() {
+  try {
+    const a = JSON.parse(localStorage.getItem(key))
+    if (a && Array.isArray(a.results) && Number.isInteger(a.unlocked)) {
+      // v1.0 stopped at the first fort. Completing it now also opens chapter II.
+      const unlocked = limit(Math.max(a.unlocked, a.results[5]?.stars ? 7 : 1), 1, levels.length)
+      const difficulty = Object.hasOwn(DIFFICULTIES, a.options?.difficulty) ? a.options.difficulty : 'normal'
+      return {
+        unlocked,
+        hero: a.hero === 'cowgirl' ? 'cowgirl' : 'cowboy',
+        results: a.results.slice(0, levels.length),
+        options: { ...defaultSave.options, ...a.options, difficulty },
+        flag: Number.isInteger(a.flag?.index) && a.flag.index >= 0 && a.flag.index < unlocked ? a.flag : null,
+      }
+    }
+  } catch {
+    notice('Zapis jest niedostępny w tym trybie przeglądarki.')
+  }
+  return structuredClone(defaultSave)
+}
+const interval = 1 / 120
+class Trail extends Phaser.Scene {
+  constructor() {
+    super('trail')
+  }
+  create() {
+    this.mode = 'loading'
+    this.desktop = /Electron\//.test(navigator.userAgent)
+    this.save = restore()
+    this.soundtrack = new Soundtrack()
+    this.volume()
+    this.held = new Set()
+    this.pressed = new Set()
+    this.pad = {}
+    this.pointer = { down: false }
+    this.accum = 0
+    this.editor = createEditor({
+      root: document.querySelector('#editorRoot'),
+      render: world,
+      icon,
+      onTest: (l) => this.startLevel(l, 'test'),
+      onPlay: (l) => this.startLevel(l, 'custom'),
+      onExit: () => this.menu(),
+      sound: (n) => this.soundtrack.sfx(n),
+    })
+    this.attach()
+    this.events.on(Phaser.Scenes.Events.RENDER, () => {
+      if (!this.stage || gameRoot.hidden) return
+      if (this.mode !== 'play' && !this.redraw) return
+      this.redraw = false
+      const c = this.game.canvas.getContext('2d')
+      c.save()
+      const r = c.canvas.width / 1280
+      c.setTransform(r, 0, 0, r, 0, 0)
+      this.stage.render(c)
+      c.restore()
+    })
+    Promise.all([
+      loadArt(),
+      document.fonts.load('400 24px Rye'),
+      document.fonts.load('900 23px Nunito'),
+      document.fonts.load('700 26px Alegreya'),
+    ])
+      .then(() => {
+        this.resolution()
+        this.menu()
+        if (import.meta.env.DEV) window.trail = this
+      })
+      .catch((e) => {
+        console.error(e)
+        ui.textContent = 'Nie udało się otworzyć dekoracji. Sprawdź kompletność katalogu gry i odśwież stronę.'
+      })
+  }
+  write() {
+    try {
+      localStorage.setItem(key, JSON.stringify(this.save))
+    } catch {
+      notice('Nie można zapisać postępów. Sprawdź miejsce na dysku i ustawienia przeglądarki.')
+    }
+  }
+  volume() {
+    const a = this.save.options
+    this.soundtrack.setVolume(a.muted || a.musicOff ? 0 : a.music * 0.01, a.muted || a.sfxOff ? 0 : a.sfx * 0.01)
+  }
+  resolution() {
+    const r = this.save.options.hd ? 1.5 : 1
+    this.scale.resize(1280 * r, 720 * r)
+    this.redraw = true
+  }
+  show(mode, select = '') {
+    this.mode = mode
+    this.redraw = true
+    this.held.clear()
+    this.pressed.clear()
+    this.pointer.down = false
+    ui.innerHTML = markup(this)
+    frame.dataset.screen = mode
+    gameRoot.hidden = !this.stage
+    frame.hidden = mode === 'editor'
+    if (mode === 'heroes') paintHeroes(0)
+    if (select) ui.querySelector('[data-act="' + select + '"]:enabled')?.focus({ preventScroll: true })
+  }
+  menu() {
+    this.editor.hide()
+    this.sim = null
+    this.stage = null
+    this.index = -1
+    this.soundtrack.play('menu')
+    this.soundtrack.pause(false)
+    this.show('menu')
+  }
+  edit(view) {
+    this.sim = this.stage = null
+    this.soundtrack.play('menu')
+    this.soundtrack.pause(false)
+    this.show('editor')
+    this.editor[view]()
+  }
+  startLevel(level, kind = 'campaign', flag = null) {
+    this.editor.hide()
+    this.kind = kind
+    this.index = kind === 'campaign' ? levels.indexOf(level) : -1
+    this.sim = new Simulation(level, (n, e) => this.event(n, e), this.save.options.difficulty)
+    const restored = flag && this.sim.restoreFlag(flag)
+    if (!restored && this.save.flag?.index === this.index) {
+      this.save.flag = null
+      this.write()
+    }
+    const title =
+      kind === 'test' ? 'Test planszy' : kind === 'custom' ? 'Moje poziomy' : this.index + 1 + '. ' + level.name
+    this.stage = new Stage(this.sim, this.save.hero, title, this.save.options)
+    if (restored) this.stage.notice('Wyprawa wznowiona  •  ' + level.name, 3.8)
+    else if (this.index === 0)
+      this.stage.notice(
+        this.lastPad
+          ? 'Ruch  ← / →     •     Bieg  RT     •     Skok  A'
+          : 'Ruch  A / D     •     Bieg  Shift     •     Skok  Spacja',
+        5.5,
+      )
+    this.accum = 0
+    this.soundtrack.play(level.music)
+    this.soundtrack.pause(false)
+    this.show('play')
+  }
+  event(n, e) {
+    this.stage.event(n, e)
+    if (n !== 'hint') this.soundtrack.sfx(n)
+    if (n === 'boss') this.soundtrack.play('boss')
+    if (n === 'respawn' || (n === 'defeat' && e.type === 'boss')) this.soundtrack.play(this.sim.level.music)
+    if (n === 'shop') this.show('shop')
+    if (n === 'checkpoint' && this.kind === 'campaign') {
+      this.save.flag = { index: this.index, ...this.sim.checkpoint() }
+      this.write()
+    }
+    if (n === 'finish') {
+      const { time, player: p, totalTreasures, deaths } = this.sim
+      this.stars = 1 + Number(p.treasures * 2 >= totalTreasures) + Number(!deaths)
+      if (this.kind === 'campaign') {
+        if (this.save.flag?.index === this.index) this.save.flag = null
+        const r = this.save.results[this.index]
+        this.save.results[this.index] = {
+          stars: Math.max(this.stars, r?.stars || 0),
+          time: Math.min(time, r?.time ?? Infinity),
+          treasures: Math.max(p.treasures, r?.treasures || 0),
+        }
+        this.save.unlocked = Math.max(this.save.unlocked, Math.min(levels.length, this.index + 2))
+        this.write()
+      }
+      this.soundtrack.pause(true)
+      this.show('results')
+    }
+  }
+  async full() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await root.requestFullscreen()
+    } catch {
+      notice('Pełny ekran jest niedostępny w tym oknie.')
+    }
+  }
+  act(id) {
+    if (!id) return
+    const a = this.save.options
+    if (id === 'fullscreen') {
+      this.full()
+      return
+    }
+    if (id === 'exit') {
+      window.close()
+      return
+    }
+    if (id === 'mute') {
+      a.muted = !a.muted
+      this.volume()
+      this.write()
+      this.show('menu')
+      return
+    }
+    if (id === 'menu') {
+      this.menu()
+      return
+    }
+    if (id === 'play' || id.startsWith('level-')) {
+      this.resumeFlag = id === 'play' ? this.save.flag : null
+      this.requested = id === 'play' ? (this.resumeFlag?.index ?? this.save.unlocked - 1) : Number(id.slice(6))
+      if (this.requested >= this.save.unlocked) return
+      this.fromHero = this.mode
+      this.show('heroes')
+      return
+    }
+    if (id === 'cowboy' || id === 'cowgirl') {
+      this.save.hero = id
+      this.write()
+      this.startLevel(levels[this.requested], 'campaign', this.resumeFlag)
+      return
+    }
+    if (id === 'levels') {
+      if (this.stage) this.menu()
+      this.chapter = Math.floor((this.save.unlocked - 1) / chapterSize)
+      this.show('levels')
+      return
+    }
+    if (id.startsWith('chapter-')) {
+      this.chapter = limit(Number(id.slice(8)), 0, chapters.length - 1)
+      this.show('levels', id)
+      return
+    }
+    if (id.startsWith('mode-')) {
+      const value = id.slice(5)
+      if (!Object.hasOwn(DIFFICULTIES, value)) return
+      a.difficulty = value
+      this.write()
+      this.show(this.mode, id)
+      return
+    }
+    if (id === 'editor' || id === 'library') {
+      this.edit(id === 'editor' ? 'open' : 'library')
+      return
+    }
+    if (id === 'leave') {
+      if (this.kind === 'campaign') this.menu()
+      else this.edit(this.kind === 'test' ? 'resume' : 'library')
+      return
+    }
+    if (id === 'restart') {
+      this.startLevel(this.sim.level, this.kind)
+      return
+    }
+    if (id === 'next') {
+      if (this.index === levels.length - 1) {
+        this.soundtrack.play('menu')
+        this.soundtrack.pause(false)
+        this.show('ending')
+      } else this.startLevel(levels[this.index + 1])
+      return
+    }
+    if (id === 'pause' && this.mode === 'play') {
+      this.soundtrack.pause(true)
+      this.show('pause')
+      return
+    }
+    if (id === 'resume') {
+      this.soundtrack.pause(false)
+      this.show('play')
+      return
+    }
+    if (id === 'settings' || id === 'help') {
+      this.fromPanel = this.mode
+      this.show(id)
+      return
+    }
+    if (id.startsWith('opt-')) {
+      const prop = id.slice(4)
+      a[prop] = !a[prop]
+      if (prop === 'hd') this.resolution()
+      this.write()
+      this.volume()
+      this.show('settings', id)
+      return
+    }
+    if (id.startsWith('buy-')) {
+      if (this.sim.buy(id.slice(4))) this.show('shop', id)
+      return
+    }
+    if (id === 'back') {
+      switch (this.mode) {
+        case 'play':
+          this.act('pause')
+          break
+        case 'pause':
+        case 'shop':
+          this.act('resume')
+          break
+        case 'heroes':
+          this.show(this.fromHero)
+          break
+        case 'help':
+        case 'settings':
+          this.show(this.fromPanel)
+          break
+        case 'levels':
+        case 'ending':
+          this.menu()
+          break
+        case 'results':
+          this.act(this.index === levels.length - 1 ? 'next' : 'leave')
+          break
+      }
+    }
+  }
+  moveFocus(dir) {
+    const choices = [...ui.querySelectorAll('button:enabled:not(.closeButton),input')]
+    if (!choices.length) return
+    const i = choices.indexOf(document.activeElement)
+    if (i >= 0 && document.activeElement.type === 'range' && ['left', 'right'].includes(dir)) {
+      const range = document.activeElement
+      if (dir === 'right') range.stepUp()
+      else range.stepDown()
+      range.dispatchEvent(new Event('input', { bubbles: true }))
+      return
+    }
+    const step =
+      this.mode === 'levels' && document.activeElement?.classList.contains('level') && ['up', 'down'].includes(dir)
+        ? 3
+        : 1
+    const target = i < 0 ? 0 : (i + (['up', 'left'].includes(dir) ? -step : step) + choices.length) % choices.length
+    ui.querySelectorAll('.chosen').forEach((b) => b.classList.remove('chosen'))
+    choices[target].focus({ preventScroll: true })
+    choices[target].classList.add('chosen')
+  }
+  confirm() {
+    const b = ui.contains(document.activeElement)
+      ? document.activeElement
+      : ui.querySelector('button:enabled:not(.closeButton)')
+    b?.click()
+  }
+  attach() {
+    const unlock = () => {
+      this.lastPad = false
+      this.soundtrack.unlock()
+    }
+    window.addEventListener('pointerdown', unlock, { capture: true })
+    ui.addEventListener('click', (e) => {
+      const b = e.target.closest('button:enabled')
+      if (!b) return
+      this.soundtrack.sfx('click')
+      this.act(b.dataset.act)
+    })
+    ui.addEventListener('pointermove', () =>
+      ui.querySelectorAll('.chosen').forEach((b) => b.classList.remove('chosen')),
+    )
+    ui.addEventListener('input', (e) => {
+      const v = e.target.dataset.option
+      if (!v) return
+      this.save.options[v] = Number(e.target.value)
+      e.target.nextElementSibling.textContent = e.target.value + '%'
+      this.volume()
+      this.write()
+    })
+    window.addEventListener('keydown', (e) => {
+      if (!e.repeat) unlock()
+      if (e.code === 'F11') {
+        e.preventDefault()
+        if (!e.repeat) this.full()
+        return
+      }
+      if (['editor', 'loading'].includes(this.mode) || e.metaKey || e.ctrlKey || e.altKey) return
+      const k = e.code
+      if (this.mode === 'levels' && (k === 'PageUp' || k === 'PageDown')) {
+        e.preventDefault()
+        this.act('chapter-' + limit(this.chapter + (k === 'PageUp' ? -1 : 1), 0, chapters.length - 1))
+        return
+      }
+      if (k === 'Escape' || (k === 'KeyP' && (this.mode === 'play' || this.mode === 'pause'))) {
+        e.preventDefault()
+        if (!e.repeat) this.act('back')
+        return
+      }
+      if (this.mode === 'play') {
+        if (!e.repeat) this.pressed.add(k)
+        this.held.add(k)
+        if (k === 'Space' || k.startsWith('Arrow')) e.preventDefault()
+      } else if (k.startsWith('Arrow')) {
+        e.preventDefault()
+        this.moveFocus(k.slice(5).toLowerCase())
+      } else if (k === 'Enter' || k === 'Space') {
+        e.preventDefault()
+        if (!e.repeat) this.confirm()
+      } else if (this.mode === 'shop' && ['Digit1', 'Digit2', 'Digit3'].includes(k) && !e.repeat) {
+        this.act('buy-' + ['ammo', 'dynamite', 'heart'][+k.at(-1) - 1])
+      }
+    })
+    window.addEventListener('keyup', (e) => this.held.delete(e.code))
+    const aim = (e) => {
+      const b = frame.getBoundingClientRect()
+      this.pointer.x = ((e.clientX - b.left) * 1280) / b.width
+      this.pointer.y = ((e.clientY - b.top) * 720) / b.height
+    }
+    this.game.canvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 0 && this.mode === 'play') {
+        aim(e)
+        this.pointer.down = true
+        this.pressed.add('Mouse')
+      }
+    })
+    window.addEventListener('pointermove', (e) => {
+      if (this.pointer.down) aim(e)
+    })
+    window.addEventListener('pointerup', () => (this.pointer.down = false))
+    window.addEventListener('pointercancel', () => (this.pointer.down = false))
+    const freeze = () => {
+      this.held.clear()
+      this.pressed.clear()
+      this.pointer.down = false
+      if (this.mode === 'play') this.act('pause')
+    }
+    window.addEventListener('blur', freeze)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) freeze()
+    })
+  }
+  gamepad() {
+    const gp = Array.from(navigator.getGamepads?.() || []).find(Boolean)
+    if (!gp) {
+      this.pad = {}
+      return
+    }
+    const b = (n) => !!gp.buttons[n]?.pressed
+    const a = {
+      left: b(14) || gp.axes[0] < -0.35,
+      right: b(15) || gp.axes[0] > 0.35,
+      up: b(12) || gp.axes[1] < -0.35,
+      down: b(13) || gp.axes[1] > 0.35,
+      jump: b(0),
+      throw: b(1),
+      shoot: b(2),
+      interact: b(3),
+      run: b(5) || b(7),
+      pause: b(9),
+    }
+    const prev = this.pad
+    this.pad = a
+    const edge = (k) => a[k] && !prev[k]
+    if (Object.keys(a).some(edge)) {
+      this.lastPad = true
+      this.soundtrack.unlock()
+    }
+    if (this.mode === 'editor' || this.mode === 'loading') return
+    if (edge('pause') && ['play', 'pause'].includes(this.mode)) {
+      this.act('back')
+      return
+    }
+    if (this.mode !== 'play') {
+      for (const dir of ['left', 'right', 'up', 'down']) if (edge(dir)) this.moveFocus(dir)
+      if (edge('jump')) this.confirm()
+      else if (edge('throw')) this.act('back')
+    }
+  }
+  inputState() {
+    const k = (...ids) => ids.some((key) => this.held.has(key) || this.pressed.has(key))
+    const g = this.pad
+    const i = {
+      left: g.left || k('ArrowLeft', 'KeyA'),
+      right: g.right || k('ArrowRight', 'KeyD'),
+      up: g.up || k('ArrowUp', 'KeyW'),
+      down: g.down || k('ArrowDown', 'KeyS'),
+      jump: g.jump || k('Space'),
+      shoot: g.shoot || k('KeyX'),
+      throw: g.throw || k('KeyC'),
+      interact: g.interact || k('KeyE'),
+      run: g.run || k('ShiftLeft', 'ShiftRight'),
+    }
+    if (this.pointer.down || k('Mouse')) {
+      i.shoot = true
+      i.aimX = this.pointer.x + this.stage.cx
+      i.aimY = this.pointer.y + this.stage.cy
+    }
+    return i
+  }
+  update(time, delta) {
+    this.gamepad()
+    if (this.mode === 'heroes') paintHeroes(time / 1000)
+    if (this.mode !== 'play') return
+    this.accum += Math.min(0.1, delta / 1000)
+    while (this.accum >= interval && this.mode === 'play') {
+      this.sim.step(interval, this.inputState())
+      this.stage.follow(interval)
+      this.pressed.clear()
+      this.accum -= interval
+    }
+  }
+}
+new Phaser.Game({
+  type: Phaser.CANVAS,
+  width: 1920,
+  height: 1080,
+  parent: 'game',
+  transparent: true,
+  banner: false,
+  scene: Trail,
+  audio: { noAudio: true },
+  input: { keyboard: false, mouse: false, touch: false },
+  render: { clearBeforeRender: false, antialias: true },
+  fps: { target: 60, smoothStep: false },
+  scale: { mode: Phaser.Scale.NONE, autoCenter: Phaser.Scale.NO_CENTER },
+})
