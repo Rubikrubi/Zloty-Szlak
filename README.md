@@ -26,7 +26,9 @@ Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolej
 | Normalny | 5 | 30 | 3 | 1,65 s |
 | Trudny | 4 | 24 | 2 | 1,32 s |
 
-Domyślnie obowiązuje tryb normalny. Na łatwym przeciwnicy dłużej sygnalizują atak i rzadziej go powtarzają. Na trudnym reagują szybciej, a pociski i toporki mają krótszy czas lotu. Skoki, ruch platform i rozstaw przeszkód pozostają takie same.
+Domyślnie obowiązuje tryb normalny. Na łatwym przeciwnicy dłużej sygnalizują atak i rzadziej go powtarzają. Na trudnym reagują szybciej, a pociski i toporki mają krótszy czas lotu.
+
+**Kruche platformy w trybie łatwym** wytrzymują co najmniej 1,5 sekundy. Aby przeskoczyć z jednej kruchej platformy na drugą, przytrzymaj kierunek do lądowania i krótko naciśnij skok. Wystarczy odbić się ze środka deski bez rozbiegu. W powietrzu możesz puścić kierunek lub zawrócić. Ta poprawka jest dostępna w [grze online](https://rubikrubi.github.io/Zloty-Szlak/) i w kodzie na gałęzi `main`. Archiwa wydania 1.2.0 zawierają wcześniejszą wersję skoku.
 
 Gra zapamiętuje wybór z ekranu postaci lub **Ustawień**. Zmiana w pauzie obowiązuje po ponownym starcie lub od kolejnej planszy. Przy powrocie do chorągwi zachowujesz zapasy z zapisu. Tryb działa też na własnych poziomach i w testach edytora. Rekordy i odblokowane trasy są wspólne dla wszystkich trzech trybów.
 

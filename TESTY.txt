@@ -1,3 +1,11 @@
+ZŁOTY SZLAK  •  POPRAWKA TRYBU ŁATWEGO  •  16 grudnia 2026
+
+Przeszło 161 testów symulacji, w tym 18 testów kruchych platform. Na wszystkich 45 parach w kampanii wystarczył krótki skok ze środka deski z przytrzymanym kierunkiem bez biegu. Sprawdzono także skok w lewo, zawracanie, spóźnione odbicie oraz zachowanie zwykłego skoku na poziomach trudności normalnym i trudnym.
+
+W Chrome na obu parach kruchych platform z poziomu 30 sprawdzono skok strzałką w prawo i spacją z postoju na pierwszej desce. W osobnej symulacji całej trasy z przeciwnikami postać zatrzymała się przed przeskokiem pod górę, wylądowała 95 pikseli za krawędzią drugiej deski i ukończyła poziom bez utraty życia.
+
+Poniższe wyniki i czasy dotyczą wydania 1.2.0 sprzed poprawki.
+
 ZŁOTY SZLAK 1.2.0  •  WYNIKI TESTÓW  •  16 grudnia 2026
 
 Przeszły wszystkie 143 testy symulacji. Automat ukończył każdy z 30 poziomów na trzech stopniach trudności. W 90 próbach potrzebował jednego powrotu do chorągwi na poziomie 6 w trybie trudnym. Uruchomiono gotową aplikację Windows x64 i przetestowano wersję przeglądarkową w Chrome.

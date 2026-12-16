@@ -7,14 +7,15 @@ export const SHOP = [
 ]
 
 export const PHYSICS = Object.freeze({ gravity: 1840, jump: 805, walk: 265, run: 395, halfWidth: 22, height: 78 })
-// Traversal and jump distances stay identical on all routes. Difficulty changes
-// the resources, time to recover and pressure from enemies, including bosses.
+// Basic movement is shared. Easy mode also helps with consecutive fragile decks.
 export const DIFFICULTIES = {
   easy: { name: 'Łatwy', hp: 6, ammo: 42, dynamite: 5, immunity: 2.1, cooldown: 1.26, speed: 0.83, warn: 1.2 },
   normal: { name: 'Normalny', hp: 5, ammo: 30, dynamite: 3, immunity: 1.65, cooldown: 1, speed: 1, warn: 1 },
   hard: { name: 'Trudny', hp: 4, ammo: 24, dynamite: 2, immunity: 1.32, cooldown: 0.83, speed: 1.1, warn: 0.87 },
 }
 const { gravity: G, jump: JUMP, walk: WALK, run: RUN, halfWidth: HW, height: H } = PHYSICS
+const JUMP_LOCK = 0.22
+const BRIDGE_JUMP = 875
 const ENEMIES = {
   // Width, height, health, walking speed, patrol radius and seconds between attacks.
   patrol: [44, 80, 2, 68, 110, 2.2],
@@ -81,6 +82,11 @@ export class Simulation {
     this.floors = this.objects.filter((o) => TERRAIN.has(o.type))
     this.solids = this.floors.filter((o) => o.type === 'ground')
     this.dynamic = this.floors.filter((o) => o.type === 'moving' || o.type === 'crumble')
+    if (this.difficulty === 'easy') {
+      for (const o of this.dynamic) {
+        if (o.type === 'crumble') o.delay = Math.max(1.5, o.delay ?? 0)
+      }
+    }
     this.ladders = this.objects.filter((o) => o.type === 'ladder')
     this.enemies = this.objects.filter((o) => Object.hasOwn(ENEMIES, o.type))
     for (const enemy of this.enemies) enemy.delay *= this.rules.cooldown
@@ -123,6 +129,7 @@ export class Simulation {
       pose: 'idle',
       buffer: 0,
       coyote: 0,
+      bridgeVx: 0,
       drop: 0,
       jumpLock: 0,
       nextShot: 0,
@@ -140,6 +147,7 @@ export class Simulation {
 
   landAtSpawn() {
     const p = this.player
+    this.bridgeFrom = null
     const t = this.floors.find((o) => !o.gone && overlap(p.x, HW, o) && Math.abs(p.y - o.y) < 3)
     if (t) {
       p.floor = t
@@ -259,6 +267,8 @@ export class Simulation {
     p.floor = null
     p.grounded = false
     p.coyote = 0
+    this.bridgeFrom = null
+    p.bridgeVx = 0
     p.hit = 0.29
     p.invuln = this.rules.immunity
     p.vx = p.x < from.x ? -190 : 190
@@ -287,6 +297,8 @@ export class Simulation {
       shooting: 0,
       throwing: 0,
       buffer: 0,
+      coyote: 0,
+      bridgeVx: 0,
       drop: 0,
       jumpLock: 0,
       pose: 'idle',
@@ -370,12 +382,36 @@ export class Simulation {
     }
   }
 
+  assistBridgeJump(from, dir) {
+    // Help only across the next gap. Never skip an intervening platform.
+    let target
+    let gap = 300
+    for (const o of this.floors) {
+      const distance = dir > 0 ? o.x - (from.x + from.w) : from.x - (o.x + o.w)
+      if (distance < 0 || distance > gap) continue
+      gap = distance
+      target = o
+    }
+    if (target?.type !== 'crumble' || target.gone || Math.abs(target.y - from.y) > 160) return
+
+    // Account for any height already gained before the direction was pressed.
+    // Aim inside the deck so a short downhill jump won't overshoot it.
+    const p = this.player
+    p.vy = -Math.sqrt(BRIDGE_JUMP ** 2 + 2 * G * (p.y - from.y))
+    const t = (Math.sqrt(BRIDGE_JUMP ** 2 + 2 * G * (target.y - from.y)) - p.vy) / G
+    const x = target.x + target.w * (dir > 0 ? 0.38 : 0.62)
+    p.bridgeVx = clamp((x - p.x) / t, -680, 680)
+  }
+
   movePlayer(dt, i) {
     const p = this.player
     const dir = Number(!!i.right) - Number(!!i.left),
       vertical = Number(!!i.down) - Number(!!i.up)
     if (i.jump && !this.last.jump) p.buffer = 0.135
-    if (p.grounded) p.coyote = 0.112
+    if (p.grounded) {
+      this.bridgeFrom = this.difficulty === 'easy' && p.floor?.type === 'crumble' ? p.floor : null
+      p.coyote = this.bridgeFrom ? 0.16 : 0.112
+    }
     let ladder = null
     if ((vertical || p.climbing) && !p.jumpLock && !p.hit) {
       ladder = this.ladders.find(
@@ -387,6 +423,8 @@ export class Simulation {
       )
     }
     if (ladder && (!dir || vertical)) {
+      this.bridgeFrom = null
+      p.bridgeVx = 0
       p.climbing = true
       p.grounded = false
       p.floor = null
@@ -408,7 +446,7 @@ export class Simulation {
         p.vy = 80
       } else {
         p.vy = -JUMP
-        p.jumpLock = 0.22
+        p.jumpLock = JUMP_LOCK
         this.event('jump', p)
       }
       p.coyote = 0
@@ -418,11 +456,20 @@ export class Simulation {
       p.floor = null
     }
     if (p.climbing) return
-    if (!i.jump && p.vy < -330 && !p.hit) p.vy = -330
+    // Accept direction and jump in either order, up to 100 ms apart after takeoff.
+    if (this.bridgeFrom && dir && p.jumpLock > JUMP_LOCK - 0.1 && p.vy < 0) {
+      this.assistBridgeJump(this.bridgeFrom, dir)
+      this.bridgeFrom = null
+    }
+    if (p.bridgeVx && dir !== Math.sign(p.bridgeVx)) {
+      p.bridgeVx = 0
+      p.vx = clamp(p.vx, -WALK, WALK)
+    }
+    if (!i.jump && !p.bridgeVx && p.vy < -330 && !p.hit) p.vy = -330
     if (p.hit < 0.14) {
       if (dir && !p.shooting && !p.throwing) p.dir = dir
       const accel = p.grounded ? (dir ? 2450 : 3100) : dir ? 1700 : 1100
-      p.vx = approach(p.vx, dir * (i.run ? RUN : WALK), accel * dt)
+      p.vx = p.bridgeVx || approach(p.vx, dir * (i.run ? RUN : WALK), accel * dt)
     }
     this.moveSide(p.vx * dt)
     const prev = p.y,
@@ -452,6 +499,11 @@ export class Simulation {
       p.floor = hitFloor
       p.grounded = true
       p.vy = 0
+      if (p.bridgeVx) {
+        const speed = i.run ? RUN : WALK
+        p.vx = clamp(p.vx, -speed, speed)
+        p.bridgeVx = 0
+      }
       if (hitFloor.type === 'crumble' && !hitFloor.timer) hitFloor.timer = hitFloor.delay ?? 0.85
     }
     if (p.y < H) {
@@ -789,6 +841,8 @@ export class Simulation {
       else if (this.supportGuard(e, dt)) this.guard(e, dt)
       if (Math.abs(p.x - e.x) > HW + e.w * 0.44 || p.y < e.y - e.h || p.y - H > e.y - 4 || p.dead) continue
       if (p.vy > 100 && p.y <= e.y - e.h + Math.max(20, e.h * 0.3)) {
+        this.bridgeFrom = null
+        p.bridgeVx = 0
         p.vy = -540
         p.y = e.y - e.h - 1
         p.floor = null
