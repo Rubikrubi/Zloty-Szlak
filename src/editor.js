@@ -435,6 +435,20 @@ const actionsHelp = [
   ['Ctrl + Z / Y', 'Cofnij lub ponów zmianę. Działa też Ctrl + Shift + Z.'],
   ['Ctrl + S · T', 'Zapisz w „Moich poziomach” lub rozpocznij test. W trakcie testu wróć do edytora przez pauzę.'],
 ]
+const touchHelp = [
+  ['Elementy', 'Wybierz element, potem dotknij planszy. Przesuń palec przed puszczeniem, aby poprawić położenie.'],
+  ['Wskaźnik', 'Dotknij obiektu i przeciągnij go. Przeciągnięcie po pustym miejscu zaznacza kilka elementów.'],
+  ['Opcje', 'Zaznacz obiekt, aby zmienić jego parametry. Ikona mapy otwiera ustawienia planszy.'],
+  [
+    'Dwa palce',
+    'Przesuwaj planszę lub rozsuwaj i zsuwaj palce, żeby zmienić powiększenie. Dotknij mapki, aby przeskoczyć do wybranego miejsca.',
+  ],
+  ['Rozmiar', 'Przeciągnij turkusowy uchwyt w prawym dolnym rogu zaznaczonego podestu, drabiny lub terenu.'],
+  [
+    'Zapis i test',
+    'Dyskietka zapisuje poziom w bibliotece, a trójkąt uruchamia test. Po teście wrócisz do tego samego szkicu.',
+  ],
+]
 const tips = {
   ground: 'Pełny blok. Złap za dolny róg, aby zmienić rozmiar.',
   moving: 'Platforma porusza się w obie strony. Po zaznaczeniu dwa turkusowe punkty pokazują krańce ruchu.',
@@ -479,6 +493,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     noticeId = 0
   let zoomed = false,
     manualZoom = false,
+    fitToWindow = false,
     activePanel = 'level',
     collapsed = new Set(),
     saved = [],
@@ -487,6 +502,16 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
   const $ = (s) => root.querySelector(s),
     $$ = (s) => [...root.querySelectorAll(s)]
   root.classList.add('ew')
+  const touchLayout = () => document.documentElement.classList.contains('touch-device')
+  const contacts = new Map()
+  let pendingTouch = null,
+    pinch = null
+  function drawer(panel = '') {
+    root.dataset.drawer = panel
+    for (const which of ['palette', 'inspector']) {
+      $('[data-action="' + which + '"]')?.setAttribute('aria-expanded', String(which === panel))
+    }
+  }
   const get = (k, fallback) => {
     try {
       const raw = localStorage.getItem(k)
@@ -535,6 +560,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     root.hidden = false
     root.style.removeProperty('display')
     root.dataset.screen = next
+    root.dataset.drawer = ''
     root.innerHTML = ''
     currentIssues = []
     activePanel = 'level'
@@ -612,6 +638,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     activeTool = 'select'
     zoomed = false
     manualZoom = false
+    fitToWindow = false
     editor()
     writeDraft()
   }
@@ -834,9 +861,12 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       btn('test', 'Testuj poziom (T)', 'Testuj poziom', 'test', 'ew-primary') +
       btn('help', 'Pomoc i skróty klawiaturowe (?)', '', 'help', 'ew-round') +
       '</header>' +
+      '<button class="ew-scrim" data-action="closePanel" aria-label="Wróć do planszy"></button>' +
       '<aside class="ew-palette ew-paper"><h2>' +
       svg('layers') +
-      'Elementy</h2><label class="ew-find">' +
+      'Elementy' +
+      btn('closePanel', 'Zamknij paletę', '', 'close', 'ew-touch-btn') +
+      '</h2><label class="ew-find">' +
       svg('search') +
       '<input type="search" aria-label="Szukaj w palecie" placeholder="Szukaj elementu…"></label><div class="ew-scroll ew-groups"></div></aside>' +
       '<section class="ew-work"><div class="ew-tools">' +
@@ -858,9 +888,14 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       btn('fit', 'Pokaż całą planszę (0)', '', 'fit') +
       '</div>' +
       '<div class="ew-stage"><canvas class="ew-world" tabindex="0" aria-label="Obszar budowania planszy"></canvas></div>' +
-      '<div class="ew-bottom"><div class="ew-mini"><canvas class="ew-overview" aria-label="Mapa całej planszy"></canvas></div>' +
-      '<div class="ew-info"><span class="ew-mode"></span><span class="ew-pos">X —  &nbsp; Y —</span></div></div></section>' +
+      '<div class="ew-bottom">' +
+      btn('palette', 'Elementy', 'Elementy', 'layers', 'ew-touch-btn ew-gold') +
+      '<div class="ew-mini"><canvas class="ew-overview" aria-label="Mapa całej planszy"></canvas></div>' +
+      '<div class="ew-info"><span class="ew-mode"></span><span class="ew-pos">X —  &nbsp; Y —</span></div>' +
+      btn('inspector', 'Właściwości elementu i ustawienia planszy', 'Opcje', 'settings', 'ew-touch-btn ew-light') +
+      '</div></section>' +
       '<aside class="ew-inspector ew-paper"><div class="ew-scroll ew-props"></div><button class="ew-status" data-action="issues"></button></aside></div>'
+    drawer()
     view = $('.ew-world')
     overview = $('.ew-overview')
     $('.ew-find input').oninput = (e) => palette(e.target.value.trim())
@@ -869,10 +904,26 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     validate()
     sync()
     view.addEventListener('contextmenu', (e) => e.preventDefault())
-    view.addEventListener('pointerdown', begin)
-    view.addEventListener('pointermove', move)
-    view.addEventListener('pointerup', end)
+    view.addEventListener('pointerdown', (e) => {
+      if (e.button > 2 || (e.pointerType !== 'touch' && (gesture || contacts.size))) return
+      e.preventDefault()
+      view.focus({ preventScroll: true })
+      view.setPointerCapture(e.pointerId)
+      if (e.pointerType !== 'touch') begin(e)
+      else touchStart(e)
+    })
+    view.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') touchMove(e)
+      else if (!contacts.size) move(e)
+    })
+    view.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch') touchEnd(e)
+      else if (!contacts.size) end(e)
+    })
     view.addEventListener('pointercancel', stopDrag)
+    view.addEventListener('lostpointercapture', (e) => {
+      if (contacts.has(e.pointerId)) stopDrag()
+    })
     view.addEventListener('pointerleave', () => {
       hover = null
       invalidate()
@@ -932,7 +983,9 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
             matches
               .map(
                 (t) =>
-                  '<button draggable="true" class="ew-tile' +
+                  '<button draggable="' +
+                  !touchLayout() +
+                  '" class="ew-tile' +
                   (t === brush ? ' ew-on' : '') +
                   '" data-kind="' +
                   t +
@@ -977,6 +1030,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
             'ew-light',
           )
         : '') +
+      btn('closePanel', 'Zamknij opcje', '', 'close', 'ew-touch-btn') +
       '</header>'
     if (!inspecting) {
       html +=
@@ -1036,8 +1090,12 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
         (o && singleton(o.type) ? '' : btn('copy', 'Duplikuj zaznaczenie', 'Kopia', 'copy', 'ew-light')) +
         btn('delete', 'Usuń zaznaczenie', 'Usuń', 'delete', 'ew-light ew-danger') +
         '</div><p class="ew-tip">' +
-        (tips[o?.type] ||
-          'Przeciągnij zaznaczenie, aby je przesunąć. Przytrzymaj Shift, aby wybrać więcej elementów.') +
+        (touchLayout() && o?.type === 'shop'
+          ? 'Podejdź do sklepu i dotknij przycisku sklepu.'
+          : tips[o?.type] ||
+            (touchLayout()
+              ? 'Przeciągnij element. Aby zaznaczyć kilka obiektów, przeciągnij po pustym miejscu.'
+              : 'Przeciągnij zaznaczenie, aby je przesunąć. Przytrzymaj Shift, aby wybrać więcej elementów.')) +
         '</p>' +
         btn('levelTab', 'Ustawienia planszy', 'Ustawienia planszy', 'map', 'ew-light ew-wide')
     }
@@ -1088,6 +1146,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     issues.classList.toggle('ew-attention', !!count)
     issues.innerHTML = svg(count ? 'warn' : 'ok') + '<span>' + text + '</span>'
     issues.title = count ? currentIssues[0].text : 'Kontrola planszy · ' + level.objects.length + ' elementów'
+    $('[data-action=inspector]').classList.toggle('ew-has-issues', !!count)
     if ($('.ew-save-state'))
       $('.ew-save-state').textContent = dirty ? 'Szkic • zapisz w bibliotece' : 'Zapisano w bibliotece'
   }
@@ -1138,6 +1197,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     invalidate()
   }
   function tool(next, type = '') {
+    if (brush && brush !== type) $('.ew-toast[data-brush]')?.remove()
     activeTool = next
     brush = type
     if (next !== 'select') choose([])
@@ -1257,15 +1317,18 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr))
       canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr))
     }
+    const naturalScale = Math.max(ch / Math.min(800, level.height), cw / 1560, touchLayout() ? 0.62 : 0)
     if (!zoomed) {
       const start = level.objects.find((o) => o.type === 'start')
-      cam.z = Math.max(ch / Math.min(800, level.height), cw / 1560)
+      cam.z = naturalScale
       cam.x = (start?.x || 0) - (cw * 0.22) / cam.z
       cam.y = (start?.y || 560) - (ch * 0.77) / cam.z
       zoomed = true
-    } else if (!manualZoom && (oldWidth !== cw || oldHeight !== ch)) {
+    } else if (fitToWindow) {
+      cam.z = Math.min(cw / level.width, ch / level.height)
+    } else if (oldWidth !== cw || oldHeight !== ch) {
       const prev = { x: cam.x + oldWidth / (2 * cam.z), y: cam.y + oldHeight / (2 * cam.z) }
-      cam.z = Math.max(ch / Math.min(800, level.height), cw / 1560)
+      if (!manualZoom) cam.z = naturalScale
       cam.x = prev.x - cw / (2 * cam.z)
       cam.y = prev.y - ch / (2 * cam.z)
     }
@@ -1290,6 +1353,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
   }
   function zoom(next, x = cw / 2, y = ch / 2) {
     manualZoom = true
+    fitToWindow = false
     const z = clamp(next, Math.min(0.2, cw / level.width, ch / level.height), 3)
     cam.x += x / cam.z - x / z
     cam.y += y / cam.z - y / z
@@ -1368,8 +1432,9 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       if (selected.size === 1 && terrain(obj.type)) {
         ctx.fillStyle = '#187764'
         ctx.strokeStyle = '#fff8d6'
-        ctx.fillRect(b.x + b.w - 6 / z, b.y + b.h - 6 / z, 12 / z, 12 / z)
-        ctx.strokeRect(b.x + b.w - 6 / z, b.y + b.h - 6 / z, 12 / z, 12 / z)
+        const r = (touchLayout() ? 9 : 6) / z
+        ctx.fillRect(b.x + b.w - r, b.y + b.h - r, 2 * r, 2 * r)
+        ctx.strokeRect(b.x + b.w - r, b.y + b.h - r, 2 * r, 2 * r)
       }
       if (obj.type === 'tnt' || rates[obj.type]) {
         ctx.strokeStyle = '#b64122'
@@ -1467,6 +1532,8 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     return best
   }
   function stopDrag() {
+    contacts.clear()
+    pinch = pendingTouch = null
     keys.clear()
     cancelAnimationFrame(panId)
     panId = 0
@@ -1481,13 +1548,76 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     if (view) view.style.cursor = ''
     invalidate()
   }
+  // Wait for a tap or an intentional drag. A second finger can then take over
+  // the camera without dropping a tile, deleting an object or recording an edit.
+  function touchStart(e) {
+    contacts.set(e.pointerId, relative(e, view))
+    if (contacts.size === 1) {
+      pendingTouch = e
+      return
+    }
+    if (contacts.size !== 2) return
+    if (gesture?.before) {
+      const prev = JSON.parse(gesture.before)
+      level = prev.level
+      selected = new Set(prev.chosen)
+    } else if (gesture?.kind === 'marquee') selected = new Set(gesture.prev)
+    gesture = pendingTouch = hover = null
+    view.style.cursor = ''
+    const [a, b] = contacts.values()
+    pinch = {
+      d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+      z: cam.z,
+      x: cam.x + (a.x + b.x) / (2 * cam.z),
+      y: cam.y + (a.y + b.y) / (2 * cam.z),
+    }
+    properties()
+    sync()
+  }
+  function touchMove(e) {
+    if (!contacts.has(e.pointerId)) return
+    contacts.set(e.pointerId, relative(e, view))
+    if (pinch) {
+      if (contacts.size !== 2) return
+      const [a, b] = contacts.values()
+      manualZoom = true
+      fitToWindow = false
+      cam.z = clamp(
+        (pinch.z * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.d,
+        Math.min(0.2, cw / level.width, ch / level.height),
+        3,
+      )
+      cam.x = pinch.x - (a.x + b.x) / (2 * cam.z)
+      cam.y = pinch.y - (a.y + b.y) / (2 * cam.z)
+      bound()
+      invalidate()
+      return
+    }
+    if (pendingTouch) {
+      if (Math.hypot(e.clientX - pendingTouch.clientX, e.clientY - pendingTouch.clientY) < 5) return
+      if (!brush && activeTool !== 'erase') {
+        begin(pendingTouch)
+        pendingTouch = null
+      }
+    }
+    move(e)
+  }
+  function touchEnd(e) {
+    if (!contacts.delete(e.pointerId)) return
+    if (pinch) {
+      if (!contacts.size) pinch = null
+      return
+    }
+    if (pendingTouch) begin(e)
+    pendingTouch = hover = null
+    end(e)
+    if (brush) tool('select')
+    invalidate()
+  }
   function begin(e) {
-    if (gesture || e.button > 2) return
-    e.preventDefault()
-    view.focus({ preventScroll: true })
-    view.setPointerCapture(e.pointerId)
     const p = world(e),
-      on = hit(p)
+      on = hit(p),
+      handle = e.pointerType === 'touch' ? 18 : 10
     if (e.button === 1 || keys.has('Space') || activeTool === 'hand') {
       gesture = { kind: 'pan', p: relative(e, view), start: { ...cam } }
       view.style.cursor = 'grabbing'
@@ -1509,8 +1639,8 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       selected.size === 1 &&
       o &&
       terrain(o.type) &&
-      Math.abs(o.x + o.w - p.x) * cam.z < 10 &&
-      Math.abs(o.y + o.h - p.y) * cam.z < 10
+      Math.abs(o.x + o.w - p.x) * cam.z < handle &&
+      Math.abs(o.y + o.h - p.y) * cam.z < handle
     ) {
       gesture = { kind: 'size', before: snapshot(), p, o }
       return
@@ -1637,6 +1767,13 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       return
     }
     switch (action) {
+      case 'palette':
+      case 'inspector':
+        drawer(action)
+        break
+      case 'closePanel':
+        drawer()
+        break
       case 'back':
         hide()
         onExit()
@@ -1644,7 +1781,9 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       case 'help':
         modal(
           'Jak zbudować poziom?',
-          '<div class="ew-guide">' + actionsHelp.map((pair) => hintKey(...pair)).join('') + '</div>',
+          '<div class="ew-guide">' +
+            (touchLayout() ? touchHelp : actionsHelp).map((pair) => hintKey(...pair)).join('') +
+            '</div>',
         )
         break
       case 'library':
@@ -1692,6 +1831,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
         break
       case 'fit':
         zoom(Math.min(cw / level.width, ch / level.height))
+        fitToWindow = true
         break
       case 'levelTab':
       case 'itemTab':
@@ -1717,7 +1857,14 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     sound('click')
     const data = btnEl.dataset
     if (data.action) act(data.action, Number(btnEl.closest('[data-item]')?.dataset.item))
-    if (data.kind) tool('place', data.kind)
+    if (data.kind) {
+      tool('place', data.kind)
+      drawer()
+      if (touchLayout()) {
+        toast(labels[data.kind] + ' · Dotknij planszy')
+        $('.ew-toast').dataset.brush = data.kind
+      }
+    }
     if (data.group != null) {
       const i = +data.group
       if (collapsed.has(i)) collapsed.delete(i)
@@ -1729,14 +1876,17 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     }
     if (data.issue != null) {
       dismiss()
+      drawer()
       const i = +data.issue
       if (i >= 0) {
         tool('select')
         choose([i])
         const b = box(level.objects[i])
+        fitToWindow = false
         cam.z = clamp(cam.z, 0.5, 1.3)
         focus(b.x + b.w / 2, b.y + b.h / 2)
       } else {
+        drawer('palette')
         collapsed.delete(8)
         $('.ew-find input').value = ''
         palette()
@@ -1771,6 +1921,11 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
         e.preventDefault()
         act('back')
       }
+      return
+    }
+    if (root.dataset.drawer && e.code === 'Escape') {
+      e.preventDefault()
+      drawer()
       return
     }
     if (gesture && e.code !== 'Escape') return

@@ -78,12 +78,6 @@ function hud(c, sim, stage) {
     ribbon(c, stage.message, 647)
     c.globalAlpha = 1
   }
-  if (p.hit > 0) {
-    c.globalAlpha = p.hit * 0.7
-    c.fillStyle = '#bf3010'
-    c.fillRect(0, 0, 1280, 720)
-    c.globalAlpha = 1
-  }
 }
 const bursts = {
   jump: 5,
@@ -125,7 +119,12 @@ export class Stage {
   }
   follow(dt, snap = false) {
     const { player: p, level: l } = this.sim
-    const targetX = limit(p.x - 456 + limit(p.vx * 0.12, -50, 60), 0, Math.max(0, l.width - 1280))
+    const viewport = this.viewWidth || 1280
+    const targetX = limit(
+      p.x - (viewport * 456) / 1280 + limit(p.vx * 0.12, -50, 60),
+      0,
+      Math.max(0, l.width - viewport),
+    )
     let targetY = limit(p.y - 551, 0, Math.max(0, l.height - 720))
     if (snap) {
       this.cx = targetX
@@ -223,6 +222,12 @@ export class Stage {
     c.translate(s * Math.sin(t * 90), s * Math.sin(t * 130))
     world(c, this.sim.level, this.cx, this.cy, 1280, 720, this.sim, this.hero, this)
     c.restore()
-    hud(c, this.sim, this)
+    if (!this.viewWidth) hud(c, this.sim, this)
+    if (this.sim.player.hit > 0) {
+      c.globalAlpha = this.sim.player.hit * 0.7
+      c.fillStyle = '#bf3010'
+      c.fillRect(0, 0, 1280, 720)
+      c.globalAlpha = 1
+    }
   }
 }

@@ -1,6 +1,12 @@
-ZŁOTY SZLAK 1.1.0  •  WYNIKI TESTÓW  •  16 grudnia 2026
+ZŁOTY SZLAK 1.2.0  •  WYNIKI TESTÓW  •  16 grudnia 2026
 
 Przeszły wszystkie 143 testy symulacji. Automat ukończył każdy z 30 poziomów na trzech stopniach trudności. W 90 próbach potrzebował jednego powrotu do chorągwi na poziomie 6 w trybie trudnym. Uruchomiono gotową aplikację Windows x64 i przetestowano wersję przeglądarkową w Chrome.
+
+STEROWANIE DOTYKOWE W WERSJI 1.2
+
+• Chrome z profilami Pixel 7 i Galaxy Tab S4 oraz WebKit z profilami iPhone 13 i iPad Pro 11. Sprawdzono instrukcję gestów, wybór rozdziału i trudności, start, obrót ekranu, wskaźniki zapasów, celowanie ręczne, skok, strzał, dynamit, pauzę, ponowne rozpoczęcie i zachowanie ustawień po odświeżeniu.
+• W Chrome z osobnymi identyfikatorami dotknięć sprawdzono jednoczesny bieg, skok i strzał trzema palcami. Puszczenie jednego palca nie zatrzymywało pozostałych akcji. Przetestowano przerwanie gestu, utratę aktywności, wznowienie bez zablokowanych przycisków, chodzenie, kierunki drążka, drabinę, zejście przez pomost i zakup amunicji przy straganie.
+• W mobilnym edytorze sprawdzono paletę, dotknięcie i przeciąganie, cofanie i ponawianie, zmianę parametrów, przesunięcie i powiększenie dwoma palcami, obrót, zapis, test i powrót do projektu oraz bibliotekę. Zrzuty obu orientacji w grze znajdują się w screenshots/dotyk.
 
 KAMPANIA
 
@@ -69,16 +75,18 @@ OBRAZ, DŹWIĘK I WYDAJNOŚĆ
 
 Przetestowano 108 kombinacji postaci i stanów dla 9 lalek. Atlasy zawierają 84 klatki wraz z rekwizytem. Wyrenderowano osiem pełnych aranżacji oraz sprawdzono 31 efektów, osobne wyciszanie i pauzę. Album zawiera osiem plików OGG i 31 plików WAV, w tym świst toporka. Zapisano 39 zrzutów 1920 × 1080 z menu, edytora, wszystkich tras, walki z hersztem, rzutu Tropiciela i przejazdu na ruchomym pomoście.
 
-W krótkiej próbie gotowej aplikacji Windows naliczono 900 wywołań rysowania zegara HUD w ciągu 5,002 s, czyli około 180 narysowanych klatek na sekundę. Bufor gry miał 1920 × 1080, a pełnoekranowy obszar w jednostkach CSS 1536 × 864. Jest to pomiar na początku pierwszego poziomu na tym komputerze. Nie określa minimalnej płynności wszystkich scen ani liczby różnych póz lalki na sekundę.
+W krótkiej próbie gotowej aplikacji Windows naliczono 900 wywołań rysowania zegara HUD w ciągu 5,001 s, czyli około 180 narysowanych klatek na sekundę. Bufor gry miał 1920 × 1080, a pełnoekranowy obszar w jednostkach CSS 1536 × 864. Jest to pomiar na początku pierwszego poziomu na tym komputerze. Nie określa minimalnej płynności wszystkich scen ani liczby różnych póz lalki na sekundę.
 
 ZNANE OGRANICZENIA
 
 • Obsługę pada sprawdzono przez symulację API. Fizycznego kontrolera nie podłączano. Mapowanie może zależeć od sterownika.
 • Edytor szacuje osiągalność na podstawie skoków i zasięgu platform. Może przeoczyć trudną sekwencję albo ostrzec o przejściu wymagającym szczególnego wyczucia czasu. Ostatecznym sprawdzianem własnej trasy jest „Testuj poziom”.
 • Postęp i własne plansze są lokalne. Przeglądarka, aplikacja Windows i inne profile nie synchronizują zapisów. Tryb prywatny może usunąć dane po zamknięciu. Dźwięk w przeglądarce wymaga pierwszej interakcji.
-• Wydanie Windows x64 jest przenośne, bez podpisu cyfrowego. Platformy mobilne i sterowanie dotykowe nie były testowane.
+• Wydanie Windows x64 jest przenośne, bez podpisu cyfrowego. Testy mobilne wykonano w emulacji na komputerze. Nie używano fizycznych telefonów ani tabletów. WebKit w Playwright nie odtwarza wszystkich funkcji Safari w iOS. Wydajność, dostępność pełnego ekranu oraz obsługa lokalnych plików zależą od urządzenia i przeglądarki.
 
 ODTWORZENIE TESTÓW ZE ŹRÓDEŁ
+
+Przy działającym Vite uruchom npm run test:touch, npm run test:editor-touch i npm run test:mobile. Aby powtórzyć test w WebKit, wykonaj npx playwright install webkit, a następnie npm run test:mobile -- --webkit. Skrypt tests/mobile-game.mjs przyjmuje również adres strony i opcję --screenshots.
 
 Po npm ci wykonaj npm test, npm run test:editor oraz npm run test:audio. Pełny test partytur uruchamia node tools/puppets-check.mjs. Testy graficzne korzystają z lokalnego Chrome.
 

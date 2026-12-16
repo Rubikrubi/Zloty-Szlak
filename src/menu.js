@@ -252,6 +252,26 @@ export function markup(app) {
       )
     }
     case 'help': {
+      if (document.documentElement.classList.contains('touch-device')) {
+        const gestures = [
+          ['Ruch i bieg', 'Przesuń lewy drążek w bok. Wychyl go mocniej, żeby biec.'],
+          ['Drabiny', 'Przesuń drążek w górę lub w dół.'],
+          ['Skok', 'Dotknij przycisku skoku. Przytrzymaj go, żeby skoczyć wyżej.'],
+          ['Zejście', 'Na pomoście wychyl drążek w dół i dotknij skoku.'],
+          ['Strzał', 'Przytrzymaj strzał, żeby celować automatycznie. Możesz też dotknąć celu na planszy.'],
+          ['Dynamit', 'Dotknij dynamitu, żeby nim rzucić.'],
+          ['Sklep', 'Podejdź do straganu, dotknij sklepu i wybierz towar.'],
+          ['Pauza', 'Dotknij dwóch kresek w prawym górnym rogu.'],
+        ]
+        return panel(
+          'Jak grać',
+          '<dl class="gestures">' +
+            gestures.map(([name, text]) => '<dt>' + name + '</dt><dd>' + text + '</dd>').join('') +
+            '</dl><p>Zielona chorągiew zapisuje postęp. Dostaniesz po gwiazdce za metę, połowę skarbów i przejście bez utraty życia.</p>' +
+            back(),
+          'help',
+        )
+      }
       const rows = [
         ['Ruch i drabiny', 'Strzałki lub WASD', 'Lewa gałka lub krzyżak'],
         ['Bieg', 'Przytrzymaj Shift', 'RT lub RB'],

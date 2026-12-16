@@ -94,6 +94,7 @@ export class Simulation {
     this.finished = false
     this.boss = null
     this.prompt = ''
+    this.atShop = false
     this.last = {}
     this.player = {
       x: this.spawn.x,
@@ -907,6 +908,7 @@ export class Simulation {
   interact(i, dt) {
     const p = this.player
     this.prompt = ''
+    this.atShop = false
     for (const o of this.interactables) {
       if (o.gone || o.taken) continue
       if (o.type === 'tnt' && o.timer > 0) {
@@ -940,6 +942,7 @@ export class Simulation {
         this.event('checkpoint', o)
       } else if (o.type === 'shop' && within(p, o, 100, 95)) {
         this.prompt = 'E  •  Sklep'
+        this.atShop = true
         if (i.interact && !this.last.interact) this.event('shop', o)
       } else if (o.type === 'sign' && o.text && !o.seen && within(p, o, 210, 165)) {
         o.seen = true

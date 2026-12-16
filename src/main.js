@@ -1,7 +1,10 @@
 import Phaser from 'phaser'
 import './style.css'
+import './mobile-menus.css'
+import './touch.css'
 import { loadArt, world, icon, path, limit } from './world.js'
 import { Stage } from './stage.js'
+import { TouchControls } from './touch.js'
 import { levels, chapters, chapterSize } from './levels.js'
 import { Simulation, DIFFICULTIES } from './sim.js'
 import { Soundtrack } from './audio.js'
@@ -13,6 +16,7 @@ const ui = document.querySelector('#ui'),
   gameRoot = document.querySelector('#game')
 const key = 'zloty-szlak.progress.1'
 const root = document.documentElement
+root.classList.toggle('touch-device', navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches)
 const resize = () => root.style.setProperty('--scale', Math.min(innerWidth / 1280, innerHeight / 720))
 window.addEventListener('resize', resize)
 resize()
@@ -33,7 +37,7 @@ const defaultSave = {
   results: [],
   options: {
     difficulty: 'normal',
-    hd: true,
+    hd: !root.classList.contains('touch-device'),
     shake: true,
     particles: true,
     sfx: 75,
@@ -86,6 +90,7 @@ class Trail extends Phaser.Scene {
     this.pressed = new Set()
     this.pad = {}
     this.pointer = { down: false }
+    this.touch = new TouchControls(this.game.canvas)
     this.accum = 0
     this.editor = createEditor({
       root: document.querySelector('#editorRoot'),
@@ -141,15 +146,18 @@ class Trail extends Phaser.Scene {
     this.redraw = true
   }
   show(mode, select = '') {
+    const scroll = mode === this.mode ? ui.querySelector('.veil')?.scrollTop : 0
     this.mode = mode
     this.redraw = true
     this.held.clear()
     this.pressed.clear()
     this.pointer.down = false
     ui.innerHTML = markup(this)
+    if (scroll && ui.querySelector('.veil')) ui.querySelector('.veil').scrollTop = scroll
     frame.dataset.screen = mode
     gameRoot.hidden = !this.stage
     frame.hidden = mode === 'editor'
+    this.touch.show(mode === 'play' ? this.stage : null)
     if (mode === 'heroes') paintHeroes(0)
     if (select) ui.querySelector('[data-act="' + select + '"]:enabled')?.focus({ preventScroll: true })
   }
@@ -185,9 +193,11 @@ class Trail extends Phaser.Scene {
     if (restored) this.stage.notice('Wyprawa wznowiona  •  ' + level.name, 3.8)
     else if (this.index === 0)
       this.stage.notice(
-        this.lastPad
-          ? 'Ruch  ← / →     •     Bieg  RT     •     Skok  A'
-          : 'Ruch  A / D     •     Bieg  Shift     •     Skok  Spacja',
+        this.touch.enabled && !this.lastPad
+          ? 'Wychyl drążek do końca, żeby biec.'
+          : this.lastPad
+            ? 'Ruch  ← / →     •     Bieg  RT     •     Skok  A'
+            : 'Ruch  A / D     •     Bieg  Shift     •     Skok  Spacja',
         5.5,
       )
     this.accum = 0
@@ -392,7 +402,17 @@ class Trail extends Phaser.Scene {
       this.lastPad = false
       this.soundtrack.unlock()
     }
-    window.addEventListener('pointerdown', unlock, { capture: true })
+    window.addEventListener(
+      'pointerdown',
+      (event) => {
+        unlock()
+        if (event.pointerType === 'touch' && !this.touch.enabled) {
+          root.classList.add('touch-device')
+          if (this.mode === 'play') this.touch.show(this.stage)
+        }
+      },
+      { capture: true },
+    )
     ui.addEventListener('click', (e) => {
       const b = e.target.closest('button:enabled')
       if (!b) return
@@ -445,22 +465,24 @@ class Trail extends Phaser.Scene {
     })
     window.addEventListener('keyup', (e) => this.held.delete(e.code))
     const aim = (e) => {
-      const b = frame.getBoundingClientRect()
+      const b = this.game.canvas.getBoundingClientRect()
       this.pointer.x = ((e.clientX - b.left) * 1280) / b.width
       this.pointer.y = ((e.clientY - b.top) * 720) / b.height
     }
     this.game.canvas.addEventListener('pointerdown', (e) => {
-      if (e.button === 0 && this.mode === 'play') {
+      if (e.pointerType !== 'touch' && e.button === 0 && this.mode === 'play') {
         aim(e)
         this.pointer.down = true
         this.pressed.add('Mouse')
       }
     })
     window.addEventListener('pointermove', (e) => {
-      if (this.pointer.down) aim(e)
+      if (this.pointer.down && e.pointerType !== 'touch') aim(e)
     })
-    window.addEventListener('pointerup', () => (this.pointer.down = false))
-    window.addEventListener('pointercancel', () => (this.pointer.down = false))
+    for (const type of ['pointerup', 'pointercancel'])
+      window.addEventListener(type, (e) => {
+        if (e.pointerType !== 'touch') this.pointer.down = false
+      })
     const freeze = () => {
       this.held.clear()
       this.pressed.clear()
@@ -468,6 +490,7 @@ class Trail extends Phaser.Scene {
       if (this.mode === 'play') this.act('pause')
     }
     window.addEventListener('blur', freeze)
+    window.addEventListener('pagehide', freeze)
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) freeze()
     })
@@ -528,6 +551,7 @@ class Trail extends Phaser.Scene {
       i.aimX = this.pointer.x + this.stage.cx
       i.aimY = this.pointer.y + this.stage.cy
     }
+    this.touch.apply(i)
     return i
   }
   update(time, delta) {
@@ -541,6 +565,7 @@ class Trail extends Phaser.Scene {
       this.pressed.clear()
       this.accum -= interval
     }
+    this.touch.refresh()
   }
 }
 new Phaser.Game({

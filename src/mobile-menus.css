@@ -1,0 +1,537 @@
+/* Use viewport pixels for menus, keeping the paused scene at the game's scale. */
+.touch-device #frame:not([data-screen='play']) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+.touch-device #frame:not([data-screen='play']) #game {
+  width: 1280px;
+  height: 720px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(var(--scale));
+}
+.touch-device #frame:not([data-screen='play']) #ui button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.touch-device #frame:not([data-screen='play']) #ui button:hover:enabled:not(:active, .chosen) {
+  transform: none;
+  filter: none;
+}
+.touch-device #ui .tip {
+  display: none;
+}
+.touch-device .title-screen,
+.touch-device .veil {
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.touch-device .title-screen {
+  padding-block: max(6px, env(safe-area-inset-top)) max(9px, env(safe-area-inset-bottom));
+  background-position: 70% center;
+}
+.touch-device .title-stack {
+  position: static;
+  width: min(46%, 520px);
+  margin: auto 0;
+  gap: clamp(5px, 1.4vh, 12px);
+}
+.touch-device .brand {
+  width: 98%;
+  height: clamp(60px, 31vh, 250px);
+  margin: 0;
+}
+.touch-device .title-stack nav {
+  width: 100%;
+  gap: clamp(1px, 0.45vh, 4px);
+}
+.touch-device #ui :is(.title-stack, .panel) .plank {
+  width: min(97%, 310px);
+  height: clamp(45px, 9.2vh, 62px);
+  font-size: clamp(17px, 3.2vmin, 24px);
+  gap: 7px;
+}
+.touch-device #ui .title-stack .primary {
+  width: min(100%, 346px);
+  height: clamp(48px, 10.6vh, 72px);
+  font-size: clamp(22px, 4.1vmin, 30px);
+  margin: 0;
+}
+.touch-device #ui .title-stack .primary img {
+  width: clamp(24px, 4.5vmin, 36px);
+  height: auto;
+}
+.touch-device .title-row {
+  gap: clamp(7px, 1.65vw, 15px);
+  margin: 0;
+}
+.touch-device #ui .title-row .round,
+.touch-device #ui .closeButton {
+  width: clamp(44px, 7vmin, 52px);
+  height: clamp(44px, 7vmin, 52px);
+}
+.touch-device #ui .closeButton {
+  right: -9px;
+  top: -10px;
+}
+.touch-device .panel {
+  flex: none;
+  width: fit-content;
+  min-width: min(390px, 100%);
+  max-width: 100%;
+  max-height: none;
+  margin-block: auto;
+  padding: clamp(16px, 3vmin, 28px) clamp(13px, 3.2vw, 36px);
+  font-size: clamp(14px, 2.5vmin, 18px);
+  border-radius: 22px;
+}
+.touch-device .panel:before {
+  inset: 6px;
+  border-radius: 14px;
+}
+.touch-device .panel h1 {
+  max-width: calc(100% - 34px);
+  font-size: clamp(21px, 4.8vmin, 37px);
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.touch-device .panel h1:before,
+.touch-device .panel h1:after {
+  width: 23px;
+  height: 23px;
+  flex: none;
+}
+.touch-device .panel h2,
+.touch-device .choices strong {
+  font-size: clamp(19px, 3.4vmin, 25px);
+}
+.touch-device .panel .sub {
+  margin: -4px 0 11px;
+  font-size: inherit;
+}
+.touch-device .buttons,
+.touch-device .stack {
+  width: 100%;
+  gap: 5px;
+}
+.touch-device .buttons {
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.touch-device #ui .panel .compact {
+  width: min(100%, 220px);
+  height: clamp(45px, 6.7vh, 54px);
+  font-size: clamp(16px, 2.6vmin, 19px);
+}
+.touch-device .selection,
+.touch-device .options,
+.touch-device .help {
+  width: min(100%, 666px);
+}
+.touch-device .heroes {
+  gap: clamp(9px, 2.6vw, 23px);
+  width: 100%;
+}
+.touch-device #ui .heroCard {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+}
+.touch-device .heroCard canvas {
+  width: min(95%, 190px, 24vh);
+  height: auto;
+  min-width: 0;
+}
+.touch-device .heroCard b {
+  font-size: clamp(19px, 3vmin, 25px);
+}
+.touch-device .heroCard span {
+  font-size: inherit;
+}
+.touch-device .difficulty {
+  margin-top: 16px;
+}
+.touch-device .difficulty p {
+  font-size: inherit;
+}
+.touch-device .choices {
+  display: grid;
+  gap: clamp(5px, 1vw, 10px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.touch-device .choices :is(h2, strong) {
+  margin: 0;
+  text-align: center;
+  grid-column: 1 / -1;
+}
+.touch-device #ui .choices .tab {
+  width: 100%;
+  min-height: 44px;
+  font-size: clamp(14px, 2.4vmin, 18px);
+}
+.touch-device .atlas {
+  width: min(100%, 982px);
+}
+.touch-device .chapterNav {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0 0 13px;
+}
+.touch-device .cards {
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.8vmin, 17px);
+}
+.touch-device #ui .level {
+  display: flex;
+  flex-direction: column;
+  border-width: 3px;
+}
+.touch-device .atlas .vista {
+  width: 100%;
+  height: clamp(58px, min(14vh, 16vw), 120px);
+}
+.touch-device .number {
+  top: 4px;
+  left: 4px;
+  width: 27px;
+  height: 27px;
+  font-size: 15px;
+}
+.touch-device .atlas .lock {
+  width: 36px;
+  height: 40px;
+  left: calc(50% - 18px);
+  top: calc(clamp(58px, min(14vh, 16vw), 120px) / 2 - 20px);
+}
+.touch-device .cap {
+  display: grid;
+  align-content: center;
+  width: 100%;
+  flex: 1;
+  padding: 6px 3px;
+  font-size: clamp(14px, 2.4vmin, 18px);
+}
+.touch-device .cap small {
+  font-size: clamp(12px, 2vmin, 15px);
+  margin-top: 2px;
+}
+.touch-device .settings {
+  width: 100%;
+  gap: 7px;
+}
+.touch-device .settings .setting {
+  min-width: 0;
+  padding-bottom: 6px;
+  font-size: inherit;
+  gap: 6px;
+}
+.touch-device .settings output {
+  width: 42px;
+  font-size: inherit;
+}
+.touch-device .settings input {
+  flex: 1.6;
+  min-width: 0;
+  height: 42px;
+  margin: 0;
+}
+.touch-device #ui .switch {
+  width: clamp(94px, 21vw, 130px);
+  min-height: 43px;
+  font-size: clamp(14px, 2.3vmin, 16px);
+}
+.touch-device .gestures {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  width: 100%;
+  margin: 0;
+}
+.touch-device .gestures :is(dt, dd) {
+  margin: 0;
+  border-bottom: 1px solid #8e653945;
+  padding-block: 7px;
+}
+.touch-device .gestures dt {
+  color: var(--sea);
+  font-weight: 900;
+  padding-right: 12px;
+}
+.touch-device .help p {
+  margin-top: 10px;
+  font-size: inherit;
+}
+.touch-device #frame:is([data-screen='results'], [data-screen='ending'], [data-screen='shop']) .panel {
+  width: min(100%, 674px);
+}
+.touch-device #frame[data-screen='pause'] .panel {
+  width: min(100%, 460px);
+}
+.touch-device .shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 620px);
+  gap: clamp(5px, 1.6vw, 16px);
+}
+.touch-device #ui .merch {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 10px 4px;
+  gap: 6px;
+  font-size: inherit;
+  grid-template-rows: auto 1fr auto;
+}
+.touch-device .merch > img {
+  width: clamp(40px, 12vmin, 80px);
+  height: clamp(40px, 12vmin, 80px);
+}
+.touch-device .merch span {
+  font-size: 18px;
+}
+.touch-device .merch span img {
+  width: 20px;
+}
+.touch-device .stars img {
+  width: clamp(43px, 11vmin, 75px);
+  height: auto;
+}
+.touch-device .stars img:nth-child(2) {
+  width: clamp(54px, 13vmin, 94px);
+}
+.touch-device .stats {
+  gap: clamp(12px, 4vmin, 36px);
+  margin: 6px 0 12px;
+}
+.touch-device .stats div {
+  font-size: inherit;
+}
+.touch-device .stats strong {
+  font-size: clamp(18px, 4vmin, 27px);
+}
+.touch-device .endBadge {
+  width: clamp(64px, 19vmin, 164px);
+  height: auto;
+  margin-bottom: 9px;
+}
+@media (orientation: portrait) {
+  .touch-device .title-screen {
+    background:
+      linear-gradient(transparent 35%, #47250fee 63%, #251204a6),
+      var(--cover) 91% top / auto 64% no-repeat,
+      var(--wood) center / cover;
+    padding-bottom: max(4vh, env(safe-area-inset-bottom));
+  }
+  .touch-device .title-stack {
+    width: min(100%, 490px);
+    margin: auto auto 0;
+    gap: clamp(9px, 1.8vh, 18px);
+  }
+  .touch-device .brand {
+    height: min(44vw, 19vh, 228px);
+  }
+  .touch-device #ui .title-stack .plank {
+    height: clamp(47px, 7vh, 66px);
+    font-size: clamp(18px, 4.7vw, 25px);
+  }
+  .touch-device #ui .title-stack .primary {
+    height: clamp(52px, 8vh, 74px);
+    font-size: clamp(24px, 6.5vw, 32px);
+  }
+  .touch-device .title-row {
+    gap: 15px;
+  }
+}
+@media (max-width: 530px) {
+  .touch-device .panel h1:before,
+  .touch-device .panel h1:after {
+    display: none;
+  }
+  .touch-device .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .touch-device .buttons {
+    flex-direction: column;
+  }
+  .touch-device #ui .chapterNav .tab {
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+  .touch-device .stats:has(div:nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 31px;
+  }
+  .touch-device .settings .setting:has(input) {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-rows: auto 30px;
+    gap: 0 10px;
+  }
+  .touch-device .settings input {
+    width: 100%;
+    height: 30px;
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .touch-device .settings .setting:has(input) .switch {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+}
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 690px) {
+  .touch-device .options,
+  .touch-device .help {
+    width: min(100%, 876px);
+  }
+  .touch-device .options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 16px;
+  }
+  .touch-device .options :is(h1, .difficulty) {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .touch-device .options .settings {
+    display: contents;
+  }
+  .touch-device .options .buttons {
+    grid-area: 5 / 2;
+    margin: 0;
+  }
+  .touch-device .options .difficulty {
+    margin-top: 5px;
+  }
+  .touch-device .settings .setting {
+    font-size: 14px;
+    padding-bottom: 3px;
+  }
+  .touch-device #ui .switch {
+    width: clamp(88px, 14vw, 108px);
+    font-size: 14px;
+  }
+  .touch-device .options .choices {
+    grid-template-columns: 1fr repeat(3, 1.15fr);
+  }
+  .touch-device .options .choices strong {
+    grid-column: auto;
+  }
+  .touch-device .options .difficulty p {
+    margin-top: 5px;
+  }
+  .touch-device .gestures :is(dt, dd) {
+    padding-block: 4px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .touch-device .brand {
+    height: clamp(52px, calc(100vh - 262px), 145px);
+  }
+  .touch-device .title-stack {
+    gap: 4px;
+  }
+  .touch-device .veil {
+    padding-block: max(11px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-bottom));
+  }
+  .touch-device .panel {
+    padding: 13px 17px;
+  }
+  .touch-device .panel h1 {
+    margin-bottom: 7px;
+  }
+  .touch-device .panel .sub {
+    margin-bottom: 7px;
+  }
+  .touch-device .selection {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    column-gap: 13px;
+  }
+  .touch-device .selection :is(h1, .sub) {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .touch-device .heroes {
+    grid-row: span 2;
+    gap: 8px;
+    min-width: 0;
+  }
+  .touch-device .heroCard canvas {
+    width: min(96%, 30vh);
+  }
+  .touch-device .selection .difficulty,
+  .touch-device .selection .buttons {
+    margin-top: 0;
+    min-width: 0;
+  }
+  .touch-device .choices {
+    gap: 5px;
+  }
+  .touch-device .selection .difficulty p {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .touch-device .selection .difficulty .tab {
+    font-size: 13px;
+  }
+  .touch-device .stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+  }
+  .touch-device .stack .teal {
+    grid-column: 1 / -1;
+  }
+  .touch-device .chapterNav {
+    grid-template-columns: 2.8fr repeat(5, minmax(0, 1fr));
+    margin-bottom: 9px;
+  }
+  .touch-device .chapterNav h2 {
+    grid-column: auto;
+    font-size: 17px;
+  }
+  .touch-device .atlas .buttons {
+    display: none;
+  }
+  .touch-device .cap {
+    padding: 4px 2px;
+    font-size: 13px;
+  }
+  .touch-device .atlas .vista {
+    height: clamp(36px, calc(50vh - 135px), 85px);
+  }
+  .touch-device .atlas .lock {
+    height: 28px;
+    top: calc(clamp(36px, calc(50vh - 135px), 85px) / 2 - 14px);
+  }
+  .touch-device .shop-grid {
+    margin: 8px 0 10px;
+  }
+  .touch-device .panel:not(.options) .buttons {
+    margin-top: 6px;
+  }
+  .touch-device #ui .buttons .compact:not(:only-child) {
+    flex: 1 1 0;
+    max-width: 220px;
+    font-size: clamp(13px, 2.4vw, 17px);
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .touch-device .atlas .vista {
+    height: 45px;
+  }
+  .touch-device .atlas .lock {
+    top: 5px;
+    height: 35px;
+  }
+  .touch-device .atlas .cap {
+    font-size: 13px;
+    padding: 4px 2px;
+  }
+  .touch-device .atlas .cap small {
+    font-size: 11px;
+  }
+}

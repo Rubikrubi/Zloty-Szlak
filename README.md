@@ -2,7 +2,7 @@
 
 ## [▶ Zagraj w przeglądarce bez instalacji](https://rubikrubi.github.io/Zloty-Szlak/)
 
-[Pobierz na Windows x64](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.1.0/Zloty-Szlak-Windows-x64.zip) · [Pobierz do gry offline w przeglądarce](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.1.0/Zloty-Szlak-Przegladarka.zip) · [Wydanie 1.1.0](https://github.com/Rubikrubi/Zloty-Szlak/releases/tag/v1.1.0)
+[Pobierz na Windows x64](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Windows-x64.zip) · [Pobierz do gry offline w przeglądarce](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Przegladarka.zip) · [Wydanie 1.2.0](https://github.com/Rubikrubi/Zloty-Szlak/releases/tag/v1.2.0)
 
 Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolejowe wiadukty aż do zaśnieżonej twierdzy. Kampania ma **30 ręcznie zaprojektowanych poziomów**, 530 skarbów i 90 gwiazdek do zdobycia. Każdy z pięciu rozdziałów kończy się trzyetapową walką z hersztem. Własne plansze mają oddzielną bibliotekę.
 
@@ -12,9 +12,9 @@ Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolej
 
 ## Uruchomienie
 
-- **Gra online** — otwórz [Złoty Szlak](https://rubikrubi.github.io/Zloty-Szlak/) na komputerze. Gra działa bez instalacji i logowania. Dźwięk zacznie się po pierwszym kliknięciu lub naciśnięciu klawisza.
-- **Windows x64** — rozpakuj całe [wydanie na Windows](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.1.0/Zloty-Szlak-Windows-x64.zip), następnie otwórz `Graj.bat` albo `Windows\ZlotySzlak.exe`. Zachowaj katalogi i biblioteki obok pliku EXE. Wydanie działa bez internetu.
-- **Przeglądarka offline** — rozpakuj [wersję przeglądarkową](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.1.0/Zloty-Szlak-Przegladarka.zip) i otwórz `index.html` w Chrome lub Edge. W [paczce źródłowej z gotową grą](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.1.0/Zloty-Szlak-Zrodla.zip) otwórz `dist/index.html`.
+- **Gra online** — otwórz [Złoty Szlak](https://rubikrubi.github.io/Zloty-Szlak/) na telefonie, tablecie lub komputerze. Gra działa bez instalacji i logowania. Dźwięk zacznie się po pierwszym dotknięciu ekranu, kliknięciu lub naciśnięciu klawisza.
+- **Windows x64** — rozpakuj całe [wydanie na Windows](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Windows-x64.zip), następnie otwórz `Graj.bat` albo `Windows\ZlotySzlak.exe`. Zachowaj katalogi i biblioteki obok pliku EXE. Wydanie działa bez internetu.
+- **Przeglądarka offline** — rozpakuj [wersję przeglądarkową](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Przegladarka.zip) i otwórz `index.html` w Chrome lub Edge. W [paczce źródłowej z gotową grą](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Zrodla.zip) otwórz `dist/index.html`.
 - **Pierwsza gra** — wybierz **Graj**, ustaw trudność i wybierz postać. Bruno i Róża poruszają się tak samo. Ikony pod przyciskami otwierają ustawienia, pomoc, wyciszenie i pełny ekran.
 - **Powrót po aktualizacji** — jeśli masz w tym samym profilu zapis ukończenia Twierdzy herszta, wybierz **Wybór poziomu → 7–12 → Pierwszy list**. Dotychczasowe wyniki pozostają w pierwszym rozdziale. Przyciski z zakresami numerów oraz klawisze Page Up i Page Down zmieniają rozdział.
 
@@ -31,6 +31,27 @@ Domyślnie obowiązuje tryb normalny. Na łatwym przeciwnicy dłużej sygnalizuj
 Gra zapamiętuje wybór z ekranu postaci lub **Ustawień**. Zmiana w pauzie obowiązuje po ponownym starcie lub od kolejnej planszy. Przy powrocie do chorągwi zachowujesz zapasy z zapisu. Tryb działa też na własnych poziomach i w testach edytora. Rekordy i odblokowane trasy są wspólne dla wszystkich trzech trybów.
 
 ## Sterowanie
+
+### Telefon i tablet
+
+Na ekranie dotykowym gra wyświetla drążek po lewej i przyciski akcji po prawej. W pionie sterowanie mieści się pod planszą. W poziomie możesz wygodnie trzymać urządzenie oburącz. Możesz jednocześnie biec, skakać i strzelać.
+
+[![Sterowanie dotykowe w grze na telefonie obróconym poziomo](https://raw.githubusercontent.com/Rubikrubi/Zloty-Szlak/main/screenshots/dotyk/telefon-poziom.png)](https://rubikrubi.github.io/Zloty-Szlak/)
+
+| Czynność | Gest |
+|---|---|
+| Chód i bieg | Przesuń drążek w bok. Mocniejsze wychylenie włącza bieg, a gałka zmienia kolor na złoty. |
+| Drabiny | Przesuń drążek w górę lub w dół. |
+| Skok | Dotknij **Skok**. Przytrzymaj, żeby skoczyć wyżej. |
+| Zejście przez pomost | Wychyl drążek w dół i dotknij **Skok**. |
+| Strzał | Przytrzymaj **Strzał** dla automatycznego celowania. Żeby wybrać cel, dotknij go na planszy i przesuwaj palec. |
+| Dynamit | Dotknij **Dynamit**. Każdy rzut wymaga osobnego dotknięcia. |
+| Zakupy | Podejdź do straganu. Dotknij przycisku **Sklep**, a następnie wybranego towaru. |
+| Pauza | Dotknij dwóch kresek w prawym górnym rogu. Po powrocie z innej aplikacji wybierz **Wznów grę**. |
+
+W menu **Jak grać** znajdziesz instrukcję gestów. Na nowym profilu dotykowym gra zaczyna w rozdzielczości 1280 × 720, którą można zmienić w **Ustawieniach**. [Zobacz układ w pionie i na tablecie](https://github.com/Rubikrubi/Zloty-Szlak/tree/main/screenshots/dotyk).
+
+### Komputer i pad
 
 | Czynność | Klawiatura i mysz | Pad w układzie standardowym |
 |---|---|---|
@@ -121,6 +142,8 @@ Aplikacja Windows i każda przeglądarka przechowują własne dane lokalne. Zmia
 
 ## Edytor poziomów
 
+Na telefonie lub tablecie wybierz **Elementy**, dotknij obiektu na palecie, a następnie miejsca na planszy. Przeciągaj obiekty jednym palcem. Dwoma palcami przesuwaj widok albo rozsuwaj i zsuwaj je, żeby zmienić powiększenie. Dotknij **Opcje**, aby zmienić właściwości zaznaczenia. Przycisk testu włącza grę z tym samym sterowaniem dotykowym co w kampanii.
+
 1. Wejdź w **Edytor poziomów**. Przy pierwszym otwarciu zobaczysz przykład **Most nad suchą rzeką**. Jego kopia znajduje się w `public/przyklad.json` i w wydaniu przeglądarkowym. Aby zachować pierwowzór, zduplikuj go w **Moich poziomach**.
 2. Wybierz **Nowa** albo rozbuduj przykład. W panelu planszy ustaw nazwę, rozmiary, motyw podłoża, tło i muzykę. Kliknij element palety, potem planszę, lub przeciągnij go bezpośrednio na siatkę. Start i meta muszą wystąpić po jednym razie.
 3. Zaznacz obiekt, aby zmienić jego parametry. Przeciągnij uchwyt terenu, żeby zmienić rozmiar. Dla ruchomej platformy wybierz oś, zasięg i prędkość. Dwa turkusowe punkty pokazują krańce ruchu tylko po zaznaczeniu platformy. Tropiciela znajdziesz w kategorii **Przeciwnicy**. Do wyboru jest 12 teł.
@@ -147,6 +170,7 @@ Scena Phasera uruchamia własną symulację ze stałym krokiem 1/120 s. Kontrole
 | Katalog lub plik | Zawartość |
 |---|---|
 | `src/main.js`, `src/menu.js` | Scena, sterowanie, przejścia między ekranami, zapisy i interfejs |
+| `src/touch.js`, `src/touch.css`, `src/mobile-menus.css` | Obsługa wielu palców, mobilne przyciski, wskaźniki i menu |
 | `src/levels.js`, `src/trails-a.js`, `src/trails-b.js`, `src/trails-c.js` | Ręcznie rozmieszczone elementy 30 tras |
 | `src/sim.js` | Ruch, przeciwnicy, zasady trudności i stan chorągwi |
 | `src/world.js`, `src/stage.js`, `src/puppets.js` | Paralaksa, rekwizyty, kamera, HUD, efekty i animacja lalek |
@@ -179,6 +203,8 @@ npm run dev
 | `npm run build:art` | Ponowne przygotowanie atlasów z oryginałów |
 | `npm run export:audio` | Eksport nagrań przez Chrome i FFmpeg z ffprobe |
 | `npm test` | Testy symulacji, kampanii i skarbów |
+| `npm run test:touch`, `npm run test:editor-touch` | Gesty podczas gry i edycji przy uruchomionym Vite |
+| `npm run test:mobile` | Rozgrywka w obu orientacjach na emulowanym telefonie i tablecie |
 
 Dokładne polecenia testowe i wyniki znajdują się w `TESTY.txt`. W wersji źródłowej otwieraj stronę przez Vite. Bezpośrednio z dysku działa zbudowany plik `dist/index.html`.
 
