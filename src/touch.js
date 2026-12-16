@@ -7,6 +7,8 @@ const hints = new Map([
   ['Przytrzymaj Shift podczas biegu, by skakać dalej.', 'Wychyl drążek do końca, żeby skakać dalej z rozbiegu.'],
   ['Na drabinie użyj ↑ lub ↓. Szukaj błysku w kryjówkach!', 'Na drabinie przesuń drążek w górę lub w dół.'],
   ['Zejdź z pomostu skrótem ↓ i spacja.', 'Skieruj drążek w dół i dotknij przycisku Skok.'],
+  ['Pęknięta skała  •  ↓ + dynamit', 'Drążek w dół + Dynamit'],
+  ['Ukryte przejście! Zejdź po drabinie ↓', 'Przesuń drążek w dół, żeby zejść po drabinie.'],
 ])
 const picture = (name) => '<img draggable="false" alt="" src="' + path(name) + '">'
 const svg = (shapes) =>
@@ -77,6 +79,9 @@ export class TouchControls {
     this.axes = {}
     this.active = false
     this.controls.interact.hidden = true
+    // The shop replaces the controls as soon as the pointer goes down.
+    // Suppress the subsequent synthetic click on the item under that finger.
+    this.controls.interact.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false })
     for (const area of [this.el, canvas]) {
       area.addEventListener('pointerdown', (e) => this.start(e))
       area.addEventListener('pointermove', (e) => this.move(e))
@@ -279,6 +284,7 @@ export class TouchControls {
         ? ''
         : s.prompt || (s.time < until ? message : '')
     if (this.hint.hidden === !!note) this.hint.hidden = !note
+    this.hint.classList.toggle('above-cave', s.underground)
     set(this.hint, hints.get(note) || note)
   }
 }

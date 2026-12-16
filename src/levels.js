@@ -1,6 +1,7 @@
 import { trailsA } from './trails-a.js';
 import { trailsB } from './trails-b.js';
 import { trailsC } from './trails-c.js';
+import { addCaves } from './caves.js';
 
 // Fixed stage directions, read left to right. Each stretch of
 // ground (or ravine) has a length, elevation above the valley and a list of
@@ -331,6 +332,7 @@ const kit = {stage,item,origin,exit,plank,bridge,lift,ladder,spikes,line,arc,che
 trailsA(kit);
 trailsB(kit);
 trailsC(kit);
+addCaves(levels);
 
 export const chapters=['Początek szlaku','Szlak pocztowy','Zaginiona żyła','Pociąg o zmierzchu','Ostatnia przeprawa'];
 export const chapterSize=6;

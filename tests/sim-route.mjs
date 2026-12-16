@@ -3,7 +3,7 @@
 import { Simulation } from '../src/sim.js';
 import { levels } from '../src/levels.js';
 
-export function traverse(level,{debug=false,limit=260,offset=0,onStep,difficulty='normal'}={}) {
+export function traverse(level,{debug=false,limit=260,offset=0,onStep,difficulty='normal',skills}={}) {
   const log=(...args)=>{if(debug) console.log(...args)};
   const events={}, phases=[], failures=[];
   let maxX=0, stalled=0, landing=null;
@@ -13,9 +13,15 @@ export function traverse(level,{debug=false,limit=260,offset=0,onStep,difficulty
     if (name==='death') failures.push(Math.round(d.x));
     if (['jump','land','hit','death','respawn','boss','phase','checkpoint'].includes(name))
       log(name, Math.round(d.x),Math.round(d.y),s.time.toFixed(2));
-  },difficulty);
+  },difficulty,skills);
   const p=s.player;
-  const path=s.floors.filter(o=>o.type==='ground'||!s.solids.some(g=>g.x<=o.homeX+o.w/2 && g.x+g.w>=o.homeX+o.w/2))
+  // Follow the upper continuous route across sealed shafts. Underground floors
+  // and internal walls are optional detours, not the next landing surface.
+  const path=s.floors.filter(o=>{
+    const solid=o.type==='ground'||o.type==='stone';
+    const x=o.homeX+o.w/2;
+    return !s.solids.some(g=>g!==o && g.x<=x && g.x+g.w>=x && (!solid || g.y<o.y));
+  })
     .sort((a,b)=>a.homeX-b.homeX);
   const spikes=s.interactables.filter(o=>o.type==='spikes');
   for (let frame=0; frame<limit*120 && !s.finished; frame++) {

@@ -71,11 +71,11 @@ function hud(c, sim, stage) {
     label(c, s, 611, 48, size, white, 'Rye')
     c.globalAlpha = 1
   }
-  if (p.dead) ribbon(c, sim.spawn.type === 'checkpoint' ? 'Powrót do chorągwi…' : 'Powrót na początek…', 618)
-  else if (sim.prompt) ribbon(c, sim.prompt, 642, '#174b46f7')
+  if (p.dead) ribbon(c, sim.spawn.type === 'checkpoint' ? 'Powrót do chorągwi…' : 'Powrót na początek…', sim.underground ? 115 : 618)
+  else if (sim.prompt) ribbon(c, sim.prompt, sim.underground ? 115 : 642, '#174b46f7')
   else if (stage.message && t < stage.until) {
     c.globalAlpha = limit((stage.until - t) * 3, 0, 1)
-    ribbon(c, stage.message, 647)
+    ribbon(c, stage.message, sim.underground ? 115 : 647)
     c.globalAlpha = 1
   }
 }
@@ -99,6 +99,7 @@ const bursts = {
   secret: 22,
   collapse: 14,
   explode: 48,
+  shatter: 22,
   finish: 50,
 }
 const rewards = { coin: '+1', chest: '+5', gem: '+3', heart: '+1', ammo: '+12', dynamite: '+2', secret: '+8' }
@@ -162,9 +163,18 @@ export class Stage {
     if (rewards[k]) y -= 24
     if (k === 'checkpoint') y -= 106
     if (k === 'hit' || k === 'death') y -= 46
-    if (k === 'explode' || shot) this.parts.push({ k: 'flash', x, y, t, life: shot ? 0.105 : 0.46, r: shot ? 38 : 170 })
+    if (k === 'explode' || shot) this.parts.push({ k: 'flash', x, y, t, life: shot ? 0.105 : 0.46, r: shot ? 38 : (e.radius ?? 162) })
     if (rewards[k]) this.parts.push({ k: 'score', x, y: y - 25, t, life: 0.84, text: rewards[k] })
     for (let i = 0; i < count * (this.options.particles ? 1 : 0.25); i++) {
+      if (k === 'shatter') {
+        this.parts.push({
+          k: 'shard', x: x + (Math.random() - .5) * e.w, y: y + (Math.random() - .5) * e.h, t,
+          vx: (Math.random() - .5) * 420, vy: -100 - Math.random() * 230,
+          r: 4 + Math.random() * 8, life: .54 + Math.random() * .36,
+          color: ['#9a6950', '#675352', '#494148', '#b57a32'][i % 4],
+        })
+        continue
+      }
       const a = i * 2.4 + t,
         v = (0.45 + Math.random() * 0.55) * (k === 'explode' ? 370 : shot ? 148 : dust ? 82 : 158)
       const color = k === 'gem' ? '#9cf8ff' : dust ? '#f3d9b2' : k === 'hit' ? '#d64422' : i % 3 ? '#ffc746' : '#fff0bb'
@@ -197,6 +207,28 @@ export class Stage {
       } else if (p.k === 'flash') {
         glow(c, p.x, p.y, p.r * (0.6 + u), '#ff7623ff')
         sparkle(c, p.x, p.y, p.r * 0.65 * (1 - u))
+      } else if (p.k === 'shard') {
+        c.save()
+        c.translate(p.x + p.vx * dt, p.y + p.vy * dt + 630 * dt * dt)
+        c.rotate(p.vx * dt * .09)
+        c.scale(p.r, p.r)
+        c.fillStyle = p.color
+        c.beginPath()
+        c.moveTo(-1, .2)
+        c.lineTo(-.45, -.85)
+        c.lineTo(.72, -.54)
+        c.lineTo(1, .36)
+        c.lineTo(.07, .94)
+        c.closePath()
+        c.fill()
+        c.fillStyle = '#ffcb8080'
+        c.beginPath()
+        c.moveTo(-1, .2)
+        c.lineTo(-.45, -.85)
+        c.lineTo(.72, -.54)
+        c.lineTo(-.16, -.25)
+        c.fill()
+        c.restore()
       } else {
         const x = p.x + p.vx * dt,
           y = p.y + p.vy * dt + 195 * dt * dt

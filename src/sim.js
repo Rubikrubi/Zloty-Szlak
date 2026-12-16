@@ -4,7 +4,17 @@ export const SHOP = [
   { type: 'ammo', price: 4, amount: 12, name: '12 nabojów' },
   { type: 'dynamite', price: 6, amount: 2, name: '2 laski dynamitu' },
   { type: 'heart', price: 3, amount: 1, name: '1 serce' },
+  { type: 'jump', price: 24, skill: true, name: 'Wyższy skok', description: 'Pełny skok jest o 30% wyższy.' },
+  { type: 'powder', price: 22, skill: true, name: 'Mocniejszy proch', description: 'Dynamit ma o 40% większy zasięg i zadaje o 50% więcej obrażeń.' },
+  { type: 'frost', price: 32, skill: true, name: 'Mroźny dotyk', description: 'Zamrożone kruche platformy nie zapadają się.' },
+  { type: 'magnet', price: 16, skill: true, name: 'Magnes na monety', description: 'Przyciąga pobliskie monety.' },
 ]
+
+export function readSkills(record) {
+  const skills = {}
+  for (const item of SHOP) if (item.skill && record?.[item.type] === true) skills[item.type] = true
+  return skills
+}
 
 export const PHYSICS = Object.freeze({ gravity: 1840, jump: 805, walk: 265, run: 395, halfWidth: 22, height: 78 })
 // Basic movement is shared. Easy mode also helps with consecutive fragile decks.
@@ -26,13 +36,16 @@ const ENEMIES = {
   brute: [60, 98, 5, 55, 110, 2.7],
   boss: [76, 116, 36, 80, 190, 2.1],
 }
-const TERRAIN = new Set(['ground', 'moving', 'platform', 'crumble'])
+const solid = (o) => o.type === 'ground' || o.type === 'stone'
+const TERRAIN = new Set(['ground', 'stone', 'moving', 'platform', 'crumble'])
 const LOOT = new Set(['heart', 'ammo', 'dynamite', 'coin', 'gem', 'chest', 'secret'])
 const TREASURES = new Set(['gem', 'chest', 'secret'])
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
 const approach = (v, goal, step) => v + clamp(goal - v, -step, step)
 const within = (a, b, dx, dy) => Math.abs(a.x - b.x) <= dx && Math.abs(a.y - b.y) <= dy
 const inside = (x, y, o) => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h
+const touches = (a, b) =>
+  a.x <= b.x + b.w + 8 && a.x + a.w >= b.x - 8 && a.y <= b.y + b.h + 8 && a.y + a.h >= b.y - 8
 const tick = (o, k, dt) => {
   if (o[k] > 0) o[k] = Math.max(0, o[k] - dt)
 }
@@ -73,15 +86,20 @@ function makeObject(def) {
 }
 
 export class Simulation {
-  constructor(level, emit = () => {}, difficulty = 'normal') {
+  constructor(level, emit = () => {}, difficulty = 'normal', skills = {}) {
     this.level = level
     this.difficulty = Object.hasOwn(DIFFICULTIES, difficulty) ? difficulty : 'normal'
     this.rules = DIFFICULTIES[this.difficulty]
     this.emit = emit
     this.objects = level.objects.map(makeObject)
     this.floors = this.objects.filter((o) => TERRAIN.has(o.type))
-    this.solids = this.floors.filter((o) => o.type === 'ground')
+    this.solids = this.floors.filter(solid)
+    this.stones = this.solids.filter((o) => o.type === 'stone')
+    this.caves = this.objects.filter((o) => o.type === 'cave')
+    this.underground = false
+    this.skills = readSkills(skills)
     this.dynamic = this.floors.filter((o) => o.type === 'moving' || o.type === 'crumble')
+    if (this.skills.frost) this.freezePlatforms()
     if (this.difficulty === 'easy') {
       for (const o of this.dynamic) {
         if (o.type === 'crumble') o.delay = Math.max(1.5, o.delay ?? 0)
@@ -164,14 +182,27 @@ export class Simulation {
       !item ||
       p.dead ||
       p.coins < item.price ||
+      (item.skill && this.skills[type]) ||
       (type === 'heart' && p.hp >= p.maxHp) ||
       !this.interactables.some((o) => o.type === 'shop' && within(p, o, 100, 95))
     )
       return false
     p.coins -= item.price
-    this.grant(type, item.amount)
+    if (item.skill) {
+      this.skills[type] = true
+      if (type === 'frost') this.freezePlatforms()
+    } else this.grant(type, item.amount)
     this.event('buy', p, { type })
     return true
+  }
+
+  freezePlatforms() {
+    for (const o of this.dynamic) {
+      if (o.type !== 'crumble') continue
+      o.frozen = true
+      o.gone = false
+      o.timer = 0
+    }
   }
 
   grant(type, n) {
@@ -193,7 +224,7 @@ export class Simulation {
       removed = []
     this.objects.forEach((o, i) => {
       if (o.taken) taken.push(i)
-      if (o.hp === 0 || (o.type === 'tnt' && o.gone)) removed.push(i)
+      if (o.hp === 0 || ((o.type === 'tnt' || o.type === 'stone') && o.gone)) removed.push(i)
     })
     return {
       flag: this.objects.indexOf(this.spawn),
@@ -207,6 +238,8 @@ export class Simulation {
       dynamite,
       treasures,
       secrets,
+      skills: { ...this.skills },
+      revealed: this.objects.flatMap((o, i) => o.type === 'cave' && o.revealed ? [i] : []),
       taken,
       removed,
     }
@@ -239,12 +272,18 @@ export class Simulation {
     }
     for (const i of data.removed) {
       const o = this.objects[i]
-      if (o?.type === 'tnt') o.gone = true
+      if (o?.type === 'tnt' || o?.type === 'stone') o.gone = true
       if (o && Object.hasOwn(ENEMIES, o.type)) {
         o.hp = 0
         o.gone = true
       }
     }
+    this.clearStones()
+    if (Array.isArray(data.revealed)) {
+      for (const i of data.revealed) if (this.objects[i]?.type === 'cave') this.objects[i].revealed = true
+    }
+    Object.assign(this.skills, readSkills(data.skills))
+    if (this.skills.frost) this.freezePlatforms()
     const p = this.player
     for (const k of ['ammo', 'dynamite', 'coins', 'treasures', 'secrets']) p[k] = Math.floor(data[k])
     Object.assign(p, {
@@ -397,8 +436,9 @@ export class Simulation {
     // Account for any height already gained before the direction was pressed.
     // Aim inside the deck so a short downhill jump won't overshoot it.
     const p = this.player
-    p.vy = -Math.sqrt(BRIDGE_JUMP ** 2 + 2 * G * (p.y - from.y))
-    const t = (Math.sqrt(BRIDGE_JUMP ** 2 + 2 * G * (target.y - from.y)) - p.vy) / G
+    const energy = BRIDGE_JUMP ** 2 * (this.skills.jump ? 1.3 : 1)
+    p.vy = -Math.sqrt(energy + 2 * G * (p.y - from.y))
+    const t = (Math.sqrt(energy + 2 * G * (target.y - from.y)) - p.vy) / G
     const x = target.x + target.w * (dir > 0 ? 0.38 : 0.62)
     p.bridgeVx = clamp((x - p.x) / t, -680, 680)
   }
@@ -413,12 +453,14 @@ export class Simulation {
       p.coyote = this.bridgeFrom ? 0.16 : 0.112
     }
     let ladder = null
-    if ((vertical || p.climbing) && !p.jumpLock && !p.hit) {
+    if ((vertical || p.climbing) && !p.jumpLock && !p.hit && !(i.down && i.throw && p.grounded)) {
       ladder = this.ladders.find(
         (o) =>
           Math.abs(p.x - o.x - o.w / 2) <= o.w / 2 + 8 &&
           p.y >= o.y - 5 &&
           p.y <= o.y + o.h + 6 &&
+          !this.stones.some((s) => !s.gone && overlap(o.x + o.w / 2, HW, s) &&
+            p.y + Math.max(vertical, 0) * 210 * dt > s.y && p.y - H + Math.min(vertical, 0) * 210 * dt < s.y + s.h) &&
           (p.climbing || (vertical < 0 ? p.y > o.y + 1 : p.y < o.y + o.h - 1)),
       )
     }
@@ -440,12 +482,12 @@ export class Simulation {
       }
     } else p.climbing = false
     if (p.buffer > 0 && !p.hit && (p.coyote > 0 || p.climbing)) {
-      if (i.down && p.floor && p.floor.type !== 'ground') {
+      if (i.down && p.floor && !solid(p.floor)) {
         p.drop = 0.22
         p.y += 3
         p.vy = 80
       } else {
-        p.vy = -JUMP
+        p.vy = -JUMP * (this.skills.jump ? Math.sqrt(1.3) : 1)
         p.jumpLock = JUMP_LOCK
         this.event('jump', p)
       }
@@ -481,15 +523,15 @@ export class Simulation {
     let hitFloor
     for (const o of this.floors) {
       if (o.gone || !overlap(p.x, HW, o)) continue
-      if (o.type !== 'ground' && p.drop > 0) continue
-      if (p.vy < 0 && o.type === 'ground' && prev - H >= o.y + o.h && p.y - H < o.y + o.h) {
+      if (!solid(o) && p.drop > 0) continue
+      if (p.vy < 0 && solid(o) && prev - H >= o.y + o.h && p.y - H < o.y + o.h) {
         p.y = o.y + o.h + H
         p.vy = 0
       } else if (
         p.vy >= 0 &&
         prev <= o.y + (o.type === 'moving' ? 4 : 0.015) &&
         p.y >= o.y &&
-        (!hitFloor || o.y < hitFloor.y)
+        (!hitFloor || o.y < hitFloor.y || (o.y === hitFloor.y && o.type === 'stone'))
       )
         hitFloor = o
     }
@@ -504,7 +546,7 @@ export class Simulation {
         p.vx = clamp(p.vx, -speed, speed)
         p.bridgeVx = 0
       }
-      if (hitFloor.type === 'crumble' && !hitFloor.timer) hitFloor.timer = hitFloor.delay ?? 0.85
+      if (hitFloor.type === 'crumble' && !hitFloor.frozen && !hitFloor.timer) hitFloor.timer = hitFloor.delay ?? 0.85
     }
     if (p.y < H) {
       p.y = H
@@ -587,15 +629,17 @@ export class Simulation {
       }
     }
     if (i.throw && !this.last.throw && p.dynamite && !p.nextBomb) {
+      const place = i.down && p.grounded
       p.dynamite--
       p.throwing = 0.35
       p.nextBomb = 0.68
       this.projectiles.push({
         type: 'bomb',
-        x: p.x + p.dir * 16,
-        y: p.y - 59,
-        vx: p.dir * 340 + p.vx * 0.22,
-        vy: -450,
+        x: place ? p.x : p.x + p.dir * 16,
+        y: place ? p.y - 5 : p.y - 59,
+        vx: place ? 0 : p.dir * 340 + p.vx * 0.22,
+        vy: place ? 0 : -450,
+        stuck: place,
         remaining: 1.16,
       })
       this.event('throw', p)
@@ -854,14 +898,51 @@ export class Simulation {
     }
   }
 
+  clearStones() {
+    // Keep objects and their original indices for saved games and the renderer.
+    this.floors = this.floors.filter((o) => o.type !== 'stone' || !o.gone)
+    this.solids = this.solids.filter((o) => !o.gone)
+    const p = this.player
+    if (p.floor?.gone) {
+      p.floor = null
+      p.grounded = false
+    }
+  }
+
+  breakStones(x, y, radius) {
+    const broken = this.stones.filter((o) => !o.gone &&
+      Math.hypot(x - clamp(x, o.x, o.x + o.w), y - clamp(y, o.y, o.y + o.h)) <= radius)
+    if (!broken.length) return
+    for (const o of broken) o.gone = true
+    this.clearStones()
+    let opened = false
+    for (const cave of this.caves) {
+      if (cave.revealed || !broken.some((o) => touches(o, cave))) continue
+      cave.revealed = true
+      opened = true
+    }
+    for (const o of broken) {
+      this.event('shatter', { x: o.x + o.w / 2, y: o.y + o.h / 2 }, { w: o.w, h: o.h })
+    }
+    if (opened) {
+      const hatch = broken.some((o) => this.ladders.some((l) => touches(o, l)))
+      this.event('hint', { x, y }, { text: hatch ? 'Ukryte przejście! Zejdź po drabinie ↓' : 'Odkrywasz ukrytą komnatę!' })
+    }
+  }
+
   explode(x, y, trap = false) {
-    this.event('explode', { x, y })
-    for (const e of this.enemies)
-      if (e.hp && Math.hypot(e.x - x, e.y - e.h * 0.5 - y) < 162) this.hitEnemy(e, e.type === 'boss' ? 4 : 6)
+    const boosted = !trap && this.skills.powder
+    const radius = boosted ? 227 : 162
+    this.event('explode', { x, y }, { radius })
+    this.breakStones(x, y, boosted ? 203 : 145)
+    for (const e of this.enemies) {
+      if (e.hp && Math.hypot(e.x - x, e.y - e.h * 0.5 - y) < radius)
+        this.hitEnemy(e, (e.type === 'boss' ? 4 : 6) * (boosted ? 1.5 : 1))
+    }
     const p = this.player
     if (trap && Math.hypot(p.x - x, p.y - H * 0.5 - y) < 146) this.hurt({ x, y })
     for (const t of this.interactables)
-      if (t.type === 'tnt' && !t.gone && Math.hypot(t.x - x, t.y - y) < 190) {
+      if (t.type === 'tnt' && !t.gone && Math.hypot(t.x - x, t.y - y) < (boosted ? 266 : 190)) {
         t.timer = Math.min(t.timer || 0.24, 0.24)
       }
   }
@@ -872,23 +953,35 @@ export class Simulation {
       b.remaining -= dt
       const oldX = b.x,
         oldY = b.y
-      b.x += b.vx * dt
       if (b.type === 'bomb') {
-        b.vy += 1150 * dt
-        if (this.solids.some((o) => inside(b.x, b.y, o))) {
-          b.x = oldX
-          b.vx *= -0.4
-        }
-        b.y += b.vy * dt
-        for (const o of this.floors)
-          if (!o.gone && overlap(b.x, 5, o) && oldY <= o.y - 5 && b.y >= o.y - 5) {
-            b.y = o.y - 5
-            b.vy = -Math.abs(b.vy) * 0.31
-            b.vx *= 0.58
+        if (!b.stuck) {
+          b.x += b.vx * dt
+          b.vy += 1150 * dt
+          const wall = this.solids.find((o) => inside(b.x, b.y, o))
+          if (wall) {
+            b.x = oldX
+            if (wall.type === 'stone') b.stuck = true
+            else b.vx *= -0.4
           }
+          if (!b.stuck) b.y += b.vy * dt
+          for (const o of this.floors) {
+            if (o.gone || !overlap(b.x, 5, o)) continue
+            if (oldY <= o.y - 5 && b.y >= o.y - 5) {
+              b.y = o.y - 5
+              b.vy = -Math.abs(b.vy) * 0.31
+              b.vx *= 0.58
+              if (o.type === 'stone') b.stuck = true
+            } else if (solid(o) && oldY >= o.y + o.h && b.y < o.y + o.h) {
+              b.y = o.y + o.h + 1
+              b.vy = Math.abs(b.vy) * 0.31
+              if (o.type === 'stone') b.stuck = true
+            }
+          }
+        }
         if (b.remaining <= 0) this.explode(b.x, b.y)
         continue
       }
+      b.x += b.vx * dt
       if (b.type === 'hatchet') {
         b.age += dt
         b.vy += b.gravity * dt
@@ -963,6 +1056,16 @@ export class Simulation {
     const p = this.player
     this.prompt = ''
     this.atShop = false
+    this.underground = false
+    for (const c of this.caves) {
+      if (inside(p.x, p.y - H / 2, c)) {
+        this.underground = true
+        c.revealed = true
+      }
+    }
+    if (p.floor?.type === 'stone' && !this.projectiles.some((b) => b.type === 'bomb' && b.stuck)) {
+      this.prompt = p.dynamite ? 'Pęknięta skała  •  ↓ + dynamit' : 'Pęknięta skała  •  Poszukaj dynamitu'
+    }
     for (const o of this.interactables) {
       if (o.gone || o.taken) continue
       if (o.type === 'tnt' && o.timer > 0) {
@@ -979,8 +1082,19 @@ export class Simulation {
       }
       if (Math.abs(o.x - p.x) > Math.max(o.range ?? 0, 320)) continue
       if (LOOT.has(o.type)) {
+        if (this.caves.some((c) => !c.revealed && inside(o.x, o.y - 1, c))) continue
+        if (this.skills.magnet && o.type === 'coin') {
+          const dx = p.x - o.x, dy = p.y - H / 2 - o.y
+          const d = Math.hypot(dx, dy)
+          if (d > 0 && d < 190 && this.clearPath(o.x, o.y - 5, p.x, p.y - H / 2)) {
+            const fraction = Math.min(1, dt * 600 / d)
+            o.x += dx * fraction
+            o.y += dy * fraction
+          }
+        }
         if (o.type === 'secret') o.revealed = within(p, o, 145, 115)
-        if (Math.abs(o.x - p.x) < (o.type === 'chest' ? 56 : 41) && p.y >= o.y - 29 && p.y - H <= o.y + 12)
+        if (Math.abs(o.x - p.x) < (o.type === 'chest' ? 56 : 41) && p.y >= o.y - 29 && p.y - H <= o.y + 12 &&
+          (!this.stones.length || this.clearPath(p.x, p.y - H / 2, o.x, o.y - 5)))
           this.collect(o)
       } else if (
         o.type === 'checkpoint' &&

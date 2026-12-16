@@ -6,7 +6,7 @@ import { loadArt, world, icon, path, limit } from './world.js'
 import { Stage } from './stage.js'
 import { TouchControls } from './touch.js'
 import { levels, chapters, chapterSize } from './levels.js'
-import { Simulation, DIFFICULTIES } from './sim.js'
+import { Simulation, DIFFICULTIES, SHOP, readSkills } from './sim.js'
 import { Soundtrack } from './audio.js'
 import { markup, paintHeroes } from './menu.js'
 import { createEditor } from './editor.js'
@@ -35,6 +35,7 @@ const defaultSave = {
   unlocked: 1,
   hero: 'cowboy',
   results: [],
+  skills: {},
   options: {
     difficulty: 'normal',
     hd: !root.classList.contains('touch-device'),
@@ -66,6 +67,7 @@ function restore() {
         unlocked,
         hero: a.hero === 'cowgirl' ? 'cowgirl' : 'cowboy',
         results: a.results.slice(0, levels.length),
+        skills: readSkills(a.skills),
         options: { ...defaultSave.options, ...a.options, difficulty },
         flag: Number.isInteger(a.flag?.index) && a.flag.index >= 0 && a.flag.index < unlocked ? a.flag : null,
       }
@@ -181,7 +183,12 @@ class Trail extends Phaser.Scene {
     this.editor.hide()
     this.kind = kind
     this.index = kind === 'campaign' ? levels.indexOf(level) : -1
-    this.sim = new Simulation(level, (n, e) => this.event(n, e), this.save.options.difficulty)
+    this.sim = new Simulation(
+      level,
+      (n, e) => this.event(n, e),
+      this.save.options.difficulty,
+      kind === 'campaign' ? this.save.skills : {},
+    )
     const restored = flag && this.sim.restoreFlag(flag)
     if (!restored && this.save.flag?.index === this.index) {
       this.save.flag = null
@@ -211,9 +218,15 @@ class Trail extends Phaser.Scene {
     if (n === 'boss') this.soundtrack.play('boss')
     if (n === 'respawn' || (n === 'defeat' && e.type === 'boss')) this.soundtrack.play(this.sim.level.music)
     if (n === 'shop') this.show('shop')
-    if (n === 'checkpoint' && this.kind === 'campaign') {
-      this.save.flag = { index: this.index, ...this.sim.checkpoint() }
-      this.write()
+    if (this.kind === 'campaign') {
+      const purchase = n === 'buy'
+      const caveLoot = this.sim.underground && ['chest', 'secret', 'gem', 'coin'].includes(n)
+      if (purchase) this.save.skills = { ...this.sim.skills }
+      if (n === 'checkpoint' || purchase || n === 'shatter' || caveLoot) {
+        const flag = this.sim.checkpoint()
+        if (flag) this.save.flag = { index: this.index, ...flag }
+        if (flag || purchase) this.write()
+      }
     }
     if (n === 'finish') {
       const { time, player: p, totalTreasures, deaths } = this.sim
@@ -459,8 +472,9 @@ class Trail extends Phaser.Scene {
       } else if (k === 'Enter' || k === 'Space') {
         e.preventDefault()
         if (!e.repeat) this.confirm()
-      } else if (this.mode === 'shop' && ['Digit1', 'Digit2', 'Digit3'].includes(k) && !e.repeat) {
-        this.act('buy-' + ['ammo', 'dynamite', 'heart'][+k.at(-1) - 1])
+      } else if (this.mode === 'shop' && /^(Digit|Numpad)[1-9]$/.test(k) && !e.repeat) {
+        const item = SHOP[Number(k.at(-1)) - 1]
+        if (item) this.act('buy-' + item.type)
       }
     })
     window.addEventListener('keyup', (e) => this.held.delete(e.code))

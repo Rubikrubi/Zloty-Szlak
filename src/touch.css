@@ -207,6 +207,10 @@
   outline: 1px dashed #fff2bdad;
   outline-offset: -6px;
 }
+#touch-controls:not(.stacked) .pad-hint.above-cave {
+  bottom: auto;
+  top: max(62px, calc(env(safe-area-inset-top) + 56px));
+}
 .pad-directions {
   position: absolute;
   inset: 0;

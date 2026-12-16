@@ -1,5 +1,6 @@
 import manifest from './art-index.json'
 import { puppet, loadPuppets, flyingHatchet } from './puppets.js'
+import { miningArt } from './mining.js'
 
 export const pictures = Object.create(null)
 export const backdrops = manifest.slice(0, 12)
@@ -51,17 +52,26 @@ const sizes = {
   ammo: [43, 44],
   dynamite: [37, 46],
 }
-const layers = (k) =>
-  deco.has(k)
-    ? 0
-    : k === 'ladder'
-      ? 1
-      : ['ground', 'platform', 'moving', 'crumble', 'spikes'].includes(k)
-        ? 2
-        : characters[k]
-          ? 4
-          : 3
+const layers = (k) => {
+  if (k === 'cave') return -1
+  if (deco.has(k)) return 0
+  if (k === 'ladder') return 1
+  if (['ground', 'platform', 'moving', 'crumble', 'spikes'].includes(k)) return 2
+  if (k === 'stone') return 2.5
+  return characters[k] ? 4 : 3
+}
 const cache = new WeakMap()
+const mine = miningArt(pictures, sparkle, glow)
+function neighbors(stone, cave) {
+  return stone.x <= cave.x + cave.w && stone.x + stone.w >= cave.x &&
+    stone.y <= cave.y + cave.h && stone.y + stone.h >= cave.y
+}
+function roomsAbove(floor, rooms) {
+  const above = rooms.filter((r) =>
+    r.y + r.h === floor.y && r.x >= floor.x && r.x + r.w <= floor.x + floor.w)
+  // Keep the turf on long pieces of outside ground in custom levels.
+  return above.some((r) => r.x === floor.x) && above.some((r) => r.x + r.w === floor.x + floor.w) && above
+}
 const earth = ['soil', 'cliff', 'coal', 'timber', 'cliff', 'timber']
 const TAU = Math.PI * 2
 export async function loadArt() {
@@ -182,6 +192,8 @@ function timber(c, x, y, w, h) {
 }
 function terrain(c, o, theme, t) {
   const { type: k, x, y, w, h } = o
+  if (k === 'stone') return mine.stone(c, o, t)
+  if (k === 'cave') return mine.cave(c, o, t)
   if (k === 'ladder') {
     c.save()
     c.translate(x, y)
@@ -211,21 +223,23 @@ function terrain(c, o, theme, t) {
     for (let j = 0; j < n; j++) c.drawImage(pictures.spikes, x + (j * w) / n, y, w / n, h + 2)
     return
   }
-  if (k === 'ground') {
+  if (k === 'ground' || k === 'cover') {
     const pic = pictures[earth[theme]]
     const unit = theme === 3 || theme === 5 ? 512 : 674
     c.save()
     c.translate(x, y)
     c.beginPath()
-    c.roundRect(0, 0, w, h, [7, 7, 3, 3])
+    if (k === 'cover') c.rect(-.5, -.5, w + 1, h + 1)
+    else c.roundRect(0, 0, w, h, [7, 7, 3, 3])
     c.clip()
     const rows = Math.max(1, Math.ceil(h / 255)),
       dy = h / rows
     for (let j = 0; j < rows; j++) {
-      const sy = j === 0 ? 0 : Math.floor(pic.height * 0.4)
+      const sy = j === 0 && k !== 'cover' ? 0 : Math.floor(pic.height * 0.4)
+      const sh = k === 'ground' && h < 100 ? Math.round(pic.height * h / 132) : pic.height - sy
       for (let a = 0; a < w; a += unit) {
         let size = Math.min(unit, w - a)
-        c.drawImage(pic, 0, sy, Math.ceil((pic.width * size) / unit), pic.height - sy, a, j * dy, size + 0.5, dy + 0.5)
+        c.drawImage(pic, 0, sy, Math.ceil((pic.width * size) / unit), sh, a, j * dy, size + 0.5, dy + 0.5)
       }
     }
     const shade = c.createLinearGradient(0, 0, 0, h)
@@ -237,13 +251,15 @@ function terrain(c, o, theme, t) {
     c.fillStyle = '#35140549'
     c.fillRect(0, 0, 4, h)
     c.fillRect(w - 6, 0, 6, h)
-    c.fillStyle = '#fff2b16b'
-    c.fillRect(3, 0, w - 6, 3)
+    if (k === 'ground') {
+      c.fillStyle = '#fff2b16b'
+      c.fillRect(3, 0, w - 6, 3)
+    }
     c.restore()
     return
   }
   c.save()
-  c.translate(x + (o.timer > 0 ? Math.sin(t * 90) * 3 : 0), y)
+  c.translate(x + (o.timer > 0 && !o.frozen ? Math.sin(t * 90) * 3 : 0), y)
   c.beginPath()
   c.roundRect(1, 4, w - 2, h, 6)
   c.fillStyle = '#3f1e12ad'
@@ -252,7 +268,8 @@ function terrain(c, o, theme, t) {
   else c.drawImage(pictures[k === 'moving' ? 'teal' : 'red'], 0, -3, w, h + 6)
   c.fillStyle = '#fff3c882'
   if (k !== 'moving') c.fillRect(6, 0, w - 12, 3)
-  if (k === 'crumble') {
+  if (o.frozen) mine.ice(c, w, h, t)
+  else if (k === 'crumble') {
     for (let a = 26; a < w - 12; a += 44) {
       c.lineWidth = 3
       c.strokeStyle = '#411c11'
@@ -339,7 +356,7 @@ export function icon(c, type, x, y, s) {
     draw(c, type === 'secret' ? 'badge' : type, 0, (h * f) / 2, w * f, h * f)
   } else {
     c.scale(s / 100, s / 100)
-    const [w, h] = type === 'ladder' ? [54, 92] : type === 'spikes' ? [94, 64] : type === 'ground' ? [94, 67] : [98, 28]
+    const [w, h] = type === 'ladder' ? [54, 92] : type === 'spikes' ? [94, 64] : ['ground','stone','cave'].includes(type) ? [94, 67] : [98, 28]
     terrain(c, { type, x: -w / 2, y: -h / 2, w, h, range: 0 }, 0, 0)
   }
   c.restore()
@@ -355,12 +372,44 @@ export function world(c, level, cx, cy, w, h, sim = null, hero = 'cowboy', effec
     ordered = objects.slice().sort((a, b) => layers(a.type) - layers(b.type))
     if (sim) cache.set(objects, ordered)
   }
+  // Sealed chambers mask their props, but never their entrances. In the editor
+  // the interiors stay visible so designers can place treasure and ladders.
+  const covers = [], stones = []
+  for (const o of sim?.stones ?? []) {
+    if (o.gone && o.x + o.w > cx && o.x < cx + w && sim.caves.some((r) => r.revealed && neighbors(o, r)))
+      mine.passage(c, o)
+  }
   for (const o of ordered) {
     if (o.x + (o.w || 200) < cx - 120 || o.x > cx + w + 200 || o.y + (o.h || 0) < cy - 180 || o.y > cy + h + 375)
       continue
-    object(c, o, t, level.theme, !sim)
+    const above = o.type === 'ground' && sim?.caves?.length && roomsAbove(o, sim.caves)
+    if (sim && o.type === 'cave' && !o.revealed) covers.push(o)
+    else if (above) {
+      // A chamber floor is below the turf. Expose a narrow timber sill only
+      // where the player has already opened the adjoining room.
+      terrain(c, { ...o, type: 'cover' }, level.theme, t)
+      for (const r of above)
+        if (r.revealed) timber(c, r.x, r.y + r.h, r.w, Math.min(13, o.h))
+    }
+    else if (sim && o.type === 'stone' && !o.gone) {
+      // Interior partitions become visible from either adjoining room.
+      const beside = sim.caves.filter((r) => neighbors(o, r) && r.y < o.y + o.h && r.y + r.h > o.y)
+      if (beside.length > 1 && beside.every((r) => !r.revealed)) covers.push(o)
+      else stones.push(o)
+    }
+    else if (o.type === 'ladder' && sim?.stones?.some((s) => !s.gone && s.y === o.y && s.x <= o.x && s.x+s.w >= o.x+o.w)) {
+      c.save()
+      c.beginPath()
+      c.rect(o.x - 4, o.y, o.w + 8, o.h)
+      c.clip()
+      object(c, o, t, level.theme, false)
+      c.restore()
+    }
+    else object(c, o, t, level.theme, !sim)
   }
   if (sim) {
+    for (const o of covers) terrain(c, { ...o, type: 'cover' }, level.theme, t)
+    for (const o of stones) object(c, o, t, level.theme, false)
     const p = sim.player
     c.save()
     c.translate(p.x, p.y)

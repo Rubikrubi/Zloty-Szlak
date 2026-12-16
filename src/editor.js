@@ -18,7 +18,7 @@ const skies = [
 ]
 const scores = ['Poranna rosa', 'Ostre skały', 'Złota żyła', 'Na rynku', 'Ostatni promień', 'Nocna warta']
 const groups = [
-  ['Teren', 'ground'],
+  ['Teren', 'ground', 'stone', 'cave'],
   ['Platformy', 'platform', 'moving', 'crumble'],
   ['Drabiny', 'ladder'],
   ['Dekoracje', 'cactus', 'rock', 'fence', 'wagon', 'house', 'barrel', 'sign', 'lantern'],
@@ -30,6 +30,8 @@ const groups = [
 ]
 const labels = {
   ground: 'Ziemia',
+  stone: 'Skała',
+  cave: 'Komnata',
   platform: 'Pomost',
   moving: 'Ruchoma',
   crumble: 'Krucha',
@@ -65,6 +67,8 @@ const labels = {
 }
 const sizes = {
   ground: [280, 160],
+  stone: [120, 100],
+  cave: [320, 140],
   platform: [200, 24],
   moving: [160, 24],
   crumble: [140, 24],
@@ -100,7 +104,7 @@ const sizes = {
 }
 const rates = { patrol: 68, shooter: 44, scout: 60, scorpion: 94, brute: 55, vulture: 88, boss: 80 }
 const singleton = (t) => t === 'start' || t === 'finish'
-const terrain = (t) => ['ground', 'platform', 'moving', 'crumble', 'ladder', 'spikes'].includes(t)
+const terrain = (t) => ['ground', 'stone', 'cave', 'platform', 'moving', 'crumble', 'ladder', 'spikes'].includes(t)
 const MAX = 1400,
   GRID = 20
 const STORAGE = 'szlak.editor.v1',
@@ -278,7 +282,7 @@ export function validateLevel(level) {
   }
   if (!start || !finish) return issues
   const surfaces = objects
-    .filter((o) => ['ground', 'platform', 'moving', 'crumble', 'ladder'].includes(o.type))
+    .filter((o) => ['ground', 'stone', 'platform', 'moving', 'crumble', 'ladder'].includes(o.type))
     .map((o) => {
       const r = travel(o)
       return {
@@ -289,11 +293,11 @@ export function validateLevel(level) {
         b: r.y + (o.type === 'ladder' ? r.h : o.type === 'moving' && o.axis === 'y' ? 2 * o.range : 0),
       }
     })
-  const solid = objects.filter((o) => o.type === 'ground')
+  const solid = objects.filter((o) => o.type === 'ground' || o.type === 'stone')
   const embedded = (o) =>
     solid.some((r) => r.x < o.x + 22 && r.x + r.w > o.x - 22 && r.y < o.y - 2 && r.y + r.h > o.y - 78)
   for (const o of [start, finish]) {
-    if (embedded(o)) append(labels[o.type] + ' jest wewnątrz ziemi. Ustaw go na powierzchni.', o)
+    if (embedded(o)) append(labels[o.type] + ' jest wewnątrz bloku. Ustaw go na powierzchni.', o)
   }
   const landings = surfaces.filter((s) => start.x >= s.l - 16 && start.x <= s.r + 16 && start.y <= s.b + 2)
   if (!landings.length) append('Pod startem brakuje podłoża. Dodaj ziemię lub pomost.', start)
@@ -317,6 +321,7 @@ export function validateLevel(level) {
     queue.some((r) => o.x >= r.l - 382 && o.x <= r.r + 382 && o.y >= r.t - 215 && o.y <= r.b + 125)
   const wall = solid.find(
     (o) =>
+      o.type === 'ground' &&
       o.y < 78 &&
       o.y + o.h >= level.height &&
       o.x >= Math.min(start.x, finish.x) &&
@@ -326,6 +331,12 @@ export function validateLevel(level) {
   else if (!reachable(finish))
     append('Meta może być poza zasięgiem. Dodaj pomost, windę lub drabinę i przetestuj trasę.', finish, true)
   for (const o of objects) {
+    if (o.type === 'cave') {
+      if (solid.some((s) => s.type === 'ground' && s.x <= o.x && s.x + s.w >= o.x + o.w && s.y <= o.y && s.y + s.h >= o.y + o.h))
+        append('Ziemia wypełnia komnatę. Zostaw w niej pustą przestrzeń i zbuduj ściany po bokach.', o, true)
+      else if (o.h < 78 || o.w < 44)
+        append('Komnata jest za ciasna dla bohatera. Potrzebuje co najmniej 44 × 78 pikseli.', o, true)
+    }
     if (['checkpoint', 'gem', 'chest', 'secret', 'shop'].includes(o.type) && !reachable(o))
       append(
         labels[o.type] + ' (' + o.x + ', ' + o.y + ') może być poza zasięgiem skoku. Sprawdź drogę do tego miejsca.',
@@ -451,6 +462,9 @@ const touchHelp = [
 ]
 const tips = {
   ground: 'Pełny blok. Złap za dolny róg, aby zmienić rozmiar.',
+  stone: 'Pełny blok z pęknięciami. Zamknij nim przejście. Gracz rozbije go dynamitem.',
+  cave: 'Ukrywa wnętrze do czasu wejścia lub rozbicia skały przy komnacie. Umieść ją w pustej przestrzeni. Dodaj podłogę, ściany, skarb i drogę powrotną.',
+  rock: 'Dekoracja. Do zamknięcia przejścia użyj skały z grupy „Teren”.',
   moving: 'Platforma porusza się w obie strony. Po zaznaczeniu dwa turkusowe punkty pokazują krańce ruchu.',
   scout: 'Tropiciel podnosi toporek i rzuca nim po łuku. Kierunek rzutu ustala, gdy pojawi się wykrzyknik.',
   crumble: 'Po wejściu gracza pomost znika na chwilę.',
@@ -964,7 +978,10 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     $('.ew-groups').innerHTML =
       groups
         .map(([group, ...names], i) => {
-          const matches = names.filter((t) => (group + ' ' + labels[t]).toLocaleLowerCase('pl').includes(query))
+          const matches = names.filter((t) => {
+            const tags = t === 'stone' ? 'blok skalny dynamit' : t === 'cave' ? 'jaskinia tunel korytarz ukryty' : ''
+            return (group + ' ' + labels[t] + ' ' + tags).toLocaleLowerCase('pl').includes(query)
+          })
           if (!matches.length) return ''
           const closed = !query && collapsed.has(i)
           return (
@@ -1487,6 +1504,8 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     for (const o of level.objects) {
       const b = box(o)
       if (o.type === 'ground') m.fillStyle = '#9f6136'
+      else if (o.type === 'cave') m.fillStyle = '#36283c'
+      else if (o.type === 'stone') m.fillStyle = '#bc6d28'
       else if (terrain(o.type)) m.fillStyle = o.type === 'spikes' ? '#d24529' : '#805124'
       else if (singleton(o.type) || o.type === 'checkpoint') m.fillStyle = '#206657'
       else if (rates[o.type]) m.fillStyle = '#a32f26'
@@ -1523,7 +1542,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     let best = -1,
       priority = -1
     level.objects.forEach((o, i) => {
-      const weight = o.type === 'ground' ? 0 : groups[3].includes(o.type) ? 1 : terrain(o.type) ? 2 : 3
+      const weight = o.type === 'cave' ? -1 : o.type === 'ground' ? 0 : groups[3].includes(o.type) ? 1 : terrain(o.type) ? 2 : 3
       if (weight >= priority && contains(box(o), p.x, p.y)) {
         priority = weight
         best = i

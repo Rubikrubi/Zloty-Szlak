@@ -599,6 +599,11 @@ export class Soundtrack {
         noise(530, 0.383, 0.252)
         for (let i = 0; i < 6; i++) hit(245 + ((i * 137) % 281), 0.103, i * 0.065)
         break
+      case 'shatter':
+        noise(1850, 0.42, 0.15, 0.115)
+        for (let i = 0; i < 7; i++) hit(320 + ((i * 89) % 260), 0.068, 0.12 + i * i * 0.015)
+        chime([67, 74, 79], 0.086, 0.46, 0.086, 0.45)
+        break
       case 'empty':
         hit(604, 0.107)
         hit(853, 0.09, 0.05)

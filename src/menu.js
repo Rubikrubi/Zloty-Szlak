@@ -3,6 +3,7 @@ import { SHOP, DIFFICULTIES } from './sim.js'
 import { path, backdrops, shadow } from './world.js'
 import { puppet } from './puppets.js'
 import { clock } from './stage.js'
+import { skillIcon } from './skill-icons.js'
 const paths = {
   settings:
     '<circle cx="12" cy="12" r="3.3"/><path d="M10 2h4l.7 2.8 2 .9 2.5-1.3 2.6 3.4-2.1 2.1v4.2l2.1 2.1-2.6 3.4-2.5-1.3-2 .9L14 22h-4l-.7-2.8-2-.9-2.5 1.3-2.6-3.4 2.1-2.1V9.9L2.2 7.8l2.6-3.4 2.5 1.3 2-.9Z"/>',
@@ -45,6 +46,45 @@ function panel(title, body, cls = '', back = true) {
   )
 }
 const back = () => '<div class="buttons">' + button('back', 'Wróć', 'teal compact') + '</div>'
+function shop(sim, campaign) {
+  const p = sim.player
+  const stock = [
+    ['coin', 'Monety', p.coins],
+    ['heart', 'Zdrowie', p.hp + '/' + p.maxHp],
+    ['ammo', 'Naboje', p.ammo],
+    ['dynamite', 'Dynamit', p.dynamite],
+  ]
+  const wares = SHOP.map((item, index) => {
+    const { type, name, price, skill, description } = item
+    const owned = skill && sim.skills[type]
+    const full = type === 'heart' && p.hp >= p.maxHp
+    const disabled = owned || full || p.coins < price
+    const status = owned ? 'Kupiono' : full ? 'Pełne zdrowie' : ''
+    const label = status || (disabled ? 'Za mało monet' : 'Kup')
+    return `<button class="merch${owned ? ' acquired' : ''}" data-act="buy-${type}" ${disabled ? 'disabled' : ''}
+      aria-label="${name}. ${description || ''} ${label}.${status ? '' : ' Cena w monetach ' + price + '.'}">
+      <kbd aria-hidden="true">${index + 1}</kbd>
+      ${skill ? skillIcon(type) : image(type)}
+      <b>${name}</b>
+      ${description ? '<small>' + description + '</small>' : ''}
+      <span class="cost">${status || image('coin') + price}</span>
+    </button>`
+  })
+  return panel(
+    'Sklep na szlaku',
+    '<div class="purse" role="status">' +
+      stock.map(([type, label, amount]) => `<span aria-label="${label} ${amount}">${image(type)}<span>${label}</span> <b>${amount}</b></span>`).join('') +
+      '</div><div class="shop-grid supplies">' +
+      wares.filter((_, i) => !SHOP[i].skill).join('') +
+      '</div><h2 class="skill-title">Umiejętności' +
+      (campaign ? ' na całą kampanię' : ' na ten poziom') +
+      '</h2><div class="shop-grid skills">' +
+      wares.filter((_, i) => SHOP[i].skill).join('') +
+      '</div>' +
+      back(),
+    'store',
+  )
+}
 function difficulty(id, paused = false, flag = null) {
   const { hp, ammo, dynamite } = DIFFICULTIES[id]
   return (
@@ -259,8 +299,8 @@ export function markup(app) {
           ['Skok', 'Dotknij przycisku skoku. Przytrzymaj go, żeby skoczyć wyżej.'],
           ['Zejście', 'Na pomoście wychyl drążek w dół i dotknij skoku.'],
           ['Strzał', 'Przytrzymaj strzał, żeby celować automatycznie. Możesz też dotknąć celu na planszy.'],
-          ['Dynamit', 'Dotknij dynamitu, żeby nim rzucić.'],
-          ['Sklep', 'Podejdź do straganu, dotknij sklepu i wybierz towar.'],
+          ['Dynamit', 'Dotknij dynamitu, żeby nim rzucić. Wychyl drążek w dół i dotknij dynamitu, żeby położyć go na pękniętej skale i odkryć przejście.'],
+          ['Sklep', 'Przy straganie dotknij sklepu. Za monety kupisz zapasy i umiejętności.'],
           ['Pauza', 'Dotknij dwóch kresek w prawym górnym rogu.'],
         ]
         return panel(
@@ -278,8 +318,9 @@ export function markup(app) {
         ['Skok', 'Spacja', 'A'],
         ['Zejście z pomostu', '↓ i spacja', 'Dół i A'],
         ['Strzał', 'X lub lewy przycisk myszy', 'X'],
-        ['Dynamit', 'C', 'B'],
-        ['Sklep', 'E', 'Y'],
+        ['Rzuć dynamit', 'C', 'B'],
+        ['Połóż dynamit', '↓ i C', 'Dół i B'],
+        ['Sklep', 'E, potem klawisze 1–7', 'Y, potem wybór i A'],
         ['Pauza', 'Esc lub P', 'Start'],
         ['Pełny ekran', 'F11', 'Przycisk w menu'],
       ]
@@ -287,43 +328,13 @@ export function markup(app) {
         'Jak grać',
         '<table><thead><tr><th>Akcja</th><th>Klawiatura i mysz</th><th>Pad</th></tr></thead><tbody>' +
           rows.map((r) => '<tr>' + r.map((s) => '<td>' + s + '</td>').join('') + '</tr>').join('') +
-          '</tbody></table><p>Przytrzymaj skok, żeby sięgnąć wyżej. X celuje we wroga przed tobą. Myszą wybierasz cel samodzielnie. Możesz też skoczyć na przeciwnika.</p><p>Zielona chorągiew zapisuje postęp. Za metę, połowę skarbów i przejście bez utraty życia dostaniesz po jednej gwiazdce.</p>' +
+          '</tbody></table><p>Przytrzymaj skok, żeby sięgnąć wyżej. X celuje automatycznie. Możesz też skakać na rywali. Rozbijaj pęknięte skały dynamitem i szukaj skarbów. Za monety kupisz zapasy i umiejętności.</p><p>Zielona chorągiew zapisuje postęp. Za metę, połowę skarbów i przejście bez utraty życia dostaniesz po jednej gwiazdce.</p>' +
           back(),
         'help',
       )
     }
     case 'shop':
-      return panel(
-        'Sklep na szlaku',
-        '<h2>Monety w sakiewce · ' +
-          p.coins +
-          '</h2><div class="shop-grid">' +
-          SHOP.map(
-            (a) =>
-              '<button class="merch" data-act="buy-' +
-              a.type +
-              '" ' +
-              (p.coins < a.price || (a.type === 'heart' && p.hp >= p.maxHp) ? 'disabled' : '') +
-              '>' +
-              image(a.type) +
-              '<b>' +
-              a.name +
-              '</b><span>' +
-              image('coin') +
-              a.price +
-              '</span></button>',
-          ).join('') +
-          '</div><p>Zdrowie ' +
-          p.hp +
-          ' / ' +
-          p.maxHp +
-          '　 • 　Naboje ' +
-          p.ammo +
-          '　 • 　Dynamit ' +
-          p.dynamite +
-          '</p>' +
-          back(),
-      )
+      return shop(sim, kind === 'campaign')
     case 'results':
       return panel(
         kind === 'test' ? 'Udany test!' : 'Poziom ukończony',

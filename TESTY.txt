@@ -1,3 +1,15 @@
+ZŁOTY SZLAK  •  KOMNATY I UMIEJĘTNOŚCI  •  16 grudnia 2026
+
+Przeszły wszystkie 172 testy symulacji. Kampania ma 550 skarbów. Na poziomach 1, 3, 8, 12, 14, 21, 27 i 30 automat dotarł do podziemi z wyposażeniem zebranym podczas gry, otworzył przejścia, zebrał 20 nowych skarbów i wyszedł na powierzchnię. Powtórzono to na każdym stopniu trudności bez ulepszeń. W osobnej próbie z czterema umiejętnościami automat ukończył 30 tras na każdym stopniu trudności bez utraty życia i z kompletem chorągwi.
+
+• npm test — mechanika skał, kolizje, zakupy, zapis, wszystkie trasy, dostęp do skarbów i przejście przykładowej planszy.
+• node tests/cave-editor.mjs — wstawianie i skalowanie obiektów, biblioteka, wymiana plików JSON, rozbicie skały, zebranie skarbu i powrót do projektu. Przykład „Skarbiec pod prerią” otwiera się w edytorze bez ostrzeżeń.
+• node tests/caves-ui.mjs — przy uruchomionym Vite sprawdzono zejście po drabinie na komputerze i dotykowo w profilach Pixel 7 i iPad Pro 11 w Chrome. Na komputerze sprawdzono też wznowienie od chorągwi po zebraniu diamentu i zakupie mrożenia.
+• node tests/shop-ui.mjs oraz node tests/shop-ui.mjs --webkit — przy uruchomionym Vite sprawdzono ceny, stan portfela, zakupy, blokadę ponownej płatności i powrót do gry. Klawiatura, mysz, symulowany pad i dotyk. Chrome z profilami Pixel 7 i Galaxy Tab S4 oraz WebKit z profilami iPhone 13 i iPad Pro 11. Testy mobilne używają emulacji.
+• npm run test:windows — uruchomienie zbudowanej aplikacji Windows, wybór poziomu, pełny ekran i rozgrywka.
+
+Poniżej zachowano wyniki poprzednich wersji.
+
 ZŁOTY SZLAK  •  POPRAWKA TRYBU ŁATWEGO  •  16 grudnia 2026
 
 Przeszło 161 testów symulacji, w tym 18 testów kruchych platform. Na wszystkich 45 parach w kampanii wystarczył krótki skok ze środka deski z przytrzymanym kierunkiem bez biegu. Sprawdzono także skok w lewo, zawracanie, spóźnione odbicie oraz zachowanie zwykłego skoku na poziomach trudności normalnym i trudnym.

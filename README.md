@@ -4,7 +4,9 @@
 
 [Pobierz na Windows x64](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Windows-x64.zip) · [Pobierz do gry offline w przeglądarce](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Przegladarka.zip) · [Wydanie 1.2.0](https://github.com/Rubikrubi/Zloty-Szlak/releases/tag/v1.2.0)
 
-Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolejowe wiadukty aż do zaśnieżonej twierdzy. Kampania ma **30 ręcznie zaprojektowanych poziomów**, 530 skarbów i 90 gwiazdek do zdobycia. Każdy z pięciu rozdziałów kończy się trzyetapową walką z hersztem. Własne plansze mają oddzielną bibliotekę.
+Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolejowe wiadukty aż do zaśnieżonej twierdzy. Kampania ma **30 ręcznie zaprojektowanych poziomów**, 550 skarbów i 90 gwiazdek do zdobycia. Każdy z pięciu rozdziałów kończy się trzyetapową walką z hersztem. Własne plansze mają oddzielną bibliotekę.
+
+[Ukryte komnaty i cztery umiejętności](#komnaty-i-umiejętności) są już dostępne w [grze online](https://rubikrubi.github.io/Zloty-Szlak/) i w kodzie na gałęzi `main`. Archiwa wydania 1.2.0 powstały przed dodaniem podziemi.
 
 [![Bruno unika toporka Tropiciela na pocztowym szlaku. Kliknij, aby zagrać.](https://raw.githubusercontent.com/Rubikrubi/Zloty-Szlak/main/screenshots/13-tropiciel.png)](https://rubikrubi.github.io/Zloty-Szlak/)
 
@@ -47,7 +49,7 @@ Na ekranie dotykowym gra wyświetla drążek po lewej i przyciski akcji po prawe
 | Skok | Dotknij **Skok**. Przytrzymaj, żeby skoczyć wyżej. |
 | Zejście przez pomost | Wychyl drążek w dół i dotknij **Skok**. |
 | Strzał | Przytrzymaj **Strzał** dla automatycznego celowania. Żeby wybrać cel, dotknij go na planszy i przesuwaj palec. |
-| Dynamit | Dotknij **Dynamit**. Każdy rzut wymaga osobnego dotknięcia. |
+| Dynamit | Dotknij **Dynamit**, żeby rzucić. Przytrzymaj drążek w dół i dotknij **Dynamit**, żeby położyć go pod nogami. |
 | Zakupy | Podejdź do straganu. Dotknij przycisku **Sklep**, a następnie wybranego towaru. |
 | Pauza | Dotknij dwóch kresek w prawym górnym rogu. Po powrocie z innej aplikacji wybierz **Wznów grę**. |
 
@@ -62,8 +64,8 @@ W menu **Jak grać** znajdziesz instrukcję gestów. Na nowym profilu dotykowym 
 | Skok | Spacja, dłuższe przytrzymanie daje wyższy skok | A |
 | Zejście przez pomost | Dół i spacja | Dół i A |
 | Strzał | X celuje we wroga przed bohaterem. Lewy przycisk myszy celuje we wskazane miejsce | X |
-| Dynamit | C | B |
-| Sklep | E przy straganie, potem mysz lub klawisze 1–3 | Y, potem wybór i A |
+| Dynamit | C, pod nogami ↓ + C | B, pod nogami dół + B |
+| Sklep | E przy straganie, potem mysz lub klawisze 1–7 | Y, potem wybór i A |
 | Pauza, wznowienie | Esc lub P | Start |
 | Menu | Mysz lub strzałki i Enter, Esc wraca | Gałka lub krzyżak, A wybiera, B wraca |
 | Pełny ekran | F11 lub ikona w menu | Ikona w menu |
@@ -76,6 +78,19 @@ W menu **Jak grać** znajdziesz instrukcję gestów. Na nowym profilu dotykowym 
 - Podejdź do skrzyni, by ją otworzyć. Diament, skrzynia i sekret to trzy rodzaje skarbów. Błysk w pustym miejscu może oznaczać kryjówkę. W sklepie kupisz 12 nabojów za 4 monety, 2 laski dynamitu za 6 monet albo serce za 3 monety.
 - Jedną gwiazdkę daje dotarcie do mety, drugą zebranie co najmniej połowy skarbów, trzecią przejście bez utraty życia. Wybór poziomu pokazuje najlepszy czas, największą liczbę skarbów i najlepszą ocenę z dotychczasowych prób.
 - Na poziomach 6, 12, 18, 24 i 30 pokonaj herszta, a potem przejdź pod bramą z szachownicą. Wykrzyknik oznacza, że przeciwnik przygotowuje atak.
+
+## Komnaty i umiejętności
+
+Na poziomach **1, 3, 8, 12, 14, 21, 27 i 30** pod ziemią ukryto 20 dodatkowych skarbów. Szukaj złotych pęknięć w skale. Pierwsze zejście na prerii jest między domem a straganem. Stań na pęknięciu, przytrzymaj **↓** i naciśnij **C**. Gdy odsłoni się drabina, zejdź w dół. Rozejrzyj się po obu stronach szybu. W niektórych korytarzach można rozbić kolejną ścianę. Wróć po drabinie, przytrzymując **↑**.
+
+Kupiona umiejętność działa od razu i pozostaje na wszystkich poziomach kampanii, także po zmianie bohatera. Na własnej planszy zakupy działają tylko w bieżącej rozgrywce. Wszystkie podziemia można zwiedzić bez ulepszeń.
+
+| Skrót | Umiejętność | Monety | Efekt |
+|---|---|---:|---|
+| 4 | Wyższy skok | 24 | Przytrzymanie skoku pozwala skoczyć o 30% wyżej. |
+| 5 | Mocniejszy proch | 22 | Dynamit gracza ma o 40% większy zasięg i zadaje o 50% więcej obrażeń. |
+| 6 | Mroźny dotyk | 32 | Kruche platformy pokrywają się lodem i przestają się zapadać. |
+| 7 | Magnes na monety | 16 | Przyciąga pobliskie monety, jeśli nie oddziela ich ściana. |
 
 ## Kampania
 
@@ -138,11 +153,15 @@ W menu **Jak grać** znajdziesz instrukcję gestów. Na nowym profilu dotykowym 
 
 Zielona chorągiew przywraca zdrowie i zapisuje stan wyprawy. **Kontynuuj** pozwala wrócić do ostatniej aktywowanej chorągwi także po zamknięciu programu. Zapis obejmuje czas, zdobycze, liczbę powrotów, zapasy, pokonanych przeciwników i wykorzystane pułapki. Ruchome obiekty i trwające ataki wracają do gry ze stanu spoczynkowego. Jest jedno miejsce na taki zapis. Aktywacja kolejnej chorągwi je aktualizuje. Po ukończeniu trasy **Kontynuuj** prowadzi do najdalej odblokowanego poziomu.
 
-**Wybór poziomu** rozpoczyna wybraną trasę od początku. Ponowne rozpoczęcie tej samej trasy zastępuje jej bieżący punkt powrotu. Rekordy, odblokowane plansze i ustawienia pozostają zapisane.
+Po aktywacji chorągwi gra aktualizuje zapis także po zakupie, rozbiciu skały i zebraniu skarbu w komnacie. **Wybór poziomu** rozpoczyna wybraną trasę od początku. Ponowne rozpoczęcie tej samej trasy przywraca skały i skarby oraz usuwa jej bieżący punkt powrotu. Umiejętności, rekordy, odblokowane plansze i ustawienia pozostają zapisane.
 
 Aplikacja Windows i każda przeglądarka przechowują własne dane lokalne. Zmiana adresu, profilu lub położenia wersji przeglądarkowej może zmienić dostępny zapis. Usunięcie danych witryny usuwa też zapis i własne plansze. Przed przenosinami wyeksportuj ważne projekty do JSON.
 
 ## Edytor poziomów
+
+Zapisz [Skarbiec pod prerią](https://rubikrubi.github.io/Zloty-Szlak/przyklady/ukryta-komnata.json) jako plik JSON lub użyj [kopii z repozytorium](przyklady/ukryta-komnata.json). W grze wybierz **Moje poziomy → Importuj** i otwórz ten plik. Ta krótka plansza pokazuje skalny właz, drabinę, podziemną ścianę i skarbiec. Zbierz monety i skarby, wróć na powierzchnię i kup wyższy skok, żeby dostać się po diament nad sklepem.
+
+**Budowanie ukrytej komnaty.** W kategorii **Teren** znajdziesz **Skałę** i **Komnatę**. Zostaw pustą przestrzeń pomiędzy blokami ziemi. Wstaw w nią komnatę, dodaj podłogę i skrzynię, a wejście zamknij stykającą się z komnatą skałą. Przy pionowym szybie umieść drabinę aż do powierzchni i pomost na poziomie włazu, żeby łatwo było wyjść. Zostaw przed wejściem zapas dynamitu. W edytorze widać całe wnętrze, a podczas gry odsłania się ono po rozbiciu skały lub wejściu do środka. **Głaz** w dekoracjach służy wyłącznie do ozdoby.
 
 Na telefonie lub tablecie wybierz **Elementy**, dotknij obiektu na palecie, a następnie miejsca na planszy. Przeciągaj obiekty jednym palcem. Dwoma palcami przesuwaj widok albo rozsuwaj i zsuwaj je, żeby zmienić powiększenie. Dotknij **Opcje**, aby zmienić właściwości zaznaczenia. Przycisk testu włącza grę z tym samym sterowaniem dotykowym co w kampanii.
 
@@ -174,7 +193,8 @@ Scena Phasera uruchamia własną symulację ze stałym krokiem 1/120 s. Kontrole
 | `src/main.js`, `src/menu.js` | Scena, sterowanie, przejścia między ekranami, zapisy i interfejs |
 | `src/touch.js`, `src/touch.css`, `src/mobile-menus.css` | Obsługa wielu palców, mobilne przyciski, wskaźniki i menu |
 | `src/levels.js`, `src/trails-a.js`, `src/trails-b.js`, `src/trails-c.js` | Ręcznie rozmieszczone elementy 30 tras |
-| `src/sim.js` | Ruch, przeciwnicy, zasady trudności i stan chorągwi |
+| `src/caves.js`, `src/mining.js` | Plany ośmiu podziemi i rysowanie komnat, skał oraz lodu |
+| `src/sim.js` | Ruch, przeciwnicy, zasady trudności, sklep, umiejętności i stan chorągwi |
 | `src/world.js`, `src/stage.js`, `src/puppets.js` | Paralaksa, rekwizyty, kamera, HUD, efekty i animacja lalek |
 | `src/editor.js`, `src/editor.css` | Edytor, biblioteka i walidacja JSON |
 | `src/audio.js`, `assets/audio` | Partytury i synteza Web Audio oraz album OGG i efekty WAV |
@@ -205,6 +225,8 @@ npm run dev
 | `npm run build:art` | Ponowne przygotowanie atlasów z oryginałów |
 | `npm run export:audio` | Eksport nagrań przez Chrome i FFmpeg z ffprobe |
 | `npm test` | Testy symulacji, kampanii i skarbów |
+| `node tests/cave-editor.mjs` | Budowa komnaty, zapis, wymiana plików JSON i zdobycie skarbu |
+| `node tests/caves-ui.mjs`, `node tests/shop-ui.mjs` | Wejście do podziemi, zapis postępu i zakupy w przeglądarce przy uruchomionym Vite |
 | `npm run test:touch`, `npm run test:editor-touch` | Gesty podczas gry i edycji przy uruchomionym Vite |
 | `npm run test:mobile` | Rozgrywka w obu orientacjach na emulowanym telefonie i tablecie |
 

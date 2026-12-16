@@ -14,7 +14,73 @@ function fork(s) {
   return Object.assign(Object.create(Simulation.prototype),structuredClone(state),{emit(){}});
 }
 
+const underground=(s,t)=>s.caves.some(c=>covers(c,t.x)&&c.y<t.y&&t.y<=c.y+c.h);
+
+// Branch from the real approach, with the supplies and momentum earned on the
+// way. No coordinates or inventory are edited to enter or leave a chamber.
+export function exploreCave(source) {
+  const s=fork(source),p=s.player,hatch=p.floor;
+  const centre=o=>o.x+o.w/2;
+  const shaft=s.ladders.find(l=>l.y===hatch.y&&covers(hatch,centre(l)));
+  const loot=s.objects.filter(t=>isTreasure(t)&&underground(s,t)).sort((a,b)=>a.x-b.x);
+  const bottom=shaft.y+shaft.h;
+  const before=p.treasures;
+  function until(done,input) {
+    for(let n=0;n<800&&!p.dead&&!done();n++) s.step(1/120,input());
+    if(!done()) throw Error(s.level.name+' – zatrzymano przy '+Math.round(p.x)+', '+Math.round(p.y));
+  }
+  function walk(x) {
+    until(()=>Math.abs(p.x-x)<4 && !p.vx,()=>{
+      const stop=p.x+p.vx*Math.abs(p.vx)/6200;
+      return {right:x>stop+3,left:x<stop-3};
+    });
+  }
+  function open(stone) {
+    s.step(1/120,{down:true,throw:true});
+    until(()=>stone.gone,()=>({}));
+  }
+  function climb(l,up) {
+    walk(centre(l));
+    const y=up?l.y:l.y+l.h;
+    until(()=>p.grounded && p.y===y,()=>up?{up:true}:{down:true});
+  }
+  function tunnel(x) {
+    const walls=s.stones.filter(o=>!o.gone && o.x<Math.max(p.x,x) && o.x+o.w>Math.min(p.x,x))
+      .sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x));
+    for(const wall of walls) {
+      walk(p.x<wall.x ? wall.x-51 : wall.x+wall.w+51);
+      open(wall);
+    }
+    walk(x);
+  }
+  walk(centre(shaft));
+  open(hatch);
+  climb(shaft,false);
+  for(const prize of loot) {
+    if(prize.taken) continue;
+    const shelf=s.floors.find(o=>o.type==='platform'&&covers(o,prize.x)&&o.y===prize.y&&o.y<bottom);
+    if(shelf) {
+      const side=s.ladders.find(l=>covers(shelf,centre(l))&&l.y===shelf.y);
+      tunnel(centre(side));
+      climb(side,true);
+      walk(prize.x);
+      climb(side,false);
+    } else tunnel(prize.x);
+  }
+  const gained=p.treasures-before;
+  climb(shaft,true);
+  walk(hatch.x+hatch.w+38);
+  return {
+    collected:loot.filter(t=>t.taken).map(t=>t.x),
+    gained,
+    opened:s.stones.filter(o=>o.gone).length,
+    revealed:s.caves.filter(o=>o.revealed).length,
+    exited:p.grounded&&p.floor?.type==='ground'&&p.y===hatch.y&&s.deaths===source.deaths,
+  };
+}
+
 function routeTo(s,t) {
+  if(underground(s,t)) return null;
   const ground=s.solids.find(g=>covers(g,t.x));
   const goal=s.floors.find(o=>o.type==='platform'&&covers(o,t.x)&&o.y-t.y>=0&&o.y-t.y<28);
   if (!ground || !goal) return null;
@@ -77,9 +143,10 @@ function detour(s,x) {
 
 export function checkTreasures(level){
   const forks=new Map();
-  let last,optional;
+  let last,optional,cave;
   const main=traverse(level,{onStep(s){
     last=s;
+    if(!cave&&s.player.floor?.type==='stone') cave=exploreCave(s);
     if (!optional) optional=s.objects.filter(isTreasure).map(t=>({t,info:routeTo(s,t)})).filter(a=>a.info);
     for (const {t,info} of optional) {
       if (!forks.has(t.x) && s.player.floor===info.ground && s.player.x<=t.x) forks.set(t.x,fork(s));
@@ -89,6 +156,7 @@ export function checkTreasures(level){
   const missing=[];
   for (const t of unclaimed) {
     trace('Target',t.x,t.y,t.type);
+    if(underground(last,t) && cave?.exited && cave.collected.includes(t.x)) continue;
     if (!forks.has(t.x) || !detour(forks.get(t.x),t.x)) missing.push(t.x);
   }
   return { name:level.name,total:last.totalTreasures,main:main.treasure,
