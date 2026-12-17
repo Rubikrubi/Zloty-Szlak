@@ -1,6 +1,6 @@
 # Uruchom po npm run windows z głównego katalogu projektu.
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.IO.Compression.FileSystem
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $root = (Get-Location).Path
 $out = Join-Path $root 'wydania'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
