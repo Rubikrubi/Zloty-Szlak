@@ -3,6 +3,10 @@ Autorzy, pochodzenie materiałów i licencje
 
 MATERIAŁY PRZYGOTOWANE DO TEJ GRY
 
+Grafiki skał ze złotą żyłą i ich odłamków pochodzą z dwóch arkuszy przygotowanych wbudowanym generatorem OpenAI imagegen. Oryginały znajdują się w assets/originals/ore.png i assets/originals/ore-walls.png, a opis i polecenia w assets/prompts-ore.json. Skrypt tools/art.mjs składa oba arkusze w public/art/ore.webp.
+
+Nowe dekoracje wszystkich 30 poziomów oraz 16 dodatkowych rekwizytów powstały przy użyciu wbudowanego generatora obrazów OpenAI imagegen. Ich źródła i polecenia znajdują się w assets/scenery oraz assets/scenery/prompts.json. Skrypt tools/scenery.mjs przygotowuje wersje WebP i miniatury.
+
 Kod gry, kampania, edytor, oprawa dźwiękowa i projekt graficzny powstały w ramach tego projektu z pomocą Codex. Scenografie, logo, rekwizyty i arkusze póz wykonano przy użyciu wbudowanego generatora obrazów OpenAI imagegen. Teksty poleceń znajdują się w assets/prompts.json, assets/puppets/prompts.json i assets/prompts-expansion.json. Ostatni plik opisuje sześć nowych teł, Tropiciela i jego rekwizyt. Źródłowe obrazy są w assets/originals oraz assets/puppets. Narzędzia w tools przygotowują z nich atlasy i pliki do wydania.
 
 Osiem partytur, brzmienia instrumentów i efekty w src/audio.js są oryginalne. Dźwięki powstają w Web Audio. Eksporty do odsłuchu są w assets/audio. Gra nie korzysta z zewnętrznych sampli ani utworów.
