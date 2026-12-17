@@ -20,7 +20,8 @@ export function loadPuppets() {
   return (loading ??= Promise.all(
     [...names].map(async (name) => {
       const img = new Image()
-      img.src = './puppets/' + name + '.webp'
+      // The new scout frames use different crop coordinates than the previous cached sheet.
+      img.src = './puppets/' + name + '.webp' + (name === 'scout' ? '?v=1.3.0' : '')
       await img.decode()
       pages[name] = img
     }),

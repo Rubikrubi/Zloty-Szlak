@@ -119,6 +119,22 @@ test('Ruchomy pomost przewozi pasażera i przeciwnika, kruchy pomost wraca po up
   run(b,320); assert.equal(b.floors[1].gone,false);
 });
 
+test('Kula z rewolweru leci wolniej i zachowuje zasięg także przy strzale po skosie',()=>{
+  for (const aim of [{}, {aimX:940,aimY:240}]) {
+    const s=create([floor()]);
+    s.useGear({shoot:true,...aim});
+    const shot=s.projectiles[0], {x,y}=shot;
+    const distance=()=>Math.hypot(shot.x-x,shot.y-y);
+    run(s,60);
+    assert.ok(Math.abs(distance()-300)<0.001);
+    run(s,120);
+    assert.ok(s.projectiles.includes(shot));
+    run(s,12);
+    assert.equal(s.projectiles.length,0);
+    assert.ok(Math.abs(distance()-921.5)<0.001);
+  }
+});
+
 test('Ściana zatrzymuje postać i pociski, a po sześciu strzałach trwa przeładowanie',()=>{
   const s=create([floor(),floor(278,69,355),object('patrol',439,560,{range:30})]);
   run(s,180,{right:true,shoot:true});
@@ -142,11 +158,12 @@ test('Łupy, otwarta skrzynia, sygnał E, zakupy i odmowa przy braku monet',()=>
   run(s,5,{interact:true});
   assert.equal(s.events.filter(e=>e.name==='shop').length,1);
   assert.equal(s.player.treasures,3); assert.equal(s.totalTreasures,3);
-  assert.equal(s.player.coins,17); assert.equal(s.objects.find(o=>o.type==='chest').open,true);
+  assert.equal(s.player.coins,14); assert.equal(s.objects.find(o=>o.type==='chest').open,true);
+  assert.equal(s.player.gems,1); assert.equal(s.player.blessings,1);
   assert.equal(s.buy('heart'),false); assert.equal(s.buy('ammo'),true); assert.equal(s.player.ammo,48);
   assert.equal(s.buy('dynamite'),true); assert.equal(s.player.dynamite,6);
-  assert.equal(s.buy('dynamite'),true); assert.equal(s.buy('ammo'),false);
-  assert.equal(s.player.coins,17-SHOP[0].price-2*SHOP[1].price);
+  assert.equal(s.buy('dynamite'),false); assert.equal(s.buy('ammo'),true); assert.equal(s.buy('ammo'),false);
+  assert.equal(s.player.coins,14-2*SHOP[0].price-SHOP[1].price);
 });
 
 test('Nietykalność po trafieniu i powrót do chorągwi po upadku w przepaść',()=>{
@@ -167,10 +184,10 @@ test('Stan chorągwi przeżywa zapis i odczyt, także zebrane wcześniej skarby'
   assert.equal(after.restoreFlag(save),true);
   assert.equal(after.player.x,504);assert.equal(after.player.y,560);
   assert.equal(after.time,before.time);assert.equal(after.player.treasures,2);
-  assert.equal(after.player.coins,9);assert.equal(after.player.ammo,36);
+  assert.equal(after.player.coins,6);assert.equal(after.player.ammo,36);
   assert.equal(after.spawn.active,true);
   run(after,190,{left:true});
-  assert.equal(after.player.coins,9);
+  assert.equal(after.player.coins,6);
   assert.equal(after.objects.find(o=>o.type==='chest').open,true);
 });
 

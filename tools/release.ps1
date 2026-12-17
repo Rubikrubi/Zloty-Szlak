@@ -26,6 +26,6 @@ $docs = @('README.md','TESTY.txt','LICENCJE.txt','LICENSE','przyklady')
 New-GameArchive 'Zloty-Szlak-Przegladarka.zip' ($docs+@('dist')) -Web
 New-GameArchive 'Zloty-Szlak-Zrodla.zip' ($docs+@('src','assets','public','tools','tests','screenshots','dist','desktop.cjs','package.json','package-lock.json','index.html','vite.config.js','Graj.bat','.gitignore','.gitattributes'))
 New-GameArchive 'Zloty-Szlak-Windows-x64.zip' ($docs+@('Windows','Graj.bat'))
-Get-ChildItem -LiteralPath $out -Filter '*.zip' | Get-FileHash -Algorithm SHA256 |
+Get-ChildItem -LiteralPath $out -File | Where-Object { $_.Extension -in @('.zip', '.exe') } | Get-FileHash -Algorithm SHA256 |
     ForEach-Object { $_.Hash.ToLowerInvariant()+'  '+[System.IO.Path]::GetFileName($_.Path) } |
     Set-Content -LiteralPath (Join-Path $out 'SHA256.txt') -Encoding ascii

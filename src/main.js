@@ -145,8 +145,10 @@ class Trail extends Phaser.Scene {
   write() {
     try {
       localStorage.setItem(key, JSON.stringify(this.save))
+      return true
     } catch {
       notice('Nie można zapisać postępów. Sprawdź miejsce na dysku i ustawienia przeglądarki.')
+      return false
     }
   }
   get availableLevels() {
@@ -241,7 +243,7 @@ class Trail extends Phaser.Scene {
       const purchase = n === 'buy'
       const caveLoot = this.sim.underground && ['chest', 'secret', 'gem', 'coin'].includes(n)
       if (purchase) this.save.skills = { ...this.sim.skills }
-      if (n === 'checkpoint' || purchase || n === 'shatter' || caveLoot) {
+      if (['checkpoint', 'shatter', 'gem', 'blessing', 'vaultChest'].includes(n) || purchase || caveLoot) {
         const flag = this.sim.checkpoint()
         if (flag) {
           this.save[this.flagKey] = { index: this.index, ...flag }
@@ -260,6 +262,8 @@ class Trail extends Phaser.Scene {
           stars: Math.max(this.stars, r?.stars || 0),
           time: Math.min(time, r?.time ?? Infinity),
           treasures: Math.max(p.treasures, r?.treasures || 0),
+          gems: Math.max(p.gems, r?.gems || 0),
+          vaultOpened: this.sim.vaultOpened || !!r?.vaultOpened,
         }
         this.save.unlocked = campaignProgress(this.save.unlocked, this.save.results)
         if (this.save.freeFlag?.index < this.save.unlocked) this.save.freeFlag = null
@@ -370,9 +374,27 @@ class Trail extends Phaser.Scene {
       this.show('play')
       return
     }
-    if (id === 'settings' || id === 'help') {
+    if (id === 'license') {
+      this.show('license')
+      return
+    }
+    if (id === 'settings' || id === 'help' || id === 'credits') {
       this.fromPanel = this.mode
       this.show(id)
+      return
+    }
+    if (id === 'reset-settings' && this.mode === 'settings') {
+      this.show('reset', 'cancel-reset')
+      return
+    }
+    if (id === 'confirm-reset' && this.mode === 'reset') {
+      // The paused stage shares this options object. Keep its reference and the campaign save.
+      Object.assign(a, defaultSave.options)
+      this.volume()
+      this.resolution()
+      if (document.fullscreenElement) this.full()
+      this.show('settings')
+      if (this.write()) notice('Przywrócono ustawienia początkowe.')
       return
     }
     if (id.startsWith('opt-')) {
@@ -388,7 +410,7 @@ class Trail extends Phaser.Scene {
       if (this.sim.buy(id.slice(4))) this.show('shop', id)
       return
     }
-    if (id === 'back') {
+    if (id === 'back' || id === 'cancel-reset') {
       switch (this.mode) {
         case 'play':
           this.act('pause')
@@ -400,6 +422,13 @@ class Trail extends Phaser.Scene {
         case 'heroes':
           this.show(this.fromHero)
           break
+        case 'license':
+          this.show('credits', 'license')
+          break
+        case 'reset':
+          this.show('settings', 'reset-settings')
+          break
+        case 'credits':
         case 'help':
         case 'settings':
           this.show(this.fromPanel)
@@ -607,6 +636,7 @@ class Trail extends Phaser.Scene {
     this.accum += Math.min(0.1, delta / 1000)
     while (this.accum >= interval && this.mode === 'play') {
       this.sim.step(interval, this.inputState())
+      this.stage.usingPad = this.lastPad
       this.stage.follow(interval)
       this.pressed.clear()
       this.accum -= interval

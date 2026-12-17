@@ -2,6 +2,7 @@
 import sharp from 'sharp'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { backdrops } from '../src/backdrops.js'
+import { packVaultArt, vaultArt } from './vault-art.mjs'
 import './scenery.mjs'
 const out = 'public/art/'
 await mkdir(out, { recursive: true })
@@ -40,6 +41,7 @@ for (const [file, names] of Object.entries({
         : cols === 1
           ? [0, 1254]
           : [0, 313, 627, 940, 1254]
+    if (name === 'gem') continue
     const cell = await src(file)
       .extract({ left: xs[col], top: ys[row], width: xs[col + 1] - xs[col], height: ys[row + 1] - ys[row] })
       .png()
@@ -68,6 +70,8 @@ for (let i = 0; i < tile.length; i += 3) {
 }
 await save(sharp(tile, { raw: { width: 384, height: 384, channels: 3 } }), 'paper', 97)
 index.push('paper')
+await packVaultArt()
+index.push(...vaultArt)
 await writeFile('src/art-index.json', JSON.stringify(index))
 await sharp(out + 'badge.webp')
   .resize(256, 256, { fit: 'contain', background: '#00000000' })

@@ -51,11 +51,19 @@ function hud(c, sim, stage) {
   sew(c, 825, 19, 363, 59)
   draw(c, 'coin', 857, 48, 32, 33)
   label(c, p.coins, 901, 50, 24)
-  draw(c, 'gem', 951, 49, 36, 32)
-  label(c, p.treasures + ' / ' + sim.totalTreasures, 1012, 50, 21)
+  draw(c, 'gem', 962, 48, 36, 31)
+  label(c, p.gems + '/' + sim.totalGems, 1018, 44, 21)
+  // Filled turquoise stitches show how many rescues are still available.
+  const marks = Math.min(3, sim.totalGems)
+  for (let i = 0; i < marks; i++) {
+    c.fillStyle = i < p.blessings ? '#70ede7' : '#987b64'
+    c.beginPath()
+    c.roundRect(997 + 15 * i, 59, 12, 5, 2.5)
+    c.fill()
+  }
   draw(c, 'clock', 1086, 48, 30, 36)
   label(c, clock(t), 1139, 50, 22)
-  if (sim.boss) {
+  if (sim.boss && !sim.inVault) {
     const e = sim.boss
     sew(c, 413, 19, 395, 61, '#552219f7')
     label(c, 'Herszt  •  Faza ' + e.phase, 610, 39, 19, white, 'Rye')
@@ -63,7 +71,7 @@ function hud(c, sim, stage) {
     c.fillRect(437, 55, 347, 10)
     c.fillStyle = '#ff7e42'
     c.fillRect(437, 55, (347 * e.hp) / e.maxHp, 10)
-  } else if (t < 4.2) {
+  } else if (t < 4.2 && !sim.inVault) {
     c.globalAlpha = limit((4.2 - t) * 2, 0, 1)
     const s = stage.label
     c.font = '400 22px Rye'
@@ -73,10 +81,11 @@ function hud(c, sim, stage) {
     c.globalAlpha = 1
   }
   if (p.dead) ribbon(c, sim.spawn.type === 'checkpoint' ? 'Powrót do chorągwi…' : 'Powrót na początek…', sim.underground ? 115 : 618)
-  else if (sim.prompt) ribbon(c, sim.prompt, sim.underground ? 115 : 642, '#174b46f7')
+  else if (sim.prompt) ribbon(c, stage.usingPad ? sim.prompt.replace(/^E  •/, 'Y  •') : sim.prompt,
+    sim.underground || sim.inVault ? 110 : 642, '#174b46f7')
   else if (stage.message && t < stage.until) {
     c.globalAlpha = limit((stage.until - t) * 3, 0, 1)
-    ribbon(c, stage.message, sim.underground ? 115 : 647)
+    ribbon(c, stage.message, sim.underground || sim.inVault ? 110 : 647)
     c.globalAlpha = 1
   }
 }
@@ -88,6 +97,9 @@ const bursts = {
   enemyShoot: 5,
   coin: 9,
   gem: 16,
+  blessing: 25,
+  vaultChest: 36,
+  impact: 4,
   chest: 25,
   heart: 10,
   dynamite: 8,
@@ -103,7 +115,7 @@ const bursts = {
   shatter: 22,
   finish: 50,
 }
-const rewards = { coin: '+1', chest: '+5', gem: '+3', heart: '+1', ammo: '+12', dynamite: '+2', secret: '+8' }
+const rewards = { coin: '+1', chest: '+5', gem: '+1 ratunek', heart: '+1', ammo: '+12', dynamite: '+2', secret: '+8' }
 export class Stage {
   constructor(sim, hero, title, options) {
     this.sim = sim
@@ -122,6 +134,11 @@ export class Stage {
   follow(dt, snap = false) {
     const { player: p, level: l } = this.sim
     const viewport = this.viewWidth || 1280
+    if (this.sim.inVault) {
+      this.cx = (1280 - viewport) / 2
+      this.cy = 0
+      return
+    }
     const targetX = limit(
       p.x - (viewport * 456) / 1280 + limit(p.vx * 0.12, -50, 60),
       0,
@@ -141,6 +158,23 @@ export class Stage {
   }
   event(k, e) {
     const t = this.sim.time
+    if (k === 'blessing' || k === 'vaultEnter' || k === 'vaultLeave') {
+      this.follow(0, true)
+      this.parts = []
+      this.shake = 0
+      this.notice('', 0)
+    }
+    if (k === 'gem') {
+      const p = this.sim.player
+      this.notice(p.gems === 3 && this.sim.level.vaultGate
+        ? '3/3 diamenty  •  Brama skarbca przed metą jest otwarta!'
+        : 'Diamentowe Błogosławieństwo  •  Pozostałe ratunki ' + p.blessings)
+    }
+    if (k === 'blessing') {
+      this.notice('Diament cię uratował!  •  Pozostałe ratunki ' + this.sim.player.blessings)
+      this.parts.push({ k, x: e.x, y: e.y, life: 1.05, t })
+    }
+    if (k === 'vaultChest') this.notice('Skarb zdobyty!  •  Możesz zrobić zakupy lub wrócić na szlak.')
     if (k === 'respawn') {
       this.follow(0, true)
       this.parts = []
@@ -158,15 +192,22 @@ export class Stage {
     const shot = k === 'shoot' || k === 'enemyShoot',
       dust = ['step', 'jump', 'land', 'collapse'].includes(k)
     if (shot) {
-      x += e.dir * 29
-      y -= 10
+      x += e.dir * (k === 'shoot' ? 30 : 48)
+      if (k === 'enemyShoot') y -= 9
+      this.parts.push({ k: 'muzzle', x, y, t, life: .15, angle: e.angle })
     }
     if (rewards[k]) y -= 24
     if (k === 'checkpoint') y -= 106
     if (k === 'hit' || k === 'death') y -= 46
-    if (k === 'explode' || shot) this.parts.push({ k: 'flash', x, y, t, life: shot ? 0.105 : 0.46, r: shot ? 38 : (e.radius ?? 162) })
+    if (k === 'explode') this.parts.push({ k: 'flash', x, y, t, life: .46, r: e.radius ?? 162 })
     if (rewards[k]) this.parts.push({ k: 'score', x, y: y - 25, t, life: 0.84, text: rewards[k] })
     for (let i = 0; i < count * (this.options.particles ? 1 : 0.25); i++) {
+      if (shot || k === 'impact') {
+        const angle = shot ? e.angle + (Math.random() - .5) * 1.1 : i * 2.4
+        this.parts.push({ k: 'wool', x, y, t, vx: Math.cos(angle) * (35 + i * 15),
+          vy: Math.sin(angle) * 64 - 100, r: 10 + Math.random() * 9, life: .32 + i * .04 })
+        continue
+      }
       if (k === 'shatter') {
         this.parts.push({
           k: 'shard', x: x + (Math.random() - .5) * e.w, y: y + (Math.random() - .5) * e.h, t,
@@ -177,8 +218,8 @@ export class Stage {
         continue
       }
       const a = i * 2.4 + t,
-        v = (0.45 + Math.random() * 0.55) * (k === 'explode' ? 370 : shot ? 148 : dust ? 82 : 158)
-      const color = k === 'gem' ? '#9cf8ff' : dust ? '#f3d9b2' : k === 'hit' ? '#d64422' : i % 3 ? '#ffc746' : '#fff0bb'
+        v = (0.45 + Math.random() * 0.55) * (k === 'explode' ? 370 : dust ? 82 : 158)
+      const color = k === 'gem' || k === 'blessing' ? '#9cf8ff' : dust ? '#f3d9b2' : k === 'hit' ? '#d64422' : i % 3 ? '#ffc746' : '#fff0bb'
       this.parts.push({
         k: dust ? 'dust' : k === 'explode' && i % 3 === 0 ? 'smoke' : 'spark',
         x,
@@ -186,7 +227,7 @@ export class Stage {
         vx: Math.cos(a) * v,
         vy: Math.sin(a) * v - (dust ? 38 : 76),
         t,
-        life: (0.7 + 0.3 * Math.random()) * (shot ? 0.16 : dust ? 0.34 : 0.69),
+        life: (0.7 + 0.3 * Math.random()) * (dust ? 0.34 : 0.69),
         r: 3 + Math.random() * 5,
         color,
       })
@@ -205,6 +246,29 @@ export class Stage {
         c.shadowOffsetY = 2
         label(c, p.text, p.x, p.y - 55 * u, 23, '#fff5b4')
         c.restore()
+      } else if (p.k === 'blessing') {
+        c.save()
+        c.translate(p.x, p.y - 12)
+        glow(c, 0, 0, 107, '#85f7ff92')
+        c.lineWidth = 3
+        c.strokeStyle = '#b3ffff'
+        c.setLineDash([6, 5])
+        c.lineDashOffset = -u * 27
+        c.beginPath()
+        c.ellipse(0, 0, 45 + u * 11, 58 + u * 11, 0, 0, Math.PI * 2)
+        c.stroke()
+        draw(c, 'gem', 0, -68 - 39 * u, 44, 36)
+        c.restore()
+      } else if (p.k === 'muzzle') {
+        c.save()
+        c.translate(p.x, p.y)
+        c.rotate(p.angle)
+        const size = u < .33 ? 46 : u < .67 ? 36 : 24
+        draw(c, 'flash', 9, 0, size, size * .9)
+        c.restore()
+      } else if (p.k === 'wool') {
+        c.globalAlpha *= .8 * (1 - u)
+        draw(c, 'smoke', p.x + p.vx * dt, p.y + p.vy * dt, p.r * (1 + u), p.r * (.8 + u))
       } else if (p.k === 'flash') {
         glow(c, p.x, p.y, p.r * (0.6 + u), '#ff7623ff')
         sparkle(c, p.x, p.y, p.r * 0.65 * (1 - u))

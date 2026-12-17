@@ -518,15 +518,21 @@ export class Soundtrack {
       case 'coin':
         chime([83, 88], 0.067, 0.159, 0.106)
         break
+      case 'blessing':
+        chime([95, 92, 88, 81, 88, 93], .068, .29, .11)
+        break
       case 'gem':
         chime([81, 88, 92, 95], 0.058, 0.253, 0.107)
         break
+      case 'vaultEnter':
+      case 'vaultLeave':
       case 'open':
         hit(328, 0.165)
         noise(911, 0.209, 0.11, 0.041)
         tone('triangle', 137, 291, 0.196, 0.073, 0.018)
         hit(491, 0.113, 0.139)
         break
+      case 'vaultChest':
       case 'chest':
         this.sfx('open')
         ;[67, 71, 74, 79, 83, 86].forEach((n, i) =>

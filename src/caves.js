@@ -65,13 +65,13 @@ export function addCaves(levels) {
     room.place('lantern', 565)
     room.place('chest', 865)
   }
-  // 8. The couriers hid their lockbox in the opposite direction to the route.
+  // 8. The couriers hid their diamond in the opposite direction to the route.
   {
     const room = excavate(levels[7], 25750, {
       left: 82, right: 950, hatch: 830, width: 152, roof: 42, depth: 176, partitions: [[441, 58]],
     })
-    room.surface(713, 'Kurierzy chowali przesyłki na lewo od szybu. Pod nogami widać pęknięcia.', 863)
-    room.place('chest', 181)
+    room.surface(713, 'Kurierzy ukryli diament za ścianą na lewo od szybu. Poszukaj pęknięć.', 863)
+    room.place('gem', 181)
     room.place('lantern', 294)
     room.place('secret', 610)
     room.place('coin', 710)
@@ -131,7 +131,7 @@ export function addCaves(levels) {
       left: 66, right: 1224, hatch: 893, width: 164, roof: 40, depth: 148,
       partitions: [[315, 58], [632, 58]],
     })
-    room.surface(934, 'W skarbcu pod bastionem każda pęknięta ściana prowadzi do kolejnej sali.')
+    room.surface(934, 'W podziemiach bastionu każda pęknięta ściana prowadzi do kolejnej sali.')
     room.place('chest', 161)
     room.place('secret', 464)
     room.place('dynamite', 558)

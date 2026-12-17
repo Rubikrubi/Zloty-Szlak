@@ -3,6 +3,7 @@ import { backdrops } from './backdrops.js'
 import { stageScenery } from './scenery.js'
 import { puppet, loadPuppets, flyingHatchet } from './puppets.js'
 import { miningArt } from './mining.js'
+import { vault, prize } from './treasury.js'
 import { contactShadow as shadow, drawDeck, drawLadder, groundEdge, playerShadow } from './handmade-platforms.js'
 
 export { shadow }
@@ -50,7 +51,7 @@ const sizes = {
   shop: [190, 165],
   tnt: [57, 65],
   coin: [35, 36],
-  gem: [45, 41],
+  gem: [62, 51],
   chest: [74, 60],
   secret: [48, 46],
   heart: [40, 37],
@@ -242,7 +243,8 @@ function object(c, o, t, theme, edit) {
   if (deco.has(k)) {
     if (k !== 'lantern') shadow(c, x, y, w * 0.86)
     if (k === 'lantern') glow(c, x, y - 28, 72 + Math.sin(t * 7 + x) * 4, '#ffcb51cb')
-    draw(c, k === 'checkpoint' && o.active ? 'active' : k, x, y + 1, w, h)
+    if (k === 'shop') stall(c, x, y + 1, w, h)
+    else draw(c, k === 'checkpoint' && o.active ? 'active' : k, x, y + 1, w, h)
     if (k === 'shop' || k === 'finish') {
       const b = k === 'shop' ? 'Sklep' : 'Meta'
       c.drawImage(pictures[k === 'shop' ? 'teal' : 'red'], x - 54, y - h - 23, 108, 33)
@@ -292,7 +294,81 @@ export function icon(c, type, x, y, s) {
   }
   c.restore()
 }
+function stall(c, x, y, w, h) {
+  draw(c, 'shop', x, y, w, h)
+  draw(c, 'merchant', x - w * .045, y - h * .31, w * .39, h * .45)
+  // Lay the counter over the bottom of the puppet's waistcoat.
+  const img = pictures.shop
+  c.drawImage(img, 0, img.height * .65, img.width, img.height * .35, x - w / 2, y - h * .35, w, h * .35)
+}
+
+function gate(c, sim, t) {
+  const { x, y } = sim.level.vaultGate
+  const open = sim.player.gems === 3
+  shadow(c, x, y, 122)
+  if (open) glow(c, x, y - 59, 115 + Math.sin(t * 3) * 7)
+  draw(c, open ? 'gate-open' : 'gate', x, y, 110, 117)
+  draw(c, 'teal', x, y - 112, 145, 39)
+  label(c, 'Skarbiec', x, y - 131, 18, '#fff0c3', 'Rye')
+  for (let i = 0; i < 3; i++) {
+    c.save()
+    const u = x + (i - 1) * 29
+    oval(c, u, y - 100, 14, 11, '#321e19')
+    if (i >= sim.player.gems) c.globalAlpha = .3
+    draw(c, 'gem', u, y - 90, 23, 19)
+    c.restore()
+  }
+  if (sim.vaultOpened) draw(c, 'medal', x, y - 27, 38, 45)
+}
+
+function treasureRoom(c, s, hero, effects, cx) {
+  const t = s.time, p = s.player, y = vault.chest.y
+  c.save()
+  c.translate(-cx, 0)
+  c.drawImage(pictures.treasury, 0, 0, 1280, 720)
+  const sign = (x, y, word) => {
+    draw(c, 'teal', x, y + 24, 152, 48)
+    label(c, word, x, y + 1, 22, '#ffefc0', 'Rye')
+  }
+  const { exit, shop, chest } = vault
+  for (const o of [exit, shop, chest]) shadow(c, o.x, y, 255)
+  draw(c, 'gate-open', exit.x, y, 155, 176)
+  sign(exit.x, y - 196, 'Powrót')
+  stall(c, shop.x, y, 220, 189)
+  sign(shop.x, y - 210, 'Sklep')
+  glow(c, chest.x, y - 78, 159 + 9 * Math.sin(t * 3), '#ffe080dc')
+  draw(c, s.vaultOpened ? 'opened' : 'chest', chest.x, y, 186, s.vaultOpened ? 165 : 143)
+  const title = s.vaultOpened ? 'Odznaka 100%' : 'Diamentowy skarbiec'
+  c.save()
+  c.shadowBlur = 7
+  c.shadowColor = '#1b1308'
+  c.shadowOffsetY = 3
+  label(c, title, 640, 253, 33, '#ffe4a0', 'Rye')
+  if (s.vaultOpened) {
+    const bob = Math.sin(t * 3) * 4
+    draw(c, 'medal', 640, 358 + bob, 78, 90)
+    draw(c, 'walnut', 640, 659, 374, 68)
+    for (const [k, x, amount] of [['coin', 516, prize.coins], ['ammo', 638, prize.ammo], ['dynamite', 757, prize.dynamite]]) {
+      draw(c, k, x - 24, 644, 36, 38)
+      label(c, '+' + amount, x + 24, 626, 24)
+    }
+  } else label(c, 'Podejdź do skrzyni', 640, 302, 23)
+  c.restore()
+  for (let i = 0; i < 7; i++) {
+    const u = (t * .46 + i / 7) % 1
+    sparkle(c, 640 + 104 * Math.sin(i * 5 + t), y - 40 - 186 * u, 8 * Math.sin(u * Math.PI))
+  }
+  playerShadow(c, p, vault.floors)
+  c.save()
+  c.translate(p.x, p.y)
+  puppet(c, hero, p, t, characters[hero])
+  c.restore()
+  effects?.draw(c, t)
+  c.restore()
+}
+
 export function world(c, level, cx, cy, w, h, sim = null, hero = 'cowboy', effects = null, repaint = null) {
+  if (sim?.inVault) return treasureRoom(c, sim, hero, effects, cx)
   const t = sim?.time || 0,
     objects = sim?.objects || level.objects
   c.save()
@@ -347,6 +423,7 @@ export function world(c, level, cx, cy, w, h, sim = null, hero = 'cowboy', effec
   if (sim) {
     for (const o of covers) terrain(c, { ...o, type: 'cover' }, level.theme, t)
     for (const o of stones) object(c, o, t, level.theme, false)
+    if (level.vaultGate && Math.abs(level.vaultGate.x - cx - w / 2) <= w / 2 + 150) gate(c, sim, t)
     const p = sim.player
     playerShadow(c, p, sim.floors)
     c.save()
@@ -366,10 +443,15 @@ export function world(c, level, cx, cy, w, h, sim = null, hero = 'cowboy', effec
       } else {
         const bad = b.type === 'enemyBullet'
         c.rotate(Math.atan2(b.vy, b.vx))
-        glow(c, 0, 0, 19, bad ? '#fe4e16df' : '#ffcc39db')
-        oval(c, 0, 0, 12, bad ? 8 : 5, bad ? '#922710' : '#8c4a0f')
-        oval(c, 1, 0, 9, bad ? 5 : 3, bad ? '#ff8b38' : '#ffe796')
-        oval(c, 4, -1, 4, 2, '#fffac9')
+        glow(c, 0, 0, 28, bad ? '#fe4e16bf' : '#ffce4185')
+        c.shadowOffsetY = 2
+        c.shadowColor = '#3b150ad9'
+        c.shadowBlur = 3
+        draw(c, bad ? 'red-bullet' : 'bullet', 0, 8, 33, 16)
+        c.globalAlpha *= .75
+        draw(c, 'smoke', -25, 4, 15, 10)
+        c.globalAlpha *= .6
+        draw(c, 'smoke', -39, 3, 10, 7)
       }
       c.restore()
     }

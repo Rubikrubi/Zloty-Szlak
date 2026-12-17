@@ -66,7 +66,7 @@ const sizes = {
   checkpoint: [85, 135],
   shop: [190, 165],
   coin: [35, 36],
-  gem: [45, 41],
+  gem: [62, 51],
   chest: [74, 60],
   secret: [48, 46],
   heart: [40, 37],

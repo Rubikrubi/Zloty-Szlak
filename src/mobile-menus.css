@@ -42,9 +42,12 @@
   margin: auto 0;
   gap: clamp(5px, 1.4vh, 12px);
 }
-.touch-device #ui .plank.exitButton {
+.touch-device .title-extras {
   top: max(10px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
+  gap: 4px;
+}
+.touch-device #ui .title-extras .plank {
   width: clamp(112px, 19vmin, 145px);
   height: clamp(46px, 7vmin, 54px);
   gap: 5px;
@@ -142,6 +145,24 @@
 .touch-device .help {
   width: min(100%, 666px);
 }
+.touch-device .credits,
+.touch-device .license {
+  width: min(100%, 880px);
+}
+.touch-device .credits .byline {
+  font-size: clamp(18px, 3.5vmin, 27px);
+}
+.touch-device .credits-art {
+  margin: 11px 0;
+  gap: 9px;
+}
+.touch-device .credits-art section {
+  gap: 6px;
+  padding: clamp(9px, 2vmin, 16px);
+}
+.touch-device .mit-text p {
+  font-size: inherit;
+}
 .touch-device .heroes {
   gap: clamp(9px, 2.6vw, 23px);
   width: 100%;
@@ -211,6 +232,26 @@
   height: 27px;
   font-size: 15px;
 }
+.touch-device .level-diamonds {
+  top: 4px;
+  right: 4px;
+  grid-auto-flow: column;
+  font-size: clamp(11px, 2vmin, 14px);
+  gap: 2px;
+}
+.touch-device .level-diamonds span {
+  gap: 2px;
+  padding: 3px 6px 3px 4px;
+}
+.touch-device .diamond-result {
+  font-size: clamp(13px, 2.4vmin, 18px);
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.touch-device .diamond-result strong {
+  gap: 3px;
+  padding: 5px 9px 5px 6px;
+}
 .touch-device .atlas .lock {
   width: 36px;
   height: 40px;
@@ -270,9 +311,14 @@
   font-weight: 900;
   padding-right: 12px;
 }
-.touch-device .help p {
+.touch-device .trail-rules {
   margin-top: 10px;
+  gap: 12px;
+  padding: 0;
+}
+.touch-device .trail-rules p {
   font-size: inherit;
+  line-height: 1.35;
 }
 .touch-device #frame:is([data-screen='results'], [data-screen='ending']) .panel {
   width: min(100%, 674px);
@@ -282,6 +328,17 @@
 }
 .touch-device .store {
   width: min(100%, 1010px);
+}
+.touch-device .merchant {
+  width: clamp(72px, 19vmin, 140px);
+  height: clamp(66px, 16vmin, 106px);
+}
+.touch-device .store h1 small {
+  font-size: clamp(15px, 3vmin, 21px);
+}
+.touch-device .panel.store h1 {
+  gap: 4px;
+  margin-bottom: 6px;
 }
 .touch-device .purse {
   margin-bottom: 12px;
@@ -344,6 +401,10 @@
   width: clamp(16px, 3.4vmin, 20px);
 }
 @media (max-width: 730px) {
+  .touch-device .trail-rules,
+  .touch-device .credits-art {
+    grid-template-columns: 1fr;
+  }
   .touch-device .purse > span > span {
     display: none;
   }
@@ -376,9 +437,9 @@
     margin: 0 0 7px;
     font-size: clamp(17px, 2.45vw, 22px);
   }
-  .touch-device .panel.store h1:before,
-  .touch-device .panel.store h1:after {
-    display: none;
+  .touch-device .merchant {
+    width: 60px;
+    height: 52px;
   }
   .touch-device .purse > span > span {
     display: none;
@@ -510,6 +571,30 @@
   }
   .touch-device .settings .setting:has(input) .switch {
     grid-area: 1 / 3 / 3 / 4;
+  }
+}
+@media (max-width: 395px), (min-width: 531px) and (max-width: 580px) {
+  .touch-device .level-diamonds span + span {
+    padding-inline: 5px;
+  }
+  .touch-device .level-diamonds span + span img {
+    display: none;
+  }
+}
+@media (max-width: 395px) {
+  .touch-device .panel.store h1 {
+    max-width: calc(100% - 14px);
+    font-size: 19px;
+  }
+}
+@media (max-width: 345px) {
+  .touch-device .level-diamonds span {
+    padding: 3px 4px 3px 2px;
+  }
+  .touch-device .number {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
   }
 }
 @media (orientation: landscape) and (min-width: 540px) and (max-height: 690px) {
@@ -656,5 +741,28 @@
   }
   .touch-device .atlas .cap small {
     font-size: 11px;
+  }
+}
+.touch-device .options .buttons {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  max-width: 460px;
+}
+.touch-device #ui .options .buttons .compact:not(:only-child) {
+  width: 100%;
+  font-size: clamp(14px, 2.4vmin, 19px);
+}
+.touch-device .reset-options {
+  width: min(100%, 650px);
+}
+@media (orientation: portrait) and (max-height: 760px) {
+  .touch-device .options .settings {
+    gap: 4px;
+  }
+  .touch-device .settings .setting {
+    padding-bottom: 3px;
+  }
+  .touch-device .options :is(h1, .difficulty, .buttons) {
+    margin-block: 4px;
   }
 }

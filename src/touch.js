@@ -42,7 +42,7 @@ function layout() {
     stat('dynamite') +
     '</div><div class="pad-info">' +
     stat('coin') +
-    stat('gem') +
+    '<span class="pad-stat">' + picture('gem') + '<span class="pad-gems"><b data-stat="gem"></b><i data-stat="blessings"><i></i><i></i><i></i></i></span></span>' +
     stat('clock') +
     '</div></div></div>' +
     '<div class="pad-boss" hidden><span data-stat="phase"></span><meter min="0" max="1" value="1" aria-label="Zdrowie herszta"></meter></div>' +
@@ -261,15 +261,31 @@ export class TouchControls {
     set(this.stat.ammo, p.ammo)
     set(this.stat.dynamite, p.dynamite)
     set(this.stat.coin, p.coins)
-    set(this.stat.gem, p.treasures + '/' + s.totalTreasures)
+    set(this.stat.gem, p.gems + '/' + s.totalGems)
+    if (this.stat.blessings.dataset.left !== String(p.blessings)) {
+      this.stat.blessings.dataset.left = p.blessings
+      this.stat.blessings.setAttribute('aria-label', 'Pozostałe ratunki ' + p.blessings)
+      for (const [i, mark] of Array.from(this.stat.blessings.children).entries()) {
+        mark.classList.toggle('ready', i < p.blessings)
+        mark.hidden = i >= s.totalGems
+      }
+    }
     set(this.stat.clock, clock(s.time))
     this.stat.ammo.classList.toggle('loading-round', !!p.reloading)
     this.controls.throw.classList.toggle('spent', !p.dynamite || p.nextBomb > 0)
     this.controls.shoot.classList.toggle('spent', !p.ammo || !!p.reloading)
-    const shop = s.atShop && !p.dead
-    if (this.controls.interact.hidden === shop) this.controls.interact.hidden = !shop
-    if (this.boss.hidden === !!s.boss) this.boss.hidden = !s.boss
-    if (s.boss) {
+    const action = s.action && !p.dead ? s.action : ''
+    const button = this.controls.interact
+    if (button.hidden === !!action) button.hidden = !action
+    if (action && button.getAttribute('aria-label') !== action) {
+      button.setAttribute('aria-label', action)
+      set(button.querySelector('span'), action)
+      const art = { 'Wejdź': 'gate-open', 'Otwórz': 'chest', 'Wróć': 'gate-open', 'Sklep': 'coin' }
+      button.querySelector('img').src = path(art[action])
+    }
+    const boss = s.boss && !s.inVault
+    if (this.boss.hidden === !!boss) this.boss.hidden = !boss
+    if (boss) {
       set(this.stat.phase, 'Herszt · ' + s.boss.phase + '/3')
       const hp = s.boss.hp / s.boss.maxHp
       if (this.meter.value !== hp) this.meter.value = hp
@@ -280,11 +296,11 @@ export class TouchControls {
       ? s.spawn.type === 'checkpoint'
         ? 'Powrót do chorągwi…'
         : 'Powrót na początek…'
-      : shop
+      : action
         ? ''
         : s.prompt || (s.time < until ? message : '')
     if (this.hint.hidden === !!note) this.hint.hidden = !note
-    this.hint.classList.toggle('above-cave', s.underground)
+    this.hint.classList.toggle('above-cave', s.underground || s.inVault)
     set(this.hint, hints.get(note) || note)
   }
 }

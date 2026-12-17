@@ -1,3 +1,5 @@
+import { visitGate, visitTreasury, vault } from './treasury.js'
+
 // All distance units are world pixels. A character's origin is between its feet.
 // The UI owns the clock, so the exact same fixed-step simulation can run in Node.
 export const SHOP = [
@@ -26,6 +28,8 @@ export const DIFFICULTIES = {
 const { gravity: G, jump: JUMP, walk: WALK, run: RUN, halfWidth: HW, height: H } = PHYSICS
 const JUMP_LOCK = 0.22
 const BRIDGE_JUMP = 875
+const REVOLVER_SPEED = 600 // pixels per second
+const REVOLVER_RANGE = 921.5 // original reach, independent of flight speed
 const ENEMIES = {
   // Width, height, health, walking speed, patrol radius and seconds between attacks.
   patrol: [44, 80, 2, 68, 110, 2.2],
@@ -112,9 +116,14 @@ export class Simulation {
       (o) => LOOT.has(o.type) || ['spikes', 'tnt', 'sign', 'checkpoint', 'shop', 'finish'].includes(o.type),
     )
     this.totalTreasures = this.objects.filter((o) => TREASURES.has(o.type)).length
+    this.totalGems = this.objects.filter((o) => o.type === 'gem').length
+    this.hazards = this.interactables.filter((o) => o.type === 'spikes' || o.type === 'tnt')
+    this.inVault = this.vaultOpened = false
+    this.action = ''
+    this.safeSpots = []
     this.projectiles = []
     this.spawn = this.objects.find((o) => o.type === 'start') ?? { x: 80, y: 100 }
-    this.time = this.deaths = 0
+    this.time = this.deaths = this.vaultTime = 0
     this.finished = false
     this.boss = null
     this.prompt = ''
@@ -134,6 +143,8 @@ export class Simulation {
       shotsLeft: 6,
       dynamite: this.rules.dynamite,
       coins: 0,
+      gems: 0,
+      blessings: 0,
       treasures: 0,
       secrets: 0,
       invuln: 0,
@@ -172,6 +183,7 @@ export class Simulation {
       p.y = t.y
       p.grounded = true
       p.coyote = 0.11
+      this.rememberPlatform()
     }
   }
 
@@ -184,7 +196,8 @@ export class Simulation {
       p.coins < item.price ||
       (item.skill && this.skills[type]) ||
       (type === 'heart' && p.hp >= p.maxHp) ||
-      !this.interactables.some((o) => o.type === 'shop' && within(p, o, 100, 95))
+      !(this.inVault ? within(p, vault.shop, 102, 65) :
+        this.interactables.some((o) => o.type === 'shop' && within(p, o, 100, 95)))
     )
       return false
     p.coins -= item.price
@@ -238,6 +251,8 @@ export class Simulation {
       dynamite,
       treasures,
       secrets,
+      blessings: this.player.blessings,
+      vaultOpened: this.vaultOpened,
       skills: { ...this.skills },
       revealed: this.objects.flatMap((o, i) => o.type === 'cave' && o.revealed ? [i] : []),
       taken,
@@ -285,7 +300,14 @@ export class Simulation {
     Object.assign(this.skills, readSkills(data.skills))
     if (this.skills.frost) this.freezePlatforms()
     const p = this.player
-    for (const k of ['ammo', 'dynamite', 'coins', 'treasures', 'secrets']) p[k] = Math.floor(data[k])
+    for (const k of ['ammo', 'dynamite', 'coins', 'secrets']) p[k] = Math.floor(data[k])
+    // Old flags stored treasure totals from a different distribution of gems.
+    // Recount the actual pickups, including those from an older campaign.
+    p.treasures = this.objects.filter((o) => o.taken && TREASURES.has(o.type)).length
+    p.gems = this.objects.filter((o) => o.taken && o.type === 'gem').length
+    p.blessings = Number.isInteger(data.blessings) ? clamp(data.blessings, 0, p.gems) : p.gems
+    this.vaultOpened = !!this.level.vaultGate && p.gems === 3 && data.vaultOpened === true
+    this.safeSpots = []
     Object.assign(p, {
       x: flag.x,
       y: flag.y,
@@ -298,9 +320,52 @@ export class Simulation {
     return true
   }
 
+  safeLanding(floor, offset) {
+    if (!floor || floor.gone || (floor.type === 'crumble' && !floor.frozen)) return false
+    const x = floor.x + offset, y = floor.y
+    if (x < HW || x > this.level.width - HW || y < H || y > this.level.height) return false
+    if (this.solids.some((o) => o !== floor && overlap(x, HW, o) && y > o.y && y - H < o.y + o.h)) return false
+    if (this.hazards.some((o) => !o.gone && (o.type === 'spikes'
+      ? overlap(x, HW + 5, o) && y >= o.y && y - H < o.y + o.h
+      : Math.abs(x - o.x) < 150 && Math.abs(y - o.y) < 150))) return false
+    return !this.enemies.some((e) => e.hp && Math.abs(e.x - x) < HW + e.w / 2 + 22 &&
+      e.y > y - H && e.y - e.h < y)
+  }
+
+  rememberPlatform() {
+    const p = this.player, f = p.floor
+    if (!p.grounded || !f || p.dead || p.hit || this.inVault) return
+    const margin = Math.min(f.w / 2, HW + 12)
+    if (p.x < f.x || p.x > f.x + f.w) return
+    const offset = clamp(p.x - f.x, margin, f.w - margin)
+    if (!this.safeLanding(f, offset)) return
+    // Track a moving platform by local coordinates. Retain earlier footholds
+    // in case the last one is blown up, blocked, or occupied by a patrol.
+    const last = this.safeSpots[0]
+    if (last?.floor === f) last.offset = offset
+    else {
+      this.safeSpots.unshift({ floor: f, offset })
+      if (this.safeSpots.length > 10) this.safeSpots.pop()
+    }
+  }
+
+  rescue() {
+    const p = this.player
+    const safe = this.safeSpots.find(({ floor, offset }) => this.safeLanding(floor, offset))
+    Object.assign(p, {
+      x: safe ? safe.floor.x + safe.offset : this.spawn.x, y: safe ? safe.floor.y : this.spawn.y,
+      hp: 1, blessings: p.blessings - 1, invuln: Math.max(2, this.rules.immunity),
+      vx: 0, vy: 0, hit: 0, shooting: 0, throwing: 0, buffer: 0, coyote: 0,
+      bridgeVx: 0, drop: 0, jumpLock: 0, climbing: false, grounded: false, floor: null, pose: 'idle',
+    })
+    this.landAtSpawn()
+    this.event('blessing', p, { y: p.y - H / 2 })
+  }
+
   hurt(from, fatal = false) {
     const p = this.player
     if (p.dead || (!fatal && p.invuln > 0)) return
+    if (p.blessings > 0 && (fatal || p.hp === 1)) return this.rescue()
     p.hp = fatal ? 0 : p.hp - 1
     p.climbing = false
     p.floor = null
@@ -322,6 +387,7 @@ export class Simulation {
 
   respawn() {
     const p = this.player
+    this.safeSpots = []
     Object.assign(p, {
       x: this.spawn.x,
       y: this.spawn.y,
@@ -379,7 +445,7 @@ export class Simulation {
     for (const o of this.dynamic) {
       if (o.type === 'moving') {
         const oldX = o.x
-        const displacement = o.range * Math.sin((this.time * o.speed) / Math.max(1, o.range) + (o.offset ?? 0))
+        const displacement = o.range * Math.sin(((this.time - this.vaultTime) * o.speed) / Math.max(1, o.range) + (o.offset ?? 0))
         o.x = o.homeX + (o.axis === 'x' ? displacement : 0)
         o.y = o.homeY + (o.axis === 'y' ? displacement : 0)
         o.dx = o.x - oldX
@@ -404,11 +470,11 @@ export class Simulation {
     }
   }
 
-  moveSide(dx) {
+  moveSide(dx, space = this) {
     const p = this.player
     const prev = p.x
-    p.x = clamp(p.x + dx, HW, this.level.width - HW)
-    for (const o of this.solids) {
+    p.x = clamp(p.x + dx, HW, space.level.width - HW)
+    for (const o of space.solids) {
       if (!overlap(p.x, HW, o) || p.y <= o.y + 0.01 || p.y - H >= o.y + o.h) continue
       if (dx > 0 && prev + HW <= o.x + 0.01) {
         p.x = o.x - HW
@@ -443,7 +509,7 @@ export class Simulation {
     p.bridgeVx = clamp((x - p.x) / t, -680, 680)
   }
 
-  movePlayer(dt, i) {
+  movePlayer(dt, i, space = this) {
     const p = this.player
     const dir = Number(!!i.right) - Number(!!i.left),
       vertical = Number(!!i.down) - Number(!!i.up)
@@ -454,7 +520,7 @@ export class Simulation {
     }
     let ladder = null
     if ((vertical || p.climbing) && !p.jumpLock && !p.hit && !(i.down && i.throw && p.grounded)) {
-      ladder = this.ladders.find(
+      ladder = space.ladders.find(
         (o) =>
           Math.abs(p.x - o.x - o.w / 2) <= o.w / 2 + 8 &&
           p.y >= o.y - 5 &&
@@ -513,7 +579,7 @@ export class Simulation {
       const accel = p.grounded ? (dir ? 2450 : 3100) : dir ? 1700 : 1100
       p.vx = p.bridgeVx || approach(p.vx, dir * (i.run ? RUN : WALK), accel * dt)
     }
-    this.moveSide(p.vx * dt)
+    this.moveSide(p.vx * dt, space)
     const prev = p.y,
       wasGrounded = p.grounded
     p.vy = Math.min(1080, p.vy + G * dt)
@@ -521,7 +587,7 @@ export class Simulation {
     p.grounded = false
     p.floor = null
     let hitFloor
-    for (const o of this.floors) {
+    for (const o of space.floors) {
       if (o.gone || !overlap(p.x, HW, o)) continue
       if (!solid(o) && p.drop > 0) continue
       if (p.vy < 0 && solid(o) && prev - H >= o.y + o.h && p.y - H < o.y + o.h) {
@@ -556,7 +622,7 @@ export class Simulation {
       this.event('step', p)
       p.stepTime = i.run ? 0.205 : 0.28
     }
-    if (p.y > this.level.height + 65) this.hurt(p, true)
+    if (p.y > space.level.height + 65) this.hurt(p, true)
   }
 
   // Tests a segment against the rectangles making up the solid scenery.
@@ -593,8 +659,11 @@ export class Simulation {
     }
     if (i.shoot && p.ammo && !p.nextShot && !p.reloading && !p.throwing) {
       if (mouse) p.dir = i.aimX < p.x ? -1 : 1
+      // The revolver is higher in the standing pose than in the running one.
+      // Start collision tests inside the player's silhouette so a muzzle that
+      // overlaps a thin wall cannot send the shot straight through it.
       const x = p.x + p.dir * 18,
-        y = p.y - 43
+        y = p.y - (Math.abs(p.vx) > 75 && p.grounded ? 55 : 61)
       let tx = mouse ? i.aimX : x + p.dir * 700,
         ty = mouse ? i.aimY : y
       if (!mouse) {
@@ -617,8 +686,13 @@ export class Simulation {
         }
       }
       const a = Math.atan2(ty - y, tx - x)
-      this.projectiles.push({ type: 'bullet', x, y, vx: Math.cos(a) * 970, vy: Math.sin(a) * 970, remaining: 0.95 })
-      this.event('shoot', { x, y }, { dir: p.dir })
+      this.projectiles.push({
+        type: 'bullet', x, y,
+        vx: Math.cos(a) * REVOLVER_SPEED,
+        vy: Math.sin(a) * REVOLVER_SPEED,
+        remaining: REVOLVER_RANGE / REVOLVER_SPEED,
+      })
+      this.event('shoot', { x, y }, { dir: p.dir, angle: a })
       p.shooting = 0.17
       p.nextShot = 0.26
       p.ammo--
@@ -686,7 +760,7 @@ export class Simulation {
       vy: Math.sin(a) * speed,
       remaining: 2.6,
     })
-    if (!angleOffset) this.event('enemyShoot', { x, y }, { dir: e.dir })
+    if (!angleOffset) this.event('enemyShoot', { x, y }, { dir: e.dir, angle: a })
   }
 
   // The target is fixed at the start of the visible wind-up. A moving player
@@ -950,6 +1024,7 @@ export class Simulation {
   updateShots(dt) {
     const p = this.player
     for (const b of this.projectiles) {
+      const flight = b.type === 'bullet' ? Math.min(dt, b.remaining) : dt
       b.remaining -= dt
       const oldX = b.x,
         oldY = b.y
@@ -981,13 +1056,14 @@ export class Simulation {
         if (b.remaining <= 0) this.explode(b.x, b.y)
         continue
       }
-      b.x += b.vx * dt
+      b.x += b.vx * flight
       if (b.type === 'hatchet') {
         b.age += dt
         b.vy += b.gravity * dt
       }
-      b.y += b.vy * dt
+      b.y += b.vy * flight
       if (this.solids.some((o) => inside(b.x, b.y, o))) {
+        if (b.type !== 'hatchet') this.event('impact', b)
         b.remaining = 0
         continue
       }
@@ -1018,6 +1094,7 @@ export class Simulation {
 
   collect(o) {
     const p = this.player
+    if (o.taken) return
     if (o.type === 'heart' && p.hp === p.maxHp) return
     o.taken = true
     if (TREASURES.has(o.type)) p.treasures++
@@ -1026,7 +1103,8 @@ export class Simulation {
         p.coins++
         break
       case 'gem':
-        p.coins += 3
+        p.gems++
+        p.blessings++
         break
       case 'secret':
         p.coins += 8
@@ -1054,7 +1132,7 @@ export class Simulation {
 
   interact(i, dt) {
     const p = this.player
-    this.prompt = ''
+    this.prompt = this.action = ''
     this.atShop = false
     this.underground = false
     for (const c of this.caves) {
@@ -1110,6 +1188,7 @@ export class Simulation {
         this.event('checkpoint', o)
       } else if (o.type === 'shop' && within(p, o, 100, 95)) {
         this.prompt = 'E  •  Sklep'
+        this.action = 'Sklep'
         this.atShop = true
         if (i.interact && !this.last.interact) this.event('shop', o)
       } else if (o.type === 'sign' && o.text && !o.seen && within(p, o, 210, 165)) {
@@ -1126,6 +1205,7 @@ export class Simulation {
         }
       }
     }
+    if (!this.atShop) visitGate(this, i.interact && !this.last.interact)
   }
 
   step(dt, i = {}) {
@@ -1157,12 +1237,18 @@ export class Simulation {
       tick(p, 'reloading', dt)
       if (!p.reloading) p.shotsLeft = Math.min(p.ammo, 6)
     }
-    this.platforms(dt)
-    this.movePlayer(dt, i)
-    this.useGear(i)
-    this.updateEnemies(dt)
-    this.updateShots(dt)
-    this.interact(i, dt)
+    if (this.inVault) {
+      this.vaultTime += dt
+      visitTreasury(this, dt, i)
+    } else {
+      this.platforms(dt)
+      this.movePlayer(dt, i)
+      this.useGear(i)
+      this.updateEnemies(dt)
+      this.updateShots(dt)
+      this.interact(i, dt)
+      this.rememberPlatform()
+    }
     p.pose = p.dead
       ? 'dead'
       : p.hit

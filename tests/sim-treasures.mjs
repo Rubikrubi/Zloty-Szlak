@@ -19,7 +19,11 @@ const underground=(s,t)=>s.caves.some(c=>covers(c,t.x)&&c.y<t.y&&t.y<=c.y+c.h);
 // Branch from the real approach, with the supplies and momentum earned on the
 // way. No coordinates or inventory are edited to enter or leave a chamber.
 export function exploreCave(source) {
-  const s=fork(source),p=s.player,hatch=p.floor;
+  return visitCave(fork(source));
+}
+
+export function visitCave(s) {
+  const p=s.player,hatch=p.floor,deaths=s.deaths;
   const centre=o=>o.x+o.w/2;
   const shaft=s.ladders.find(l=>l.y===hatch.y&&covers(hatch,centre(l)));
   const loot=s.objects.filter(t=>isTreasure(t)&&underground(s,t)).sort((a,b)=>a.x-b.x);
@@ -75,11 +79,11 @@ export function exploreCave(source) {
     gained,
     opened:s.stones.filter(o=>o.gone).length,
     revealed:s.caves.filter(o=>o.revealed).length,
-    exited:p.grounded&&p.floor?.type==='ground'&&p.y===hatch.y&&s.deaths===source.deaths,
+    exited:p.grounded&&p.floor?.type==='ground'&&p.y===hatch.y&&s.deaths===deaths,
   };
 }
 
-function routeTo(s,t) {
+export function routeTo(s,t) {
   if(underground(s,t)) return null;
   const ground=s.solids.find(g=>covers(g,t.x));
   const goal=s.floors.find(o=>o.type==='platform'&&covers(o,t.x)&&o.y-t.y>=0&&o.y-t.y<28);
@@ -97,7 +101,7 @@ function routeTo(s,t) {
   return {ground,route};
 }
 
-function detour(s,x) {
+export function detour(s,x) {
   const p=s.player;
   const t=s.objects.find(o=>o.x===x && isTreasure(o));
   const {route}=routeTo(s,t);

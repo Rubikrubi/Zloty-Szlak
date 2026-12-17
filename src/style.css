@@ -155,16 +155,20 @@ body {
 #ui .plank.red {
   background-image: var(--redboard);
 }
-#ui .plank.exitButton {
+.title-extras {
   position: absolute;
   top: 24px;
   right: 28px;
+  display: flex;
+  gap: 8px;
+}
+#ui .title-extras .plank {
   width: 156px;
   height: 54px;
   font-size: 21px;
   gap: 8px;
 }
-.exitButton svg {
+.title-extras svg {
   width: 1.1em;
   height: 1.1em;
   fill: none;
@@ -430,6 +434,47 @@ body {
   top: 34px;
   filter: drop-shadow(0 4px 7px #431e0887);
 }
+.level-diamonds {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  font: 900 16px/1 Nunito, sans-serif;
+}
+.level-diamonds span,
+.diamond-result strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #193e39;
+  color: #fff3cc;
+  box-shadow: inset 0 0 0 1px #e6deba, 0 2px 3px #40150059;
+  padding: 4px 10px 4px 6px;
+  border-radius: 2em;
+}
+.level-diamonds span + span,
+.diamond-result strong + strong {
+  background: #712813;
+  color: #ffdd89;
+}
+.level-diamonds img,
+.diamond-result img {
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: contain;
+}
+.diamond-result {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font: 900 21px/1 Nunito, sans-serif;
+}
+.diamond-result strong {
+  padding: 7px 17px 7px 12px;
+}
 .cap {
   display: block;
   background:
@@ -522,6 +567,13 @@ body {
   padding-top: 26px;
   padding-bottom: 25px;
 }
+.reset-options p {
+  max-width: 500px;
+}
+.reset-options p + p {
+  margin-top: 12px;
+  color: var(--sea);
+}
 .atlas .vista {
   height: 113px;
 }
@@ -606,14 +658,81 @@ body {
   outline: 3px solid #ab672b;
   outline-offset: 3px;
 }
+.credits {
+  width: 920px;
+}
+.credits .byline {
+  color: var(--sea);
+  font: 700 31px/1.2 Alegreya, Georgia, serif;
+  margin-bottom: 5px;
+}
+.byline span {
+  color: #953d1b;
+}
+.credits-art {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin: 22px 0 18px;
+}
+.credits-art section {
+  display: grid;
+  gap: 10px;
+  grid-template-rows: auto 1fr auto;
+  padding: 18px;
+  text-align: center;
+  background: #fff3cc61;
+  border: 2px dashed #875b3987;
+  border-radius: 19px 14px 18px 16px;
+}
+.credits-art h2 {
+  color: #7a2c15;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.credits-art svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.credits-art strong {
+  color: var(--sea);
+  font-weight: 900;
+}
+.dependencies {
+  font-size: 0.94em;
+}
+.mit-text {
+  user-select: text;
+  display: grid;
+  gap: 12px;
+}
+.mit-text p {
+  max-width: 940px;
+  text-align: left;
+  font: 700 17px/1.35 Nunito, sans-serif;
+}
+.help {
+  width: 1068px;
+  padding: 25px 42px;
+}
+.help h1 {
+  margin-bottom: 10px;
+}
 .help table {
   border-collapse: collapse;
-  min-width: 777px;
+  width: 100%;
   font-size: 18px;
   line-height: 1.2;
 }
 .help :is(th, td) {
-  padding: 5px 15px;
+  padding: 3px 12px;
   border-bottom: 1px solid #8e653960;
   text-align: left;
 }
@@ -624,10 +743,26 @@ body {
 .help td:first-child {
   font-weight: 900;
 }
-.help p {
+.trail-rules {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 24px;
+  margin-top: 16px;
+  padding: 0 12px;
+}
+.trail-rules b {
+  color: var(--sea);
+  display: block;
+  font-weight: 900;
+  margin-bottom: 3px;
+}
+.trail-rules p {
+  text-align: left;
+  line-height: 1.25;
   font-size: 17px;
-  margin-top: 11px;
-  max-width: 788px;
+}
+.help .buttons {
+  margin-top: 12px;
 }
 .stars {
   display: flex;
@@ -673,17 +808,37 @@ body {
 }
 .store {
   width: 1068px;
-  padding: 29px 42px 25px;
+  padding: 22px 42px 24px;
 }
 .store h1 {
-  margin-bottom: 12px;
+  margin-bottom: 4px;
+  gap: 10px;
+}
+.store h1:before,
+.store h1:after {
+  display: none;
+}
+.store h1 small {
+  display: block;
+  color: var(--sea);
+  font: 700 23px/1.2 Alegreya, Georgia, serif;
+}
+.merchant {
+  width: 145px;
+  height: 108px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 3px 2px #53230753);
+}
+.store .buttons {
+  margin-top: 14px;
 }
 .purse {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  margin-bottom: 19px;
+  margin-bottom: 14px;
   background: linear-gradient(90deg, transparent, #94552126 10% 90%, transparent);
   padding: 7px 0;
   line-height: 1;
@@ -718,7 +873,7 @@ body {
   display: flex;
   align-items: center;
   gap: 17px;
-  margin: 18px 0 12px;
+  margin: 14px 0 10px;
   width: 100%;
   font-size: 26px;
   color: var(--sea);
@@ -844,6 +999,7 @@ body {
   border-width: 0 0 3px 3px;
 }
 #toast {
+  pointer-events: none;
   position: fixed;
   top: 18px;
   right: 22px;

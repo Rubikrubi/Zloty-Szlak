@@ -2,11 +2,11 @@
 
 ## [▶ Zagraj w przeglądarce bez instalacji](https://rubikrubi.github.io/Zloty-Szlak/)
 
-[Pobierz na Windows x64](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Windows-x64.zip) · [Pobierz do gry offline w przeglądarce](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Przegladarka.zip) · [Wydanie 1.2.0](https://github.com/Rubikrubi/Zloty-Szlak/releases/tag/v1.2.0)
+[Instalator Windows 11 x64](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-1.3.0-Setup-Windows-x64.exe) · [Windows bez instalacji](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-Windows-x64.zip) · [Przeglądarka offline](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-Przegladarka.zip) · [Wydanie 1.3.0](https://github.com/Rubikrubi/Zloty-Szlak/releases/tag/v1.3.0)
 
-Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolejowe wiadukty aż do zaśnieżonej twierdzy. Kampania ma **30 ręcznie zaprojektowanych poziomów**, 550 skarbów i 90 gwiazdek do zdobycia. Każdy z pięciu rozdziałów kończy się trzyetapową walką z hersztem. Własne plansze mają oddzielną bibliotekę.
+Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolejowe wiadukty aż do zaśnieżonej twierdzy. W kampanii 1.3.0 jest **30 ręcznie zaprojektowanych poziomów**, 355 skarbów (w tym 90 diamentów), 90 gwiazdek i 30 odznak za otwarcie skarbców. Każdy z pięciu rozdziałów kończy się trzyetapową walką z hersztem. Własne plansze mają oddzielną bibliotekę.
 
-[Ukryte komnaty i cztery umiejętności](#komnaty-i-umiejętności) są już dostępne w [grze online](https://rubikrubi.github.io/Zloty-Szlak/) i w kodzie na gałęzi `main`. Archiwa wydania 1.2.0 powstały przed dodaniem podziemi.
+Wysadzaj skały, żeby odkrywać [ukryte komnaty](#komnaty-i-umiejętności). Za monety kupisz u starego kowboja cztery umiejętności. Trzy diamenty otwierają [skarbiec](#diamenty-i-skarbce) przed metą.
 
 [![Bruno unika toporka Tropiciela na pocztowym szlaku. Kliknij, aby zagrać.](https://raw.githubusercontent.com/Rubikrubi/Zloty-Szlak/main/screenshots/13-tropiciel.png)](https://rubikrubi.github.io/Zloty-Szlak/)
 
@@ -14,9 +14,13 @@ Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolej
 
 ## Uruchomienie
 
+Wersja **1.3.0** zawiera także nową postać Tropiciela, wolniejsze kule rewolweru, menu **Twórcy** z licencjami na muzykę i grafikę oraz reset ustawień.
+
+Na Windows 11 x64 pobierz i uruchom [instalator EXE](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-1.3.0-Setup-Windows-x64.exe). Instalator dodaje skrót w menu Start i opcjonalnie na pulpicie. Gra działa offline. Aby usunąć program, wybierz **Ustawienia → Aplikacje → Zainstalowane aplikacje → Złoty Szlak → Odinstaluj**. Zapis gry i własne mapy zostają w profilu użytkownika. Instalator nie ma podpisu cyfrowego.
+
 - **Gra online** — otwórz [Złoty Szlak](https://rubikrubi.github.io/Zloty-Szlak/) na telefonie, tablecie lub komputerze. Gra działa bez instalacji i logowania. Dźwięk zacznie się po pierwszym dotknięciu ekranu, kliknięciu lub naciśnięciu klawisza.
-- **Windows x64** — rozpakuj całe [wydanie na Windows](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Windows-x64.zip), następnie otwórz `Graj.bat` albo `Windows\ZlotySzlak.exe`. Zachowaj katalogi i biblioteki obok pliku EXE. Wydanie działa bez internetu.
-- **Przeglądarka offline** — rozpakuj [wersję przeglądarkową](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Przegladarka.zip) i otwórz `index.html` w Chrome lub Edge. W [paczce źródłowej z gotową grą](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.2.0/Zloty-Szlak-Zrodla.zip) otwórz `dist/index.html`.
+- **Windows x64** — rozpakuj całe [wydanie na Windows](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-Windows-x64.zip), następnie otwórz `Graj.bat` albo `Windows\ZlotySzlak.exe`. Zachowaj katalogi i biblioteki obok pliku EXE. Wydanie działa bez internetu.
+- **Przeglądarka offline** — rozpakuj [wersję przeglądarkową](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-Przegladarka.zip) i otwórz `index.html` w Chrome lub Edge. W [paczce źródłowej z gotową grą](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-Zrodla.zip) otwórz `dist/index.html`.
 - **Pierwsza gra** — wybierz **Graj**, ustaw trudność i wybierz postać. Bruno i Róża poruszają się tak samo. Ikony pod przyciskami otwierają ustawienia, pomoc, wyciszenie i pełny ekran.
 - **Powrót po aktualizacji** — jeśli masz w tym samym profilu zapis ukończenia Twierdzy herszta, wybierz **Wybór poziomu → 7–12 → Pierwszy list**. Dotychczasowe wyniki pozostają w pierwszym rozdziale. Przyciski z zakresami numerów oraz klawisze Page Up i Page Down zmieniają rozdział.
 
@@ -59,6 +63,7 @@ Na ekranie dotykowym gra wyświetla drążek po lewej i przyciski akcji po prawe
 | Strzał | Przytrzymaj **Strzał** dla automatycznego celowania. Żeby wybrać cel, dotknij go na planszy i przesuwaj palec. |
 | Dynamit | Dotknij **Dynamit**, żeby rzucić. Przytrzymaj drążek w dół i dotknij **Dynamit**, żeby położyć go pod nogami. |
 | Zakupy | Podejdź do straganu. Dotknij przycisku **Sklep**, a następnie wybranego towaru. |
+| Skarbiec | Przy bramie dotknij **Wejdź**, obok skrzyni **Otwórz**, a przy wyjściu po lewej **Wróć**. |
 | Pauza | Dotknij dwóch kresek w prawym górnym rogu. Po powrocie z innej aplikacji wybierz **Wznów grę**. |
 
 W menu **Jak grać** znajdziesz instrukcję gestów. Na nowym profilu dotykowym gra zaczyna w rozdzielczości 1280 × 720, którą można zmienić w **Ustawieniach**. [Zobacz układ w pionie i na tablecie](https://github.com/Rubikrubi/Zloty-Szlak/tree/main/screenshots/dotyk).
@@ -74,6 +79,7 @@ W menu **Jak grać** znajdziesz instrukcję gestów. Na nowym profilu dotykowym 
 | Strzał | X celuje we wroga przed bohaterem. Lewy przycisk myszy celuje we wskazane miejsce | X |
 | Dynamit | C, pod nogami ↓ + C | B, pod nogami dół + B |
 | Sklep | E przy straganie, potem mysz lub klawisze 1–7 | Y, potem wybór i A |
+| Wejście do skarbca, otwarcie skrzyni, powrót | E przy wybranym obiekcie | Y |
 | Pauza, wznowienie | Esc lub P | Start |
 | Menu | Mysz lub strzałki i Enter, Esc wraca | Gałka lub krzyżak, A wybiera, B wraca |
 | Pełny ekran | F11 lub ikona w menu | Ikona w menu |
@@ -82,10 +88,18 @@ W menu **Jak grać** znajdziesz instrukcję gestów. Na nowym profilu dotykowym 
 
 - Skocz na przeciwnika, by zaoszczędzić naboje. Po sześciu strzałach następuje automatyczne przeładowanie. Krótkie miganie po trafieniu oznacza ochronę przed kolejnym ciosem.
 - Ziemia zatrzymuje postać. Przez cienkie deski można przeskoczyć od dołu. Turkusowe podesty poruszają się w pionie lub poziomie. Czerwone, popękane deski znikają na chwilę po nadepnięciu.
-- Od poziomu 7 na szlaku spotkasz **Tropiciela**. Kiedy nad jego głową pojawi się wykrzyknik, zapamiętuje twoje położenie. Po zamachu rzuca obracającym się toporkiem po łuku. Zmień miejsce, zanim toporek spadnie.
+- Od poziomu 7 na szlaku spotkasz **Tropiciela**. Poznasz go po czerwonej opasce i pojedynczym piórku z tyłu głowy. Kiedy nad jego głową pojawi się wykrzyknik, zapamiętuje twoje położenie. Po zamachu rzuca obracającym się toporkiem po łuku. Zmień miejsce, zanim toporek spadnie.
 - Podejdź do skrzyni, by ją otworzyć. Diament, skrzynia i sekret to trzy rodzaje skarbów. Błysk w pustym miejscu może oznaczać kryjówkę. W sklepie kupisz 12 nabojów za 4 monety, 2 laski dynamitu za 6 monet albo serce za 3 monety.
 - Jedną gwiazdkę daje dotarcie do mety, drugą zebranie co najmniej połowy skarbów, trzecią przejście bez utraty życia. Wybór poziomu pokazuje najlepszy czas, największą liczbę skarbów i najlepszą ocenę z dotychczasowych prób.
 - Na poziomach 6, 12, 18, 24 i 30 pokonaj herszta, a potem przejdź pod bramą z szachownicą. Wykrzyknik oznacza, że przeciwnik przygotowuje atak.
+
+## Diamenty i skarbce
+
+Na każdym poziomie kampanii znajdziesz **trzy duże turkusowe diamenty**. Szukaj ich na wysokich półkach, nad przepaściami i w komnatach za popękaną skałą. Diament daje jedno **Diamentowe Błogosławieństwo**. Przy śmiertelnym trafieniu lub upadku w przepaść postać automatycznie wraca z jednym sercem na ostatnią bezpieczną platformę. Taki ratunek nie liczy się jako utrata życia. Turkusowe kreski pod licznikiem pokazują, ile ratunków jeszcze zostało. W pauzie odczytasz ich liczbę oraz liczbę skarbów.
+
+Licznik diamentów pamięta także zużyte błogosławieństwa. Przy **3/3** otwiera się brama tuż przed metą. Wejdź do środka i otwórz wielką skrzynię. Otrzymasz **30 monet, 18 nabojów, 3 laski dynamitu i odznakę 100%**. Stary kowboj w głębi skarbca sprzeda ci zapasy i ulepszenia za monety. Skrzynię można opróżnić tylko raz podczas próby. Wróć przez drzwi po lewej i dojdź do mety, żeby zapisać odznakę. Możesz też ukończyć poziom bez odwiedzania skarbca. Wynik pokazuje liczbę zebranych diamentów, a wybór poziomów pamięta najlepszy wynik.
+
+![Wnętrze diamentowego skarbca po otwarciu skrzyni](screenshots/odznaka.png)
 
 ## Komnaty i umiejętności
 
@@ -163,7 +177,9 @@ Zielona chorągiew przywraca zdrowie i zapisuje stan wyprawy. **Kontynuuj** pozw
 
 Po aktywacji chorągwi gra aktualizuje zapis także po zakupie, rozbiciu skały i zebraniu skarbu w komnacie. **Wybór poziomu** rozpoczyna wybraną trasę od początku. Ponowne rozpoczęcie tej samej trasy przywraca skały i skarby oraz usuwa jej bieżący punkt powrotu. Umiejętności, rekordy, odblokowane plansze i ustawienia pozostają zapisane.
 
-Aplikacja Windows i każda przeglądarka przechowują własne dane lokalne. Zmiana adresu, profilu lub położenia wersji przeglądarkowej może zmienić dostępny zapis. Usunięcie danych witryny usuwa też zapis i własne plansze. Przed przenosinami wyeksportuj ważne projekty do JSON.
+W menu głównym lub na pauzie wybierz **Ustawienia → Reset ustawień → Przywróć**. Gra przywróci początkowe ustawienia obrazu i dźwięku, wybierze normalny poziom trudności i wyłączy opcję „Odblokuj wszystkie poziomy”. Zachowasz zdobyte poziomy, wyniki, chorągwie, umiejętności i własne plansze. Nowa trudność zacznie obowiązywać przy ponownym starcie lub na kolejnej trasie.
+
+Reset działa także w przeglądarce bez instalacji. Aplikacja Windows i każda przeglądarka przechowują własne dane lokalne. Zmiana adresu, profilu lub położenia wersji przeglądarkowej może zmienić dostępny zapis. Usunięcie danych witryny usuwa też zapis i własne plansze. Przed przenosinami wyeksportuj ważne projekty do JSON.
 
 ## Edytor poziomów
 
@@ -231,6 +247,11 @@ npm run dev
 | `npm run dev` | Lokalny podgląd w Vite pod adresem wyświetlonym w terminalu |
 | `npm run build` | Samodzielna wersja przeglądarkowa w `dist` |
 | `npm run windows` | Budowa przeglądarkowa i aplikacja `Windows/ZlotySzlak.exe` na Windows x64 |
+| `npm run installer` | Polski instalator i suma SHA-256 w `wydania/`. Potrzebny jest Inno Setup 6 z polskim plikiem językowym. Można wskazać kompilator przez zmienną `ISCC`. |
+| `node tools/check-installer.mjs` | Kontrola sumy instalatora i test instalacji, uruchomienia oraz odinstalowania z osobnym profilem. |
+| `node tests/vault-ui.mjs` | Przy działającym Vite sprawdza bramę, nagrody, sklep i zapamiętanie odznaki. Opcja `--webkit` uruchamia test dotykowy w WebKit. |
+| `node tests/credits-menu.mjs` | Zakładka Twórcy, tekst licencji MIT, sklep, wyniki i starsze zapisy na siedmiu rozmiarach ekranu. |
+| `node tests/reset-settings.mjs` | Anulowanie i przywracanie ustawień z menu oraz z pauzy, trwałość zapisu i zachowanie postępów. Można podać adres gry lub użyć opcji `--webkit`. |
 | `npm start` | Uruchomienie zbudowanego wcześniej katalogu `dist` w Electronie |
 | `npm run build:art` | Ponowne przygotowanie atlasów z oryginałów |
 | `npm run export:audio` | Eksport nagrań przez Chrome i FFmpeg z ffprobe |

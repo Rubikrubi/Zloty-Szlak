@@ -4,6 +4,7 @@ import { path, backdrops, shadow } from './world.js'
 import { puppet } from './puppets.js'
 import { clock } from './stage.js'
 import { skillIcon } from './skill-icons.js'
+import license from '../LICENSE?raw'
 const paths = {
   settings:
     '<circle cx="12" cy="12" r="3.3"/><path d="M10 2h4l.7 2.8 2 .9 2.5-1.3 2.6 3.4-2.1 2.1v4.2l2.1 2.1-2.6 3.4-2.5-1.3-2 .9L14 22h-4l-.7-2.8-2-.9-2.5 1.3-2.6-3.4 2.1-2.1V9.9L2.2 7.8l2.6-3.4 2.5 1.3 2-.9Z"/>',
@@ -14,6 +15,7 @@ const paths = {
   mute: '<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
   sound: '<path d="M2 9h4l5-5v16l-5-5H2zM15 8q4 4 0 8m3-12q8 8 0 16"/>',
   exit: '<path d="M10 4H4v16h6m-1-8h13m-5-5 5 5-5 5"/>',
+  credits: '<path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/>',
 }
 export const escapeText = (s) =>
   String(s).replace(/[&<>"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x])
@@ -46,6 +48,48 @@ function panel(title, body, cls = '', back = true) {
   )
 }
 const back = () => '<div class="buttons">' + button('back', 'Wróć', 'teal compact') + '</div>'
+function credits() {
+  return panel(
+    'Twórcy',
+    `<p class="byline">Złoty Szlak <span>·</span> © 2026 Rubikrubi</p>
+    <p>Rubikrubi stworzył grę, kampanię i edytor poziomów z pomocą Codex.</p>
+    <div class="credits-art">
+      <section>
+        <h2><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M10 23V8l16-4v16M10 13l16-4"/><ellipse cx="6" cy="24" rx="4" ry="3"/><ellipse cx="22" cy="21" rx="4" ry="3"/></svg>Muzyka i dźwięk</h2>
+        <p>Osiem oryginalnych partytur, brzmienia instrumentów i efekty powstały do tej gry. Web Audio odtwarza je bez zewnętrznych nagrań.</p>
+        <strong>Licencja MIT</strong>
+      </section>
+      <section>
+        <h2><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M17 3a13 13 0 1 0 0 26c5 0-3-9 5-9h3C34 20 30 3 17 3Z"/><circle cx="10" cy="11" r="1.5"/><circle cx="17" cy="8" r="1.5"/><circle cx="23" cy="12" r="1.5"/><circle cx="8" cy="18" r="1.5"/></svg>Grafika i animacja</h2>
+        <p>Lalki, dekoracje, rekwizyty i logo powstały z pomocą OpenAI imagegen. Ich wygląd nawiązuje do polskiej animacji poklatkowej.</p>
+        <strong>Licencja MIT</strong>
+      </section>
+    </div>
+    <p class="dependencies">Phaser, EventEmitter3 i Electron (Windows) · MIT<br>Rye, Alegreya i Nunito · SIL Open Font License 1.1</p>
+    <div class="buttons">${button('license', 'Tekst licencji MIT', 'compact')}${button('back', 'Wróć', 'teal compact')}</div>`,
+    'credits',
+  )
+}
+function levelDiamonds(result) {
+  const gems = Number.isInteger(result?.gems) ? Math.min(3, Math.max(0, result.gems)) : 0
+  return `<span class="level-diamonds"><span aria-label="Diamenty ${gems} z 3">${image('gem')}${gems}/3</span>${
+    result?.vaultOpened ? '<span aria-label="Odznaka 100%">' + image('medal') + '100%</span>' : ''
+  }</span>`
+}
+function diamondResult(sim, campaign) {
+  const total = campaign ? 3 : sim.totalGems
+  if (!total) return ''
+  return `<div class="diamond-result"><strong>${image('gem')}Diamenty ${sim.player.gems}/${total}</strong>${
+    sim.vaultOpened ? '<strong>' + image('medal') + 'Odznaka 100%</strong>' : ''
+  }</div>`
+}
+function rules(touch) {
+  const action = touch ? 'przycisku akcji' : 'klawisza E lub przycisku Y na padzie'
+  return `<div class="trail-rules">
+    <p><b>Na szlaku</b> Przytrzymaj skok, żeby sięgnąć wyżej. Możesz skakać na rywali. Rozbijaj pęknięte skały dynamitem. Za monety kupisz zapasy i umiejętności. Chorągiew zapisuje postęp. Zdobywasz po gwiazdce za metę, połowę skarbów i przejście bez utraty życia.</p>
+    <p><b>Diamentowe Błogosławieństwo</b> Każdy diament raz uratuje cię przed śmiercią lub upadkiem w przepaść. Wrócisz na bezpieczną platformę z jednym sercem. Zbierz 3 diamenty, by otworzyć skarbiec przed metą. Liczą się też zużyte. Przy bramie i skrzyni użyj ${action}, by zdobyć odznakę 100%.</p>
+  </div>`
+}
 function shop(sim, campaign) {
   const p = sim.player
   const stock = [
@@ -71,7 +115,8 @@ function shop(sim, campaign) {
     </button>`
   })
   return panel(
-    'Sklep na szlaku',
+    `<img class="merchant" src="${path('merchant')}" alt="Sprzedawca, stary kowboj">
+      <span>Sklep na szlaku<small>Co ci podać, wędrowcze?</small></span>`,
     '<div class="purse" role="status">' +
       stock.map(([type, label, amount]) => `<span aria-label="${label} ${amount}">${image(type)}<span>${label}</span> <b>${amount}</b></span>`).join('') +
       '</div><div class="shop-grid supplies">' +
@@ -139,9 +184,25 @@ export function markup(app) {
         round('help', 'Jak grać') +
         round('mute', o.muted ? 'Włącz dźwięk' : 'Wycisz dźwięk', '', o.muted ? 'mute' : 'sound') +
         round('fullscreen', 'Pełny ekran') +
-        '</div></div>' +
+        '</div></div><div class="title-extras">' +
+        button('credits', '<svg aria-hidden="true" viewBox="0 0 24 24">' + paths.credits + '</svg> Twórcy', 'teal') +
         button('exit', '<svg aria-hidden="true" viewBox="0 0 24 24">' + paths.exit + '</svg> Wyjdź', 'red exitButton') +
-        '</div>'
+        '</div></div>'
+      )
+    case 'credits':
+      return credits()
+    case 'license':
+      return panel(
+        'Licencja gry',
+        '<div class="mit-text">' +
+          license
+            .trim()
+            .split(/\r?\n\s*\r?\n/)
+            .map((text) => '<p lang="en">' + escapeText(text) + '</p>')
+            .join('') +
+          '</div>' +
+          back(),
+        'license',
       )
     case 'farewell':
       return panel(
@@ -217,11 +278,11 @@ export function markup(app) {
                 '" ' +
                 (locked ? 'disabled' : '') +
                 '>' +
-          image('vistas/' + backdrops[l.background], 'vista') +
+                image('vistas/' + backdrops[l.background], 'vista') +
                 '<span class="number">' +
                 (i + 1) +
                 '</span>' +
-                (locked ? image('lock', 'lock') : '') +
+                (locked ? image('lock', 'lock') : levelDiamonds(r)) +
                 '<span class="cap">' +
                 l.name +
                 '<small>' +
@@ -251,6 +312,7 @@ export function markup(app) {
           escapeText(sim.level.name) +
           ' · ' +
           DIFFICULTIES[sim.difficulty].name +
+          '<br>Skarby ' + p.treasures + '/' + sim.totalTreasures + ' · Ratunki ' + p.blessings +
           '</p><div class="stack">' +
           button('resume', 'Wznów grę', 'teal') +
           button('restart', 'Zacznij od nowa') +
@@ -302,10 +364,24 @@ export function markup(app) {
           (o.allLevels ? 'on">Włączone' : '">Wyłączone') +
           '</span></button></div></div>' +
           difficulty(o.difficulty, app.fromPanel === 'pause') +
-          back(),
+          '<div class="buttons">' +
+          button('reset-settings', 'Reset ustawień', 'compact') +
+          button('back', 'Wróć', 'teal compact') +
+          '</div>',
         'options',
       )
     }
+    case 'reset':
+      return panel(
+        'Reset ustawień',
+        '<p>Przywrócić początkowe ustawienia dźwięku, obrazu i trudności? Wyłączy się też opcja „Odblokuj wszystkie poziomy”.</p>' +
+          '<p><strong>Zachowasz postępy, umiejętności i własne plansze.</strong></p>' +
+          '<div class="buttons">' +
+          button('cancel-reset', 'Anuluj', 'compact') +
+          button('confirm-reset', 'Przywróć', 'teal compact') +
+          '</div>',
+        'reset-options',
+      )
     case 'help': {
       if (document.documentElement.classList.contains('touch-device')) {
         const gestures = [
@@ -322,7 +398,8 @@ export function markup(app) {
           'Jak grać',
           '<dl class="gestures">' +
             gestures.map(([name, text]) => '<dt>' + name + '</dt><dd>' + text + '</dd>').join('') +
-            '</dl><p>Zielona chorągiew zapisuje postęp. Dostaniesz po gwiazdce za metę, połowę skarbów i przejście bez utraty życia.</p>' +
+            '</dl>' +
+            rules(true) +
             back(),
           'help',
         )
@@ -332,7 +409,7 @@ export function markup(app) {
         ['Bieg', 'Przytrzymaj Shift', 'RT lub RB'],
         ['Skok', 'Spacja', 'A'],
         ['Zejście z pomostu', '↓ i spacja', 'Dół i A'],
-        ['Strzał', 'X lub lewy przycisk myszy', 'X'],
+        ['Strzał', 'X (autocelowanie) lub lewy przycisk myszy', 'X'],
         ['Rzuć dynamit', 'C', 'B'],
         ['Połóż dynamit', '↓ i C', 'Dół i B'],
         ['Sklep', 'E, potem klawisze 1–7', 'Y, potem wybór i A'],
@@ -343,7 +420,8 @@ export function markup(app) {
         'Jak grać',
         '<table><thead><tr><th>Akcja</th><th>Klawiatura i mysz</th><th>Pad</th></tr></thead><tbody>' +
           rows.map((r) => '<tr>' + r.map((s) => '<td>' + s + '</td>').join('') + '</tr>').join('') +
-          '</tbody></table><p>Przytrzymaj skok, żeby sięgnąć wyżej. X celuje automatycznie. Możesz też skakać na rywali. Rozbijaj pęknięte skały dynamitem i szukaj skarbów. Za monety kupisz zapasy i umiejętności.</p><p>Zielona chorągiew zapisuje postęp. Za metę, połowę skarbów i przejście bez utraty życia dostaniesz po jednej gwiazdce.</p>' +
+          '</tbody></table>' +
+          rules(false) +
           back(),
         'help',
       )
@@ -361,7 +439,9 @@ export function markup(app) {
           DIFFICULTIES[sim.difficulty].name +
           '</p><div class="stars">' +
           [1, 2, 3].map((n) => image('star', n > app.stars ? 'empty' : '')).join('') +
-          '</div><div class="stats">' +
+          '</div>' +
+          diamondResult(sim, kind === 'campaign') +
+          '<div class="stats">' +
           [
             ['Czas', clock(sim.time)],
             ['Skarby', p.treasures + ' / ' + sim.totalTreasures],
@@ -398,7 +478,11 @@ export function markup(app) {
           save.results.reduce((n, r) => n + (r?.stars || 0), 0) +
           ' / ' +
           levels.length * 3 +
-          '</strong>Gwiazdki kampanii</div></div><div class="buttons">' +
+          '</strong>Gwiazdki kampanii</div><div><strong>' +
+          save.results.filter((r) => r?.vaultOpened).length +
+          ' / ' +
+          levels.length +
+          '</strong>Odznaki 100%</div></div><div class="buttons">' +
           button('menu', 'Menu główne', 'teal compact') +
           button('levels', 'Wybór poziomu', 'compact') +
           '</div>',
