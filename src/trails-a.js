@@ -10,7 +10,7 @@ export function trailsA(kit) {
   // ford leads to an old cache. Two stranded wagons frame the last crossing.
   {
     const [ground,gap]=stage('Pierwszy list',0,6,0);
-    ground(1960,0,origin,fence(76),line(295,3),sign(507,'Uważaj na toporek! Gdy rywal unosi rękę, przygotuj się do uniku.'),
+    ground(1960,0,origin,fence(80),line(295,3),sign(507,'Uważaj na toporek! Gdy rywal unosi rękę, przygotuj się do uniku.'),
       cactus(683),scout(990,114),wagon(1240),plank(1375,280,133),chest(1517,133),line(1620,4),rock(1890));
     gap(155);
     ground(1240,50,barrel(112),bug(340,95),arc(561,250),spikes(653),fence(915),ammo(1115));

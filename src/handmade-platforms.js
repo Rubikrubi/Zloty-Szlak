@@ -171,10 +171,14 @@ export function drawDeck(c, pictures, type, width, height) {
   const h = Math.min(72, Math.round(height))
   const key = type + '-' + w + '-' + h
   let sprite = decks.get(key)
-  if (!sprite) {
+  // Least recently used order: refresh the entry on every hit.
+  if (sprite) {
+    decks.delete(key)
+    decks.set(key, sprite)
+  } else {
     const pic = pictures[type === 'platform' ? 'plank' : type === 'moving' ? 'teal' : 'red']
     sprite = buildDeck(pic, type, w, h)
-    if (decks.size >= 36) decks.delete(decks.keys().next().value)
+    if (decks.size >= 96) decks.delete(decks.keys().next().value)
     decks.set(key, sprite)
   }
   const mx = (pad * width) / w

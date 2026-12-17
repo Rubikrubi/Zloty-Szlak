@@ -236,7 +236,7 @@ export function trailsB(kit) {
   // its own footing, a lamp and a different ascent or escape to the next span.
   {
     const [ground,gap]=stage('Most Siedmiu Filarów',3,10,1);
-    ground(1600,0,origin,fence(62),wagon(379),line(501,4),barrel(776),tower(922,239),coin(985,239),
+    ground(1600,0,origin,fence(80),wagon(379),line(501,4),barrel(776),tower(922,239),coin(985,239),
       bird(1275,269,138),sign(1390,'Siedem latarni, siedem filarów. Wytrzymaj do drugiego brzegu!'),ammo(1510));
     gap(1340,0,plank(120,215,41),line(162,3,41),bridge(525,238,115,.76),chest(662,115),
       lift(977,217,129,53,92,'x'));

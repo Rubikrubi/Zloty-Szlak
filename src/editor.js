@@ -682,7 +682,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = doc.name.replace(/[^\p{L}\d_-]+/gu, '-').replace(/^-+|-+$/g, '') + '.json'
+    a.download = (doc.name.replace(/[^\p{L}\d_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'poziom') + '.json'
     document.body.append(a)
     a.click()
     a.remove()
@@ -1374,6 +1374,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     focus((p.x / overview.clientWidth) * level.width, (p.y / overview.clientHeight) * level.height)
   }
   function zoom(next, x = cw / 2, y = ch / 2) {
+    if (!cw || !ch) return
     manualZoom = true
     fitToWindow = false
     const z = clamp(next, Math.min(0.2, cw / level.width, ch / level.height), 3)
@@ -1778,6 +1779,8 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       cb?.()
       return
     }
+    // A toolbar tap from a second finger must not act on objects still being dragged.
+    if (gesture) stopDrag()
     if (action === 'new') {
       safeSwitch(() => newDoc())
       return

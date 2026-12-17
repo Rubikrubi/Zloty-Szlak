@@ -232,7 +232,13 @@ class Trail extends Phaser.Scene {
     this.kind = kind
     this.index = kind === 'campaign' ? levels.indexOf(level) : -1
     // Keep the original expedition's checkpoint when visiting a later level.
-    this.flagKey = this.index >= this.save.unlocked ? 'freeFlag' : 'flag'
+    // Replaying an earlier level must not overwrite the checkpoint of a later expedition.
+    this.flagKey =
+      this.index >= this.save.unlocked
+        ? 'freeFlag'
+        : this.save.flag && this.save.flag.index > this.index
+          ? null
+          : 'flag'
     this.sim = new Simulation(
       level,
       (n, e) => this.event(n, e),
@@ -274,7 +280,7 @@ class Trail extends Phaser.Scene {
       if (purchase) this.save.skills = { ...this.sim.skills }
       if (['checkpoint', 'shatter', 'gem', 'blessing', 'vaultChest'].includes(n) || purchase || caveLoot) {
         const flag = this.sim.checkpoint()
-        if (flag) {
+        if (flag && this.flagKey) {
           this.save[this.flagKey] = { index: this.index, ...flag }
           if (this.flagKey === 'flag') this.save.freeFlag = null
         }
@@ -295,6 +301,8 @@ class Trail extends Phaser.Scene {
           vaultOpened: this.sim.vaultOpened || !!r?.vaultOpened,
         }
         this.save.unlocked = campaignProgress(this.save.unlocked, this.save.results)
+        // Promote a free-play checkpoint once the campaign reaches its level.
+        if (this.save.freeFlag?.index === this.save.unlocked - 1 && !this.save.flag) this.save.flag = this.save.freeFlag
         if (this.save.freeFlag?.index < this.save.unlocked) this.save.freeFlag = null
         this.write()
       }
@@ -503,7 +511,9 @@ class Trail extends Phaser.Scene {
   attach() {
     // Discard stale sessions before another tab can save a deleted campaign or draft again.
     window.addEventListener('storage', (event) => {
-      if (event.newValue !== null || !gameKeys.includes(event.key) || event.storageArea !== localStorage) return
+      if (event.storageArea !== localStorage) return
+      // localStorage.clear() in another tab reports key === null.
+      if (event.key !== null && (event.newValue !== null || !gameKeys.includes(event.key))) return
       if (gameKeys.every((k) => localStorage.getItem(k) === null)) this.resetSession()
     })
     const unlock = () => {

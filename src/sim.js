@@ -733,6 +733,8 @@ export class Simulation {
       if (e === this.boss) {
         this.boss = null
         this.event('hint', e, { text: 'Droga wolna! Dotrzyj do mety po prawej.' })
+        // Mark too: updateShots may still be iterating the old array this frame.
+        for (const b of this.projectiles) if (b.type === 'enemyBullet' || b.type === 'hatchet') b.remaining = 0
         this.projectiles = this.projectiles.filter((b) => b.type !== 'enemyBullet' && b.type !== 'hatchet')
       }
     } else if (e.type === 'boss') {
@@ -1008,11 +1010,12 @@ export class Simulation {
     const boosted = !trap && this.skills.powder
     const radius = boosted ? 227 : 162
     this.event('explode', { x, y }, { radius })
-    this.breakStones(x, y, boosted ? 203 : 145)
     for (const e of this.enemies) {
       if (e.hp && Math.hypot(e.x - x, e.y - e.h * 0.5 - y) < radius)
         this.hitEnemy(e, (e.type === 'boss' ? 4 : 6) * (boosted ? 1.5 : 1))
     }
+    // After the damage, so the checkpoint saved on 'shatter' already lists the defeated enemies.
+    this.breakStones(x, y, boosted ? 203 : 145)
     const p = this.player
     if (trap && Math.hypot(p.x - x, p.y - H * 0.5 - y) < 146) this.hurt({ x, y })
     for (const t of this.interactables)
@@ -1024,6 +1027,7 @@ export class Simulation {
   updateShots(dt) {
     const p = this.player
     for (const b of this.projectiles) {
+      if (b.remaining <= 0) continue
       const flight = b.type === 'bullet' ? Math.min(dt, b.remaining) : dt
       b.remaining -= dt
       const oldX = b.x,

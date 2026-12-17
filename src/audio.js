@@ -209,7 +209,8 @@ export class Soundtrack {
         return
       }
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {})
+    // Safari leaves the context 'interrupted' after calls or app switches.
+    if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {})
     if (!this.timer) this.timer = setInterval(() => this.schedule(), 45)
     this.schedule()
   }
