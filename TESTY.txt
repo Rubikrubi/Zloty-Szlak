@@ -1,5 +1,6 @@
-ZŁOTY SZLAK 1.3.2  •  PEŁNY RESET GRY  •  17 grudnia 2026
+ZŁOTY SZLAK 1.3.3  •  FILCOWA GRAFIKA  •  17 grudnia 2026
 
+• Filcowa grafika 1.3.3 — wymieniono 14 obrazów źródłowych. Układ arkuszy po wymianie pokrywa się ze starym w 94–99 procentach. Dzięki temu tools/art.mjs tnie przedmioty w tych samych miejscach. tests/scenery.mjs wyrenderował wszystkie 30 poziomów z nową grafiką. Ponownie sprawdzono npm test (181 testów), tests/desktop.mjs i tools/check-installer.mjs dla instalatora 1.3.3.
 • npm test — 181 testów symulacji zakończonych powodzeniem. Kampania zawiera 90 diamentów, 157 zwykłych skrzyń, 108 sekretów i 30 dodatkowych skarbców.
 • tests/reset-settings.mjs — 14 prób w Chrome i WebKit na siedmiu rozmiarach ekranu. Sprawdzono ostrzeżenie, domyślne anulowanie, usunięcie postępów, obu chorągwi, umiejętności, własnej planszy i szkicu, a także powrót do pierwszego poziomu. Po odświeżeniu pozostaje fabryczna plansza przykładowa. Inne dane w przeglądarce pozostają bez zmian.
 • W profilu komputerowym sprawdzono też reset z pauzy w kampanii i podczas testu planszy, zachowanie danych po błędzie pamięci oraz zamknięcie starego szkicu w drugiej karcie.

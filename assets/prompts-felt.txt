@@ -1,0 +1,247 @@
+ZŁOTY SZLAK  •  14 grafik PNG
+Polecenia użyte we wbudowanym generatorze obrazów ChatGPT
+
+Punktem wyjścia były opisy i referencje z przesłanego archiwum. Nazwy plików odnoszą się do katalogów w paczce. Pięć wzorców materiału dla arkusza items.png zebrano w jeden obraz. Przy generowaniu ore-walls.png wzorcem materiału był nowy arkusz ore.png. Przy korektach tła jako obraz wejściowy służył rezultat poprzedniego kroku.
+
+Przygotowanie plików do gry
+
+Po wygenerowaniu grafik dopasowano położenie obiektów na arkuszach do oryginalnych pól. Zmienione pola mają numery od lewej do prawej, rzędami od góry, począwszy od 1.
+
+items.png      1, 4, 6, 7, 8, 10, 12
+props.png      6, 8, 15, 16
+vault-props.png   7, 8
+setpieces.png     10, 12, 16
+terrain.png       pasy 2, 3 i 4
+
+W plikach PNG zachowano oryginalne piksele pozostałych 41 pól oraz pierwszego pasa terenu. Włączono opcjonalne poprawki beczki, wózka, wieży i desek. Wyrównano krawędzie powtarzanych pasów 2–4. Weryfikacja obejmowała obrazy źródłowe. Przesłany zestaw nie zawierał kodu gry.
+
+────────────────────────────────────────────────────────
+
+01   assets/originals/items.png
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image 1 = items.png, the square sprite sheet to edit. Image 2 = the five material references together (heart, medal, star, kit and bullet).
+
+EDIT the attached image "items.png, 4 columns x 4 rows, cell size about 313 px". It is a production sprite sheet that is sliced by fixed pixel coordinates, so the canvas size, the invisible grid, the position, scale and padding of every object and the fully transparent background must stay EXACTLY the same. Change ONLY the cells listed below. Every other cell must stay pixel-identical. The other attached images are the target look: soft matte felt game objects from the same game.
+Cells are counted row by row from the top left.
+REPLACE these cells with new handmade soft toys of the same size and position:
+- Row 1, column 1 (coin): a plump round coin cut from two layers of mustard-ochre wool felt, front view, a raised five-point star of lighter honey felt sewn in the middle, cream blanket-stitch around the rim, soft stuffed edge. Matte, no metal.
+- Row 1, column 4 (ammo): a small brown felt saddle pouch with a sewn flap and a wooden button, with three short rounded toy cartridges sticking out, each sewn from mustard felt with a rounded ochre felt tip and a brown felt base, exactly like the soft felt bullet reference.
+- Row 2, column 2 (closed chest): a small closed toy treasure chest made of painted balsa wood planks in warm red-brown, with bands, corners and a latch cut from mustard felt and fixed with cream stitches and little felt dots instead of rivets.
+- Row 2, column 3 (open chest): the same chest open, filled with a heap of the new felt coins and a few soft felt gems in turquoise and red made of stitched felt patches, matte, no sparkle.
+- Row 2, column 4 (sheriff badge): a six-point sheriff star sewn from mustard-yellow felt with round felt balls at the tips, a smaller ochre felt circle in the centre, cream running stitches around the edge, no engraving, no ornament, matte. Same material family as the medal reference.
+- Row 3, column 2 (pocket watch): a round toy pocket watch sewn from ochre felt with a cream fabric face, simple brown stitched tick marks instead of numerals, two dark felt hands, a felt ring on top. No numerals, no glass.
+- Row 3, column 4 (padlock): a chunky toy padlock with a body of mustard felt over card, a soft stuffed shackle of ochre felt, a dark brown felt keyhole, cream stitches.
+Keep all other cells unchanged: diamond, heart, dynamite, star, first aid kit, spikes, TNT crate, rope, wheel.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Keep 16 individual icons with clear transparent gutters between sprites. Do not lose any item behind another. Soft cream stitches are clearly visible against the muted mustard wool surfaces. The replacement badge has exactly six points with a plain circle in the middle.
+
+────────────────────────────────────────────────────────
+
+02   assets/originals/props.png
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image references in order: 1 props.png, 2 cactus.png, 3 kit.png.
+
+EDIT the attached image "props.png, 4 columns x 4 rows". It is a production sprite sheet that is sliced by fixed pixel coordinates, so the canvas size, the invisible grid, the position, scale and padding of every object and the fully transparent background must stay EXACTLY the same. Change ONLY the cells listed below. Every other cell must stay pixel-identical. The other attached images are the target look: soft matte felt game objects from the same game.
+Cells are counted row by row from the top left.
+REPLACE this cell:
+- Row 2, column 4 (lantern): a small toy oil lantern with a frame of ochre felt over card, a top cap and loop handle of brown felt, and a body of pale honey-yellow felt instead of glass, with a few cream stitches. It suggests a lamp only by its warm yellow colour. No glow, no light, no glass, no metal.
+OPTIONAL, only if the result stays consistent: in row 2 column 2 (barrel), row 4 column 3 (minecart) and row 4 column 4 (water tower) simplify the wood into flat matte painted balsa wood with soft rounded edges and less detailed grain; make the gold nuggets in the minecart from crumpled mustard felt.
+Keep all other cells unchanged.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Please include the optional barrel, ore cart and tower changes. A full grid of 4 × 4 individual isolated icons. Keep all of the surroundings of the icons fully transparent. Especially keep the yellow centre of the lantern uniform opaque honey wool felt, even lighting, unlit.
+
+────────────────────────────────────────────────────────
+
+03   assets/originals/terrain.png
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Opaque full bleed, no transparency. Image references in order: 1 terrain.png, 2 prairie.png.
+
+EDIT the attached texture atlas "terrain.png". It has four horizontal stripes, each one quarter of the image height, sliced by fixed coordinates. Keep the canvas size, the stripe boundaries and stripe 1 (golden felt turf over brown felted soil) EXACTLY as they are. Every stripe stays seamless left to right, flat orthographic front view, no perspective.
+REPLACE stripe 2 (red cliff): a thin peach felt top edge over layered terracotta and rust papier-mache sandstone made of torn painted paper strips and soft felt layers, a few broad wavy strata, gently rounded edges, matte. No photoreal rock, no sharp cracks.
+REPLACE stripe 3 (mine floor): a thin grey-ochre felt top edge over large rounded rock shapes cut from charcoal and slate-blue felt and crumpled painted paper, soft stitched seams between the rocks, and a few small nuggets made of crumpled mustard felt. Matte, simple, few large forms. No photoreal rock, no shiny gold.
+OPTIONAL stripe 4 (wooden boards): keep the honey walnut boards but make them look like flat painted balsa wood with soft rounded edges and simpler grain; keep the dark nail heads as small brown felt dots. The thin top part of this stripe is also cut out as a single plank, so keep its top edge lighter.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+The entire texture is edge to edge, precisely four equal-height horizontal bands, no border, no space between them. Please include the optional fourth stripe with three stacked walnut boards, few knots and tiny dark felt nailheads. Make the horizontal edges wrap seamlessly. Use prairie only as material reference.
+
+────────────────────────────────────────────────────────
+
+04   assets/originals/ore.png
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image references in order: 1 ore.png, 2 heart.png.
+
+Use the attached ore.png ONLY for layout: redraw it with the same canvas, the same four props in the same places and sizes, and transparent background around them.
+Layout: top row, upper 28% of the square: one long horizontal stone slab across 94% of the width, aspect ratio 3.7:1. Middle row, 31%-58% from top: a second long horizontal slab of the same size with a different crack. Bottom row, 62%-97%: two separate squat rectangular chunks side by side, each 44% of the width and 34% of the height, with an empty gap between them.
+Each block is breakable gold ore seen straight from the front, with a flat walkable top edge covered by a thin khaki felt lip and nearly straight sides. The rock is made of a few large rounded shapes of charcoal and slate-blue felt and crumpled painted paper, joined by soft stitched seams. One wide irregular crack runs lengthwise through each block with one fork reaching the top. The crack is filled with crumpled mustard-yellow and honey FELT and small rounded nuggets of yellow modelling clay, about 12-16% of the block area, clearly readable at small game scale. Matte, no foil, no metallic shine. No outlines, no text, no extra fragments, no shadows outside the shapes.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Keep the four pieces well isolated, surrounded by transparent space. Use the red heart only for reference for the softness and realistic macro texture of felt fibers, not for colour or motifs. The gold is rumpled wool roving, never reflective.
+
+────────────────────────────────────────────────────────
+
+05   assets/originals/ore-walls.png
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image references in order: 1 ore-walls.png, 2 ore.png.
+
+Create a companion sprite sheet to the attached new ore.png, using exactly the same materials: charcoal and slate-blue felt and crumpled painted paper rock, a thin khaki felt rim on the top, and cracks filled with crumpled mustard-yellow felt and yellow modelling clay nuggets. Matte, no foil, no metallic shine.
+Use the attached old ore-walls.png ONLY for layout. Three separate vertical wall sections in a single horizontal row on a transparent square canvas, with generous transparent gaps. All three start just below 4% from the top and end above 96%. From left to right: width 14% of the canvas (ratio about 1:6), width 26% (about 1:3.5), width 43% (about 1:2.1). Each is roughly rectangular with almost straight sides and softly rounded corners. Each has one wide crack running from top to bottom with one fork, filled with the felt gold. The felt rim is only on the flat top. Few large forms, readable at small scale. No timber, no pedestal, no text, no shadows outside the shapes.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Image 1 defines the shape and placement ONLY. Match image 2 exactly for material, stitch size, warm yellow wool texture and felt colour. Use the same handmade toy aesthetic.
+
+────────────────────────────────────────────────────────
+
+06   assets/originals/merchant.png
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image references in order: 1 merchant.png, 2 cowboy.png, 3 outlaws.png.
+
+Recreate the friendly old cowboy shopkeeper from the attached merchant.png as a real handmade stop-motion puppet that clearly belongs to the same puppet family as the attached cowboy and outlaw puppet sheets. Keep his identity, pose and costume: waist-up bust, smiling, looking slightly to the viewer's right, one hand touching the hat brim in greeting, large chestnut felt cowboy hat with curled brim and a felt band with a small round turquoise FELT button instead of a stone, ochre cotton shirt, teal knitted waistcoat, red neckerchief with tiny cream dots, brown felt belt with a mustard felt buckle.
+Change the material and finish: a matte peach felt face with visible fibres and no skin shading, a simple round peach felt nose with no shine, two small black bead eyes, a simple stitched smile, soft rosy felt cheeks, eyebrows and a handlebar moustache made of fluffy cream wool yarn, grey wool hair. Proportions like the other puppets: big head, short limbs, simple shapes. Soft diffuse light, no gloss on any surface.
+Compact square silhouette that fills the square image, the whole hat inside the frame with a margin, torso cut neatly at the belt. One object only, transparent background, no ground shadow, no counter, no text.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+One single shopkeeper bust only. Follow reference 1 for the gesture and clothing. Use the actual face construction of the handmade cowboy puppet in reference 2, aged with cream yarn hair. Include the whole hand and hat.
+
+────────────────────────────────────────────────────────
+
+07   assets/originals/logo.png
+
+Deliver a single wide 2:1, 1774 × 887 PNG. Real transparent background (alpha). Image references in order: 1 logo.png, 2 title.png.
+
+Wide landscape transparent PNG game logo. Exact Polish text in two centred stacked lines: "ZŁOTY" on the first line and "SZLAK" on the second. Spell Z Ł O T Y with a clear diagonal stroke across the L, and S Z L A K. No other words.
+The lettering looks like the hand-made title card of a 1970s Polish puppet TV series: chunky, friendly, slightly uneven rounded Western slab-serif letters cut by hand from thick cream wool felt, appliqued on a slightly larger backing of warm brick-red felt, with a thin dark-brown felt edge, cream and brown running stitches along every letter and tiny natural irregularities. Very slightly arched upwards. Small three-ray sun flourishes cut from mustard felt on both sides of the shorter word. Soft, flat, matte material, gentle shadow between the felt layers only. No 3D bevel, no carved wood, no gloss, no thick vector outline, no board, no banner, no background, no characters. The silhouette is the lettering itself and fills the frame.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, any text except the two-line title ZŁOTY SZLAK, watermark.
+
+Image 1 defines the footprint and spelling, image 2 only shows the textile texture and palette. Render only the two words "ZŁOTY" / "SZLAK" with the slashed Ł in the upper line and normal L in the lower. All letters and both three-ray ornaments completely within frame.
+
+────────────────────────────────────────────────────────
+
+08   assets/originals/vault-props.png
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image references in order: 1 vault-props.png, 2 medal.png.
+
+EDIT the attached image "vault-props.png, 3 columns x 3 rows". It is a production sprite sheet that is sliced by fixed pixel coordinates, so the canvas size, the invisible grid, the position, scale and padding of every object and the fully transparent background must stay EXACTLY the same. Change ONLY the cells listed below. Every other cell must stay pixel-identical. The other attached images are the target look: soft matte felt game objects from the same game.
+Cells are counted row by row from the top left. The row boundaries are at about 0, 435, 829 and 1254 px; the column boundaries at 0, 418, 836 and 1254 px.
+REPLACE these cells:
+- Bottom row, left (cell 7, closed treasure door): an arched Western door frame of matte teal-painted balsa wood with two closed walnut-brown painted wooden doors, studs made of small mustard felt dots, and a small mustard felt padlock in the centre. No metal, no shine.
+- Bottom row, middle (cell 8, open door): the same arched frame with both doors open, revealing a calm, flat, warm honey-yellow felt interior, like a lamp-lit room painted on cloth. No glow, no light rays, no bright gradient.
+Keep all other cells unchanged: diamond, feather, medal, two felt bullets, paper starburst, wool smoke.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Keep the two arched doorways as separate props near the lower left and lower middle of the square. In the open doorway: solid cloth sewn across the entire inner opening in a flat colour, same illumination as everything else.
+
+────────────────────────────────────────────────────────
+
+09   assets/scenery/setpieces.png
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image references in order: 1 setpieces.png.
+
+EDIT the attached image "setpieces.png, 4 columns x 4 rows". It is a production sprite sheet that is sliced by fixed pixel coordinates, so the canvas size, the invisible grid, the position, scale and padding of every object and the fully transparent background must stay EXACTLY the same. Change ONLY the cells listed below. Every other cell must stay pixel-identical. The other attached images are the target look: soft matte felt game objects from the same game.
+Cells are counted row by row from the top left. Keep the slight studio haze of the background as it is.
+REPLACE these cells:
+- Row 3, column 2 (cell 10): a small cluster of chunky crystal shapes made of honey-orange modelling clay and ochre felt, opaque, with thumbprints and soft edges. Not translucent, no glow.
+- Row 3, column 4 (cell 12): the same kind of cluster made of turquoise and teal felt and opaque clay, with cream stitched facet lines. Not translucent, no shine.
+- Row 4, column 4 (cell 16): a small hanging toy oil lantern with a loop handle of brown felt, an ochre felt frame and a pale honey-yellow felt body instead of glass. No glow, no metal.
+Keep all other 13 cells unchanged.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Keep the three replacements separate from the surrounding icons. Use hand sewn, opaque materials for every crystal and for the unlit lantern. Keep every other element and position.
+
+────────────────────────────────────────────────────────
+
+10   assets/scenery/vein.png
+
+Deliver a single panoramic 16:9, 1672 × 941 PNG. Opaque full bleed, no transparency. Image references in order: 1 vein.png, 2 prairie.png, 3 mine.png.
+
+Use the attached old vein.png ONLY for composition and colour palette. Use the attached prairie and mine backdrops as the target material and light.
+Create an original panoramic WIDESCREEN 16:9 horizontal full-bleed photograph of a tangible puppet-theatre miniature for a side-scrolling Western adventure game. Warm, poetic 1970s Polish stop-motion puppet film craft, practical miniature set photographed from the FRONT at puppet-eye level, no humans, animals or puppets. Clearly real plush wool FELT fibers, hand-cut card edges, visible stitches and large textile weave, painted linen cyclorama with gentle color gradient, soft matte material detail. Use soft theatrical amber light from upper left and dimensional shadows between successive layers of scenery. Hushed and slightly faded colors, a touch of film softness, crisp tactile material surfaces. A landscape seen from the side, long low horizon. Place memorable scenery in the MIDDLE 35–68% of the image height and asymmetrically ACROSS the full width, with uncluttered negative space in the middle for game action and the top third reserved for sky or overhead air. The bottom quarter will be covered by terrain, keep it extremely simple. Keep foreground OPEN. No giant props, foreground objects, framing elements, lettering, signage, type, UI, border, vignette, text, platforms, characters, or watermarks. All scenery extends off left and right edges naturally.
+BLUE CRYSTAL CAVERN. Completely underground, no sky, no clouds. A calm cave built from layers of deep teal and midnight-blue felt and folded, crumpled blue painted paper, with jagged ceilings of corrugated card. On both sides clusters of big chunky crystal shapes made of OPAQUE teal and honey-ochre modelling clay and felt with thumbprints and stitched facet lines. A distant rickety balsa wood mine lift tower with a small lantern of yellow felt on the right. Even, soft, dim light, gentle darker corners, very open centre. No glow, no mist, no light shafts, no translucent crystals.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Image 1 supplies the shapes, positions and colour scheme only. All crystals should be obviously crafted with thick thread and visible woolly fibers on opaque fabric faces. No transmitted light.
+
+Korekta wygenerowanego tła
+
+Make a precise lighting correction on the attached blue textile cavern with a small wooden mine lift set photograph. Preserve the exact scene, textures, handmade craftsmanship, stitching, subject sizes, uncluttered open game area, original composition and 1672 by 941 widescreen canvas. The bright amber flare at the very top left corner should be gone, so the top left is softly shaded blue-grey felt cave roof with the visible corrugated cardboard edge. No light source in that corner. Keep the opaque stitched crystals in teal and ochre on both sides, the small felt lamp on the right, and the empty flat floor. Make it completely matte felt. Remove every shine, glow and metal. Preserve gentle warm, diffuse light. No letters, no characters, no frame.
+
+────────────────────────────────────────────────────────
+
+11   assets/scenery/amber.png
+
+Deliver a single panoramic 16:9, 1672 × 941 PNG. Opaque full bleed, no transparency. Image references in order: 1 amber.png, 2 prairie.png, 3 mine.png.
+
+Use the attached old amber.png ONLY for composition and colour palette. Use the attached prairie and mine backdrops as the target material and light.
+Create an original panoramic WIDESCREEN 16:9 horizontal full-bleed photograph of a tangible puppet-theatre miniature for a side-scrolling Western adventure game. Warm, poetic 1970s Polish stop-motion puppet film craft, practical miniature set photographed from the FRONT at puppet-eye level, no humans, animals or puppets. Clearly real plush wool FELT fibers, hand-cut card edges, visible stitches and large textile weave, painted linen cyclorama with gentle color gradient, soft matte material detail. Use soft theatrical amber light from upper left and dimensional shadows between successive layers of scenery. Hushed and slightly faded colors, a touch of film softness, crisp tactile material surfaces. A landscape seen from the side, long low horizon. Place memorable scenery in the MIDDLE 35–68% of the image height and asymmetrically ACROSS the full width, with uncluttered negative space in the middle for game action and the top third reserved for sky or overhead air. The bottom quarter will be covered by terrain, keep it extremely simple. Keep foreground OPEN. No giant props, foreground objects, framing elements, lettering, signage, type, UI, border, vignette, text, platforms, characters, or watermarks. All scenery extends off left and right edges naturally.
+AMBER SHAFT. Underground, no sky, no clouds. A brown crumpled-paper and felt rock grotto with clusters of rounded opaque honey and caramel modelling clay stones on the left, wooden cranes with pulleys and string hoists receding on the right, a low wicker ore basket, dusty purple felt hills deep in the cavern. The lamps are small felt lanterns of warm yellow colour that light the set only softly. Dark, quiet centre for action. No light rays, no glow, no translucent stones, no resin.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Soft even ambient illumination only. Preserve the soft ochre and plum palette while showing the warm stones as opaque handmade clay with felt seams and absolutely no bright spots.
+
+Korekta wygenerowanego tła
+
+Edit the supplied single handmade puppet theatre photograph. Keep this exact panoramic 16:9 composition at 1672 by 941 pixels, all scenic objects, positions, proportions, tactile details, dark centre and colours unchanged except the following localized fixes. Replace the small bright hanging lantern panes with opaque mustard yellow wool felt patches with clear thread stitches, the same value as their surrounds, like a small dull ochre fabric toy, entirely unlit. Remove all the halos and any bright yellow-white light in this picture. Keep the diffused lighting of the rest of the set. Make it completely matte felt. Remove every shine, glow and metal. No writing or new props. No frame.
+
+────────────────────────────────────────────────────────
+
+12   assets/scenery/clockmine.png
+
+Deliver a single panoramic 16:9, 1672 × 941 PNG. Opaque full bleed, no transparency. Image references in order: 1 clockmine.png, 2 prairie.png, 3 mine.png.
+
+Use the attached old clockmine.png ONLY for composition and colour palette. Use the attached prairie and mine backdrops as the target material and light.
+Create an original panoramic WIDESCREEN 16:9 horizontal full-bleed photograph of a tangible puppet-theatre miniature for a side-scrolling Western adventure game. Warm, poetic 1970s Polish stop-motion puppet film craft, practical miniature set photographed from the FRONT at puppet-eye level, no humans, animals or puppets. Clearly real plush wool FELT fibers, hand-cut card edges, visible stitches and large textile weave, painted linen cyclorama with gentle color gradient, soft matte material detail. Use soft theatrical amber light from upper left and dimensional shadows between successive layers of scenery. Hushed and slightly faded colors, a touch of film softness, crisp tactile material surfaces. A landscape seen from the side, long low horizon. Place memorable scenery in the MIDDLE 35–68% of the image height and asymmetrically ACROSS the full width, with uncluttered negative space in the middle for game action and the top third reserved for sky or overhead air. The bottom quarter will be covered by terrain, keep it extremely simple. Keep foreground OPEN. No giant props, foreground objects, framing elements, lettering, signage, type, UI, border, vignette, text, platforms, characters, or watermarks. All scenery extends off left and right edges naturally.
+THE CLOCKWORK MINE. Entirely underground, no sky or clouds. Angular cut-paper slate cave galleries in deep teal and shadow blue with corrugated card edges and a linen backdrop in the distance. On the left third a big round toy clock with a cream fabric face, simple stitched tick marks, felt hands and a rim of ochre felt, built into a wooden lift shaft, next to a big round gear cut from ochre felt and card, hanging string ropes and wooden pulleys, small lamps of yellow felt. No metal, no brass, no glow, no numbers or lettering.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Keep the clock face free of numerals. Only twelve brown thread ticks and two felt clock hands. Keep the centre open and gently shaded.
+
+Korekta wygenerowanego tła
+
+Edit the supplied single handmade puppet theatre photograph. Keep this exact panoramic 16:9 composition at 1672 by 941 pixels, all scenic objects, positions, proportions, tactile details, dark centre and colours unchanged except the following localized fixes. First, the large cream clock dial on the LEFT must have TWO separate dark chocolate-brown felt hands in a wide V from the centre, one short pointing upper LEFT at 10 and one long pointing upper RIGHT at 2. Maintain 12 tick marks and no numbers. Do not copy the single-hand mistake. Replace the three tiny hanging light bulbs under the shades with opaque mustard yellow wool felt patches with clear thread stitches, the same value as their surrounds, like a small dull ochre fabric toy, entirely unlit. Remove all the halos and any bright yellow-white light in this picture. Keep the diffused lighting of the rest of the set. Make it completely matte felt. Remove every shine, glow and metal. No writing or new props. No frame.
+
+────────────────────────────────────────────────────────
+
+13   assets/scenery/vault.png
+
+Deliver a single panoramic 16:9, 1672 × 941 PNG. Opaque full bleed, no transparency. Image references in order: 1 vault.png, 2 prairie.png, 3 mine.png.
+
+Use the attached old vault.png ONLY for composition and colour palette. Use the attached prairie and mine backdrops as the target material and light.
+Create an original panoramic WIDESCREEN 16:9 horizontal full-bleed photograph of a tangible puppet-theatre miniature for a side-scrolling Western adventure game. Warm, poetic 1970s Polish stop-motion puppet film craft, practical miniature set photographed from the FRONT at puppet-eye level, no humans, animals or puppets. Clearly real plush wool FELT fibers, hand-cut card edges, visible stitches and large textile weave, painted linen cyclorama with gentle color gradient, soft matte material detail. Use soft theatrical amber light from upper left and dimensional shadows between successive layers of scenery. Hushed and slightly faded colors, a touch of film softness, crisp tactile material surfaces. A landscape seen from the side, long low horizon. Place memorable scenery in the MIDDLE 35–68% of the image height and asymmetrically ACROSS the full width, with uncluttered negative space in the middle for game action and the top third reserved for sky or overhead air. The bottom quarter will be covered by terrain, keep it extremely simple. Keep foreground OPEN. No giant props, foreground objects, framing elements, lettering, signage, type, UI, border, vignette, text, platforms, characters, or watermarks. All scenery extends off left and right edges naturally.
+UNDERGROUND MOUNTAIN VAULT. Deep inside blue slate caverns of crumpled cardboard and felt, no sky or clouds. On the right a massive closed round vault door built into the stone, made of ochre and brown felt over card, with a big spoked wheel of brown felt and studs of mustard felt dots, cream hand stitching. On the left a distant timbered wall with a few closed crates of painted balsa wood, soft pools of warm lantern light from small felt lanterns, a few mustard felt nuggets in the rock. Ample dark open cool blue centre. No metal, no shine, no glow, no text.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+The round door should clearly be a soft textile safe. Make the wheel of chocolate brown stitched felt over card. Absolutely no metallic hardware or direct light source.
+
+Korekta wygenerowanego tła
+
+Edit the supplied single handmade puppet theatre photograph. Keep this exact panoramic 16:9 composition at 1672 by 941 pixels, all scenic objects, positions, proportions, tactile details, dark centre and colours unchanged except the following localized fixes. Replace the small bright hanging lantern panes with opaque mustard yellow wool felt patches with clear thread stitches, the same value as their surrounds, like a small dull ochre fabric toy, entirely unlit. Remove all the halos and any bright yellow-white light in this picture. Keep the diffused lighting of the rest of the set. Make it completely matte felt. Remove every shine, glow and metal. No writing or new props. No frame.
+
+────────────────────────────────────────────────────────
+
+14   assets/originals/treasury.png
+
+Deliver a single panoramic 16:9, 1672 × 941 PNG. Opaque full bleed, no transparency. Image references in order: 1 treasury.png, 2 mine.png, 3 medal.png.
+
+Use the attached old treasury.png ONLY for composition. Wide landscape 16:9 miniature diorama background for a 2D platform game: inside a secret Western gold mine treasury. Symmetrical straight-on view of an empty little underground room with open acting space in the central two thirds. The back wall is layers of deep teal felt rocks and folded blue-green painted paper stone with a few veins of mustard felt stitched into it, wooden support beams on both sides, ropes of twisted yarn along the top beam, three small hanging lanterns of yellow felt with brown felt frames, a few small turquoise felt crystals and small stacks of felt coins and painted balsa wood crates only in the far left and right corners. High in the centre of the back wall an ornament of three diamond shapes sewn from turquoise felt patches. The floor across the lower quarter is wide flat honey-coloured painted balsa wood planks, matte, with a soft warm pool of light, level and empty. Soft, diffuse theatrical light, gentle darker corners. No people, no doors, no chest, no text, no signs. Edge-to-edge environment. No polished floor, no reflections, no glowing gems, no light rays.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+The three lanterns are small handmade unlit cloth props, illuminated like the set. Keep the diamond ornament high and small, the middle empty, and the planks matte with no reflection.
+
+Korekta wygenerowanego tła
+
+Make a precise lighting correction on the attached secret handsewn teal felt treasury with wooden posts set photograph. Preserve the exact scene, textures, handmade craftsmanship, stitching, subject sizes, uncluttered open game area, original composition and 1672 by 941 widescreen canvas. The bright amber flare at the very top left corner should be gone, so the top left is softly shaded like the upper right, with matte painted balsa beams and knotted rope. No light source in that corner. Keep all three unlit hanging lamps, their yellow panels made of opaque solid honey ochre stitched wool felt on brown toy frames. The floor is flat matte warm honey-painted balsa boards in even light under the entire width, no reflected spots of light. Keep the stitched turquoise diamonds on the wall. Make it completely matte felt. Remove every shine, glow and metal. Preserve gentle warm, diffuse light. No letters, no characters, no frame.
