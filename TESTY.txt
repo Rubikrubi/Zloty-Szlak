@@ -1,7 +1,8 @@
-ZŁOTY SZLAK 1.3.0  •  DIAMENTY, SKARBCE I INSTALATOR  •  17 grudnia 2026
+ZŁOTY SZLAK 1.3.1  •  PEŁNY RESET GRY  •  17 grudnia 2026
 
 • npm test — 181 testów symulacji zakończonych powodzeniem. Kampania zawiera 90 diamentów, 157 zwykłych skrzyń, 108 sekretów i 30 dodatkowych skarbców.
-• tests/reset-settings.mjs — 14 prób w Chrome i WebKit na siedmiu rozmiarach ekranu. Sprawdzono anulowanie, przywracanie domyślnych opcji, ponowne wczytanie, zachowanie wyników, obu chorągwi, umiejętności oraz projektów edytora. Na komputerze sprawdzono również reset z pauzy i powrót do gry.
+• tests/reset-settings.mjs — 14 prób w Chrome i WebKit na siedmiu rozmiarach ekranu. Sprawdzono ostrzeżenie, domyślne anulowanie, usunięcie postępów, obu chorągwi, umiejętności, własnej planszy i szkicu, a także powrót do pierwszego poziomu. Po odświeżeniu pozostaje fabryczna plansza przykładowa. Inne dane w przeglądarce pozostają bez zmian.
+• W profilu komputerowym sprawdzono też reset z pauzy w kampanii i podczas testu planszy, zachowanie danych po błędzie pamięci oraz zamknięcie starego szkicu w drugiej karcie.
 • tools/puppets-check.mjs --quick oraz tests/expansion.mjs — sprawdzono renderowanie 108 stanów postaci i rzut toporkiem przez Tropiciela z pojedynczym piórkiem na poziomie 7.
 • Rewolwer — po zmianie prędkości z 970 do 600 pikseli na sekundę zasięg pozostał równy 921,5 piksela. Sprawdzono lot w poziomie i po skosie. W Chrome przy strzale z miejsca i w biegu kula pokonała 300 pikseli przez pół sekundy. W obu próbach przeglądarka narysowała ją w 30 na 30 badanych klatek.
 • tests/diamond-routes.test.mjs — 90 pełnych przejść. Na każdym z trzech stopni trudności automat przeszedł wszystkie 30 tras bez ulepszeń. Podczas jednej próby zbierał trzy diamenty, otwierał bramę i wielką skrzynię, wracał na trasę i docierał do mety. W ośmiu poziomach musiał wejść do komnaty za skałą.

@@ -365,7 +365,7 @@ export function markup(app) {
           '</span></button></div></div>' +
           difficulty(o.difficulty, app.fromPanel === 'pause') +
           '<div class="buttons">' +
-          button('reset-settings', 'Reset ustawień', 'compact') +
+          button('reset-settings', 'Reset gry', 'red compact') +
           button('back', 'Wróć', 'teal compact') +
           '</div>',
         'options',
@@ -373,12 +373,12 @@ export function markup(app) {
     }
     case 'reset':
       return panel(
-        'Reset ustawień',
-        '<p>Przywrócić początkowe ustawienia dźwięku, obrazu i trudności? Wyłączy się też opcja „Odblokuj wszystkie poziomy”.</p>' +
-          '<p><strong>Zachowasz postępy, umiejętności i własne plansze.</strong></p>' +
+        'Pełny reset gry',
+        '<p>Wrócisz do poziomu 1 i ustawień początkowych. Utracisz wszystkie postępy, umiejętności, własne plansze i szkic edytora.</p>' +
+          '<p><strong>Tej operacji nie można cofnąć.</strong></p>' +
           '<div class="buttons">' +
-          button('cancel-reset', 'Anuluj', 'compact') +
-          button('confirm-reset', 'Przywróć', 'teal compact') +
+          button('cancel-reset', 'Anuluj', 'teal compact') +
+          button('confirm-reset', 'Usuń dane gry', 'red compact') +
           '</div>',
         'reset-options',
       )

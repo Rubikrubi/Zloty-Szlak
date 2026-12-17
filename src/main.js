@@ -9,12 +9,13 @@ import { levels, chapters, chapterSize } from './levels.js'
 import { Simulation, DIFFICULTIES, SHOP, readSkills } from './sim.js'
 import { Soundtrack } from './audio.js'
 import { markup, paintHeroes } from './menu.js'
-import { createEditor } from './editor.js'
+import { createEditor, editorSaveKeys } from './editor.js'
 
 const ui = document.querySelector('#ui'),
   frame = document.querySelector('#frame'),
   gameRoot = document.querySelector('#game')
 const key = 'zloty-szlak.progress.1'
+const gameKeys = [key, ...editorSaveKeys]
 const root = document.documentElement
 root.classList.toggle('touch-device', navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches)
 const resize = () => root.style.setProperty('--scale', Math.min(innerWidth / 1280, innerHeight / 720))
@@ -87,6 +88,22 @@ function restore() {
     notice('Zapis jest niedostępny w tym trybie przeglądarki.')
   }
   return structuredClone(defaultSave)
+}
+function clearGameData() {
+  // Pages on the same origin can belong to other games. Leave all their data alone.
+  const store = window.localStorage
+  const previous = gameKeys.map((k) => [k, store.getItem(k)])
+  const removed = []
+  try {
+    for (const [k, value] of previous) {
+      if (value === null) continue
+      store.removeItem(k)
+      removed.push([k, value])
+    }
+  } catch (error) {
+    for (const [k, value] of removed) store.setItem(k, value)
+    throw error
+  }
 }
 const interval = 1 / 120
 class Trail extends Phaser.Scene {
@@ -190,6 +207,18 @@ class Trail extends Phaser.Scene {
     this.soundtrack.play('menu')
     this.soundtrack.pause(false)
     this.show('menu')
+  }
+  resetSession() {
+    this.editor.reset()
+    this.save = structuredClone(defaultSave)
+    this.resumeFlag = null
+    this.kind = null
+    this.chapter = 0
+    this.volume()
+    this.resolution()
+    if (document.fullscreenElement) this.full()
+    this.menu()
+    notice('Zresetowano grę. Możesz zacząć od pierwszego poziomu.')
   }
   edit(view) {
     this.sim = this.stage = null
@@ -388,13 +417,13 @@ class Trail extends Phaser.Scene {
       return
     }
     if (id === 'confirm-reset' && this.mode === 'reset') {
-      // The paused stage shares this options object. Keep its reference and the campaign save.
-      Object.assign(a, defaultSave.options)
-      this.volume()
-      this.resolution()
-      if (document.fullscreenElement) this.full()
-      this.show('settings')
-      if (this.write()) notice('Przywrócono ustawienia początkowe.')
+      try {
+        clearGameData()
+      } catch {
+        notice('Nie udało się zresetować gry. Sprawdź dostęp do pamięci lokalnej.')
+        return
+      }
+      this.resetSession()
       return
     }
     if (id.startsWith('opt-')) {
@@ -472,6 +501,11 @@ class Trail extends Phaser.Scene {
     b?.click()
   }
   attach() {
+    // Discard stale sessions before another tab can save a deleted campaign or draft again.
+    window.addEventListener('storage', (event) => {
+      if (event.newValue !== null || !gameKeys.includes(event.key) || event.storageArea !== localStorage) return
+      if (gameKeys.every((k) => localStorage.getItem(k) === null)) this.resetSession()
+    })
     const unlock = () => {
       this.lastPad = false
       this.soundtrack.unlock()

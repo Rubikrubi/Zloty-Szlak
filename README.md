@@ -2,9 +2,9 @@
 
 ## [▶ Zagraj w przeglądarce bez instalacji](https://rubikrubi.github.io/Zloty-Szlak/)
 
-[Instalator Windows 11 x64](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-1.3.0-Setup-Windows-x64.exe) · [Windows bez instalacji](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-Windows-x64.zip) · [Przeglądarka offline](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-Przegladarka.zip) · [Wydanie 1.3.0](https://github.com/Rubikrubi/Zloty-Szlak/releases/tag/v1.3.0)
+[Instalator Windows 11 x64](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.1/Zloty-Szlak-1.3.1-Setup-Windows-x64.exe) · [Windows bez instalacji](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.1/Zloty-Szlak-Windows-x64.zip) · [Przeglądarka offline](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.1/Zloty-Szlak-Przegladarka.zip) · [Wydanie 1.3.1](https://github.com/Rubikrubi/Zloty-Szlak/releases/tag/v1.3.1)
 
-Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolejowe wiadukty aż do zaśnieżonej twierdzy. W kampanii 1.3.0 jest **30 ręcznie zaprojektowanych poziomów**, 355 skarbów (w tym 90 diamentów), 90 gwiazdek i 30 odznak za otwarcie skarbców. Każdy z pięciu rozdziałów kończy się trzyetapową walką z hersztem. Własne plansze mają oddzielną bibliotekę.
+Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolejowe wiadukty aż do zaśnieżonej twierdzy. W kampanii 1.3.1 jest **30 ręcznie zaprojektowanych poziomów**, 355 skarbów (w tym 90 diamentów), 90 gwiazdek i 30 odznak za otwarcie skarbców. Każdy z pięciu rozdziałów kończy się trzyetapową walką z hersztem. Własne plansze mają oddzielną bibliotekę.
 
 Wysadzaj skały, żeby odkrywać [ukryte komnaty](#komnaty-i-umiejętności). Za monety kupisz u starego kowboja cztery umiejętności. Trzy diamenty otwierają [skarbiec](#diamenty-i-skarbce) przed metą.
 
@@ -14,13 +14,13 @@ Wysadzaj skały, żeby odkrywać [ukryte komnaty](#komnaty-i-umiejętności). Za
 
 ## Uruchomienie
 
-Wersja **1.3.0** zawiera także nową postać Tropiciela, wolniejsze kule rewolweru, menu **Twórcy** z licencjami na muzykę i grafikę oraz reset ustawień.
+Wersja **1.3.1** umożliwia [pełny reset gry](#pełny-reset-gry) w przeglądarce i na Windows. Aktualizacja zachowuje dotychczasowe dane. Do ich usunięcia potrzebne jest potwierdzenie w grze.
 
-Na Windows 11 x64 pobierz i uruchom [instalator EXE](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-1.3.0-Setup-Windows-x64.exe). Instalator dodaje skrót w menu Start i opcjonalnie na pulpicie. Gra działa offline. Aby usunąć program, wybierz **Ustawienia → Aplikacje → Zainstalowane aplikacje → Złoty Szlak → Odinstaluj**. Zapis gry i własne mapy zostają w profilu użytkownika. Instalator nie ma podpisu cyfrowego.
+Na Windows 11 x64 pobierz i uruchom [instalator EXE](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.1/Zloty-Szlak-1.3.1-Setup-Windows-x64.exe). Instalator dodaje skrót w menu Start i opcjonalnie na pulpicie. Gra działa offline. Aby usunąć program, wybierz **Ustawienia → Aplikacje → Zainstalowane aplikacje → Złoty Szlak → Odinstaluj**. Zapis gry i własne mapy zostają w profilu użytkownika. Instalator nie ma podpisu cyfrowego.
 
 - **Gra online** — otwórz [Złoty Szlak](https://rubikrubi.github.io/Zloty-Szlak/) na telefonie, tablecie lub komputerze. Gra działa bez instalacji i logowania. Dźwięk zacznie się po pierwszym dotknięciu ekranu, kliknięciu lub naciśnięciu klawisza.
-- **Windows x64** — rozpakuj całe [wydanie na Windows](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-Windows-x64.zip), następnie otwórz `Graj.bat` albo `Windows\ZlotySzlak.exe`. Zachowaj katalogi i biblioteki obok pliku EXE. Wydanie działa bez internetu.
-- **Przeglądarka offline** — rozpakuj [wersję przeglądarkową](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-Przegladarka.zip) i otwórz `index.html` w Chrome lub Edge. W [paczce źródłowej z gotową grą](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.0/Zloty-Szlak-Zrodla.zip) otwórz `dist/index.html`.
+- **Windows x64** — rozpakuj całe [wydanie na Windows](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.1/Zloty-Szlak-Windows-x64.zip), następnie otwórz `Graj.bat` albo `Windows\ZlotySzlak.exe`. Zachowaj katalogi i biblioteki obok pliku EXE. Wydanie działa bez internetu.
+- **Przeglądarka offline** — rozpakuj [wersję przeglądarkową](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.1/Zloty-Szlak-Przegladarka.zip) i otwórz `index.html` w Chrome lub Edge. W [paczce źródłowej z gotową grą](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.1/Zloty-Szlak-Zrodla.zip) otwórz `dist/index.html`.
 - **Pierwsza gra** — wybierz **Graj**, ustaw trudność i wybierz postać. Bruno i Róża poruszają się tak samo. Ikony pod przyciskami otwierają ustawienia, pomoc, wyciszenie i pełny ekran.
 - **Powrót po aktualizacji** — jeśli masz w tym samym profilu zapis ukończenia Twierdzy herszta, wybierz **Wybór poziomu → 7–12 → Pierwszy list**. Dotychczasowe wyniki pozostają w pierwszym rozdziale. Przyciski z zakresami numerów oraz klawisze Page Up i Page Down zmieniają rozdział.
 
@@ -177,9 +177,13 @@ Zielona chorągiew przywraca zdrowie i zapisuje stan wyprawy. **Kontynuuj** pozw
 
 Po aktywacji chorągwi gra aktualizuje zapis także po zakupie, rozbiciu skały i zebraniu skarbu w komnacie. **Wybór poziomu** rozpoczyna wybraną trasę od początku. Ponowne rozpoczęcie tej samej trasy przywraca skały i skarby oraz usuwa jej bieżący punkt powrotu. Umiejętności, rekordy, odblokowane plansze i ustawienia pozostają zapisane.
 
-W menu głównym lub na pauzie wybierz **Ustawienia → Reset ustawień → Przywróć**. Gra przywróci początkowe ustawienia obrazu i dźwięku, wybierze normalny poziom trudności i wyłączy opcję „Odblokuj wszystkie poziomy”. Zachowasz zdobyte poziomy, wyniki, chorągwie, umiejętności i własne plansze. Nowa trudność zacznie obowiązywać przy ponownym starcie lub na kolejnej trasie.
+### Pełny reset gry
 
-Reset działa także w przeglądarce bez instalacji. Aplikacja Windows i każda przeglądarka przechowują własne dane lokalne. Zmiana adresu, profilu lub położenia wersji przeglądarkowej może zmienić dostępny zapis. Usunięcie danych witryny usuwa też zapis i własne plansze. Przed przenosinami wyeksportuj ważne projekty do JSON.
+W menu głównym lub podczas pauzy wybierz **Ustawienia → Reset gry**. Domyślnie zaznaczona jest opcja **Anuluj**. Po wybraniu **Usuń dane gry** zakończysz bieżącą rozgrywkę i wrócisz do menu z ustawieniami początkowymi. Dostępny będzie pierwszy poziom, a poziom trudności zmieni się na normalny.
+
+**Tej operacji nie można cofnąć.** Znikną wyniki, odznaki, punkty kontrolne, kupione umiejętności, wszystkie własne plansze oraz szkic edytora. W bibliotece zostanie fabryczna plansza przykładowa. Jeśli chcesz zachować własny poziom, przed resetem wybierz **Moje poziomy → Eksportuj do JSON**. Wyeksportowane pliki na dysku pozostaną bez zmian.
+
+Reset działa również w grze online bez instalacji. Obejmuje bieżący profil gry, także w innych otwartych kartach tej samej przeglądarki. Aplikacja Windows, inne przeglądarki i inne urządzenia mają osobne zapisy.
 
 ## Edytor poziomów
 
@@ -251,7 +255,7 @@ npm run dev
 | `node tools/check-installer.mjs` | Kontrola sumy instalatora i test instalacji, uruchomienia oraz odinstalowania z osobnym profilem. |
 | `node tests/vault-ui.mjs` | Przy działającym Vite sprawdza bramę, nagrody, sklep i zapamiętanie odznaki. Opcja `--webkit` uruchamia test dotykowy w WebKit. |
 | `node tests/credits-menu.mjs` | Zakładka Twórcy, tekst licencji MIT, sklep, wyniki i starsze zapisy na siedmiu rozmiarach ekranu. |
-| `node tests/reset-settings.mjs` | Anulowanie i przywracanie ustawień z menu oraz z pauzy, trwałość zapisu i zachowanie postępów. Można podać adres gry lub użyć opcji `--webkit`. |
+| `node tests/reset-settings.mjs` | Pełny reset z menu i pauzy, anulowanie, awaria pamięci lokalnej, kilka kart, własne plansze i szkice. Można podać adres gry lub użyć opcji `--webkit`. |
 | `npm start` | Uruchomienie zbudowanego wcześniej katalogu `dist` w Electronie |
 | `npm run build:art` | Ponowne przygotowanie atlasów z oryginałów |
 | `npm run export:audio` | Eksport nagrań przez Chrome i FFmpeg z ffprobe |

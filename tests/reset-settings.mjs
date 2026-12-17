@@ -1,5 +1,6 @@
 // Exercise the same UI and persistent save on Vite, built files or GitHub Pages.
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { chromium, webkit } from 'playwright'
 import { createServer } from 'vite'
 
@@ -9,7 +10,11 @@ const server = url ? null : await createServer({ server: { host: '127.0.0.1', po
 await server?.listen()
 const key = 'zloty-szlak.progress.1'
 const maps = 'szlak.editor.v1'
-const library = JSON.stringify([{ name: 'Test resetu' }])
+const draft = maps + '.draft'
+const other = 'unrelated-game.save'
+const sample = JSON.parse(await readFile(new URL('../public/przyklad.json', import.meta.url), 'utf8'))
+const library = [{ id: 'my-map', level: { ...sample, name: 'Własna plansza' } }]
+const sketch = { id: 'my-map', level: { ...sample, name: 'Niezapisany szkic' }, dirty: true }
 const progress = {
   unlocked: 2,
   hero: 'cowgirl',
@@ -30,7 +35,8 @@ try {
     [834, 1194, true],
     [1194, 834, true],
   ]) {
-    const p = await browser.newPage({ viewport: { width, height }, hasTouch: touch, isMobile: touch })
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch })
+    const p = await context.newPage()
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
     const original = {
@@ -49,7 +55,10 @@ try {
       },
     }
     const expected = {
-      ...progress,
+      unlocked: 1,
+      hero: 'cowboy',
+      results: [],
+      skills: {},
       options: {
         allLevels: false,
         difficulty: 'normal',
@@ -66,7 +75,22 @@ try {
     const screen = (mode) => p.locator('#frame[data-screen="' + mode + '"]').waitFor()
     const button = (id) => p.locator('#ui [data-act="' + id + '"]').first()
     const click = (id) => (touch ? button(id).tap() : button(id).click())
-    const saved = () => p.evaluate((key) => JSON.parse(localStorage.getItem(key)), key)
+    const records = () =>
+      p.evaluate((keys) => keys.map((k) => JSON.parse(localStorage.getItem(k))), [key, maps, draft, other])
+    const editorAction = (id) =>
+      p
+        .locator('#editorRoot [data-action="' + id + '"]:visible')
+        .first()
+        .click()
+    const checkLibrary = async () => {
+      await click('library')
+      await p.locator('.ew-library').waitFor()
+      assert.deepEqual(await p.locator('.ew-card h3').allTextContents(), [sample.name])
+      assert.equal(await p.locator('.ew-card .ew-ribbon').count(), 1)
+      assert.equal(await p.locator('[data-action="draft"]').count(), 0)
+      await editorAction('back')
+      await screen('menu')
+    }
     const inspect = async (id) => {
       await p.waitForTimeout(260)
       // Short phones use the same vertically scrollable panel as the other settings.
@@ -85,40 +109,103 @@ try {
       assert.ok(await p.locator('.veil').evaluate((v) => v.scrollWidth <= v.clientWidth + 1))
     }
     await p.addInitScript(
-      ({ key, maps, original, library }) => {
-        if (localStorage.getItem(key) === null) {
+      ({ key, maps, draft, other, original, library, sketch }) => {
+        if (!sessionStorage.getItem('fixtureLoaded')) {
+          sessionStorage.setItem('fixtureLoaded', 'yes')
           localStorage.setItem(key, JSON.stringify(original))
-          localStorage.setItem(maps, library)
+          localStorage.setItem(maps, JSON.stringify(library))
+          localStorage.setItem(draft, JSON.stringify(sketch))
+          localStorage.setItem(other, '42')
         }
       },
-      { key, maps, original, library },
+      { key, maps, draft, other, original, library, sketch },
     )
     await p.goto(url || server.resolvedUrls.local[0])
     await screen('menu')
+    let sibling
+    if (!touch) {
+      await click('library')
+      assert.equal(await p.locator('.ew-card h3').innerText(), library[0].level.name)
+      await editorAction('draft')
+      assert.equal(await p.locator('[data-field=name]').inputValue(), sketch.level.name)
+      await editorAction('back')
+      await screen('menu')
+      if (!p.url().startsWith('file:')) {
+        sibling = await context.newPage()
+        sibling.on('pageerror', (e) => errors.push(e.message))
+        await sibling.goto(p.url())
+        await sibling.locator('#ui [data-act="editor"]').click()
+        assert.equal(await sibling.locator('[data-field=name]').inputValue(), sketch.level.name)
+        await p.bringToFront()
+      }
+    }
+    const before = await records()
+    assert.deepEqual(before[0], original)
+    assert.equal(before[1][0].level.name, library[0].level.name)
+    assert.equal(before[2].level.name, sketch.level.name)
     await click('settings')
     await inspect('reset-settings')
     await click('reset-settings')
     await screen('reset')
     await inspect('confirm-reset')
+    const warning = await p.locator('.reset-options').innerText()
+    for (const word of ['postępy', 'umiejętności', 'własne plansze', 'szkic', 'nie można cofnąć'])
+      assert.ok(warning.includes(word))
     assert.equal(await p.evaluate(() => document.activeElement.dataset.act), 'cancel-reset')
     if (!touch && args.includes('--screenshots')) await p.screenshot({ path: 'screenshots/reset-ustawien.png' })
     if (touch) await click('cancel-reset')
     else await p.keyboard.press('Escape')
     await screen('settings')
-    assert.deepEqual(await saved(), original)
+    assert.deepEqual(await records(), before)
     await click('reset-settings')
+    if (!touch) {
+      // Simulate storage becoming unavailable after the first two deletes.
+      await p.evaluate((draft) => {
+        const remove = Storage.prototype.removeItem
+        Storage.prototype.removeItem = function (k) {
+          if (k === draft) {
+            Storage.prototype.removeItem = remove
+            throw new DOMException('Denied', 'SecurityError')
+          }
+          return remove.call(this, k)
+        }
+      }, draft)
+      await click('confirm-reset')
+      await screen('reset')
+      assert.match(await p.locator('#toast').innerText(), /Nie udało/)
+      assert.deepEqual(await records(), before)
+    }
     await click('confirm-reset')
-    await screen('settings')
-    assert.deepEqual(await saved(), expected)
-    assert.match(await p.locator('#toast').innerText(), /Przywrócono/)
+    await screen('menu')
+    assert.match(await p.locator('#toast').innerText(), /Zresetowano/)
+    assert.equal(await button('play').innerText(), 'Graj')
+    assert.deepEqual(await records(), [null, null, null, 42])
+    if (sibling) {
+      await sibling.locator('#frame[data-screen=menu]').waitFor()
+      assert.equal(await sibling.locator('#ui [data-act=play]').innerText(), 'Graj')
+      await sibling.close()
+    }
+    await checkLibrary()
+    assert.deepEqual(await records(), [null, null, null, 42])
+    await click('levels')
+    assert.equal(await p.locator('.level:enabled').count(), 1)
+    await click('back')
     await p.reload()
     await screen('menu')
+    const [save, projects, sketchAfter, otherAfter] = await records()
+    assert.deepEqual([save, sketchAfter, otherAfter], [null, null, 42])
+    assert.deepEqual(
+      projects.map(({ level, sample }) => [level.name, sample]),
+      [[sample.name, true]],
+    )
+    await checkLibrary()
     await click('settings')
     assert.equal(await button('opt-allLevels').getAttribute('aria-pressed'), 'false')
     assert.equal(await button('mode-normal').getAttribute('aria-pressed'), 'true')
     assert.equal(await p.locator('[data-option="music"]').inputValue(), '45')
-    assert.deepEqual(await saved(), expected)
-    assert.equal(await p.evaluate((maps) => localStorage.getItem(maps), maps), library)
+    await click('opt-muted')
+    await click('opt-muted')
+    assert.deepEqual((await records())[0], expected)
     if (!touch) {
       await inspect('reset-settings')
       if (args.includes('--screenshots')) await p.screenshot({ path: 'screenshots/ustawienia.png' })
@@ -135,15 +222,24 @@ try {
       await click('mode-hard')
       await click('reset-settings')
       await click('confirm-reset')
-      assert.deepEqual((await saved()).options, expected.options)
-      await click('back')
-      await screen('pause')
-      await click('resume')
+      await screen('menu')
+      assert.deepEqual(await records(), [null, null, null, 42])
+      await click('editor')
+      assert.equal(await p.locator('[data-field=name]').inputValue(), sample.name)
+      await editorAction('test')
       await screen('play')
+      await p.keyboard.press('Escape')
+      await screen('pause')
+      await click('settings')
+      await click('reset-settings')
+      await click('confirm-reset')
+      await screen('menu')
+      assert.deepEqual(await records(), [null, null, null, 42])
+      await checkLibrary()
     }
     assert.deepEqual(errors, [])
     console.log(width + 'x' + height, 'OK')
-    await p.close()
+    await context.close()
   }
 } finally {
   await browser?.close()

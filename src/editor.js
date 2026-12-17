@@ -96,6 +96,7 @@ const MAX = 1400,
   GRID = 20
 const STORAGE = 'szlak.editor.v1',
   DRAFT = STORAGE + '.draft'
+export const editorSaveKeys = [STORAGE, DRAFT]
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi))
 const copy = (o) => JSON.parse(JSON.stringify(o))
 const esc = (s) =>
@@ -580,6 +581,22 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     cancelAnimationFrame(renderId)
     renderId = 0
   }
+  function reset() {
+    // A reset from another tab can arrive while a draft is open. Never autosave it on exit.
+    mode = ''
+    hide()
+    root.replaceChildren()
+    level = docId = draft = modalAction = view = overview = null
+    dirty = fromEditor = false
+    saved = [seed]
+    history = []
+    redo = []
+    clipboard = []
+    selected.clear()
+    collapsed.clear()
+    grid = true
+    storageOK = true
+  }
   function toast(msg, bad = false) {
     $('.ew-toast')?.remove()
     clearTimeout(noticeId)
@@ -686,6 +703,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
         } catch {
           throw new Error('Nie można odczytać JSON. Wybierz plik wyeksportowany z edytora.')
         }
+        if (!mode) return
         const incoming = readLevel(raw)
         safeSwitch(() => {
           newDoc({ level: incoming })
@@ -2006,6 +2024,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
   return {
     open,
     library,
+    reset,
     resume: () => (level ? editor() : open()),
     hide,
     exportLevel: () => (level ? copy(level) : null),

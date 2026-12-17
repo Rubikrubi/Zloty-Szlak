@@ -572,7 +572,7 @@ body {
 }
 .reset-options p + p {
   margin-top: 12px;
-  color: var(--sea);
+  color: var(--red);
 }
 .atlas .vista {
   height: 113px;
