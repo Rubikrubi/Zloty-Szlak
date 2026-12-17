@@ -42,6 +42,14 @@
   margin: auto 0;
   gap: clamp(5px, 1.4vh, 12px);
 }
+.touch-device #ui .plank.exitButton {
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: clamp(112px, 19vmin, 145px);
+  height: clamp(46px, 7vmin, 54px);
+  gap: 5px;
+  font-size: clamp(16px, 2.8vmin, 20px);
+}
 .touch-device .brand {
   width: 98%;
   height: clamp(60px, 31vh, 250px);
@@ -514,7 +522,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 3px 16px;
   }
-  .touch-device .options :is(h1, .difficulty) {
+  .touch-device .options h1 {
     grid-column: 1 / -1;
     justify-self: center;
   }
@@ -522,10 +530,11 @@
     display: contents;
   }
   .touch-device .options .buttons {
-    grid-area: 5 / 2;
+    grid-area: 6 / 2;
     margin: 0;
   }
   .touch-device .options .difficulty {
+    grid-area: 6 / 1;
     margin-top: 5px;
   }
   .touch-device .settings .setting {
@@ -535,12 +544,6 @@
   .touch-device #ui .switch {
     width: clamp(88px, 14vw, 108px);
     font-size: 14px;
-  }
-  .touch-device .options .choices {
-    grid-template-columns: 1fr repeat(3, 1.15fr);
-  }
-  .touch-device .options .choices strong {
-    grid-column: auto;
   }
   .touch-device .options .difficulty p {
     margin-top: 5px;

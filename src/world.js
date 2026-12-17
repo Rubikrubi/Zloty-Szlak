@@ -1,9 +1,14 @@
 import manifest from './art-index.json'
+import { backdrops } from './backdrops.js'
+import { stageScenery } from './scenery.js'
 import { puppet, loadPuppets, flyingHatchet } from './puppets.js'
 import { miningArt } from './mining.js'
+import { contactShadow as shadow, drawDeck, drawLadder, groundEdge, playerShadow } from './handmade-platforms.js'
+
+export { shadow }
 
 export const pictures = Object.create(null)
-export const backdrops = manifest.slice(0, 12)
+export { backdrops }
 export const path = (name) => './art/' + name + '.webp'
 export const limit = (x, lo, hi) => Math.max(lo, Math.min(x, hi))
 const deco = new Set([
@@ -74,13 +79,45 @@ function roomsAbove(floor, rooms) {
 }
 const earth = ['soil', 'cliff', 'coal', 'timber', 'cliff', 'timber']
 const TAU = Math.PI * 2
+const previews = new Map()
+const detailed = new Map()
+const pending = new Map()
+const retryAfter = new Map()
+
+// Keep previews ready for the cards and the editor. Holding all thirty decoded
+// full-size sets on a phone would otherwise cost more than 180 MB.
+export function prepareBackdrop(index) {
+  const name = backdrops[index]
+  if (!name || detailed.has(name) || retryAfter.get(name) > Date.now()) return Promise.resolve()
+  if (!pending.has(name)) {
+    const image = new Image()
+    image.src = path(name)
+    const ready = image.decode().then(() => {
+      pictures[name] = image
+      detailed.set(name, image)
+      if (detailed.size > 2) {
+        const oldest = detailed.keys().next().value
+        pictures[oldest] = previews.get(oldest)
+        detailed.delete(oldest)
+      }
+    }).catch(() => {
+      // Intermittent network access should leave the smaller image playable.
+      retryAfter.set(name, Date.now() + 30000)
+    }).finally(() => pending.delete(name))
+    pending.set(name, ready)
+  }
+  return pending.get(name)
+}
+
 export async function loadArt() {
   await Promise.all([
     loadPuppets(),
     ...manifest.map(async (n) => {
       const a = new Image()
-      a.src = path(n)
+      const landscape = backdrops.includes(n)
+      a.src = path(landscape ? 'vistas/' + n : n)
       await a.decode()
+      if (landscape) previews.set(n, a)
       pictures[n] = a
     }),
   ])
@@ -101,10 +138,6 @@ export function glow(c, x, y, r, color = '#ffcd51a0') {
   c.fillStyle = g
   c.fillRect(x - r, y - r, 2 * r, 2 * r)
 }
-export function shadow(c, x, y, w) {
-  oval(c, x, y + 1, w * 0.54, 6, '#38170439')
-  oval(c, x, y, w * 0.39, 3.8, '#3e150959')
-}
 export function sparkle(c, x, y, r) {
   c.beginPath()
   for (let i = 0; i < 8; i++) {
@@ -123,70 +156,6 @@ export function label(c, str, x, y, s = 20, color = '#fff4cc', font = 'Nunito') 
   c.fillStyle = color
   c.fillText(str, x, y)
 }
-function scene(c, sky, x, y, w, h, t) {
-  const pic = pictures[backdrops[sky]]
-  if (!pic) return
-  const screenW = Math.max(w, (h * 16) / 9),
-    screenH = Math.max(h, (w * 9) / 16)
-  const tileW = screenW * 1.04,
-    tileH = screenH * 1.04
-  const scroll = x * 0.127
-  const margin = limit(y * 0.06, 0, tileH - h)
-  const first = Math.floor(scroll / tileW)
-  for (let j = first; j < first + 2; j++) {
-    const px = j * tileW - scroll
-    if (px > w) continue
-    c.save()
-    c.translate(Math.floor(px) + (j % 2 ? tileW : 0), -margin)
-    if (j % 2) c.scale(-1, 1)
-    c.drawImage(pic, 0, 0, tileW + 1, tileH)
-    c.restore()
-  }
-  // Small-scale props on a second plane slide between the backcloth and stage.
-  sky %= 6
-  const scale = h / 720
-  c.save()
-  c.scale(scale, scale)
-  const offset = (x * 0.35) / scale
-  const base = [548, 573, 560, 584, 640, 567][sky] - limit(y * 0.08, 0, 60)
-  c.globalAlpha = sky === 2 ? 0.55 : 0.67
-  for (let j = Math.floor(offset / 425); j < (offset + w / scale) / 425 + 1; j++) {
-    const a = j * 425 - offset + 96,
-      b = base + Math.cos(j * 4) * 6
-    const n = [
-      ['grass', 'pear', 'grass', 'fence'],
-      ['pear', 'grass', 'cactus', 'rock'],
-      ['cart', 'barrel', 'lantern', 'rock'],
-      ['barrel', 'wheel', 'fence', 'wagon'],
-      ['cactus', 'grass', 'rock', 'pear'],
-      ['barrel', 'wheel', 'fence', 'tower'],
-    ][sky][Math.abs(j) % 4]
-    const hh = {
-      tower: 154,
-      cart: 68,
-      wagon: 70,
-      cactus: 82,
-      pear: 48,
-      barrel: 58,
-      rock: 44,
-      fence: 54,
-      grass: 36,
-      wheel: 53,
-      lantern: 48,
-    }[n]
-    oval(c, a, b, 58, 4, '#29180435')
-    draw(c, n, a, b, (pictures[n].width / pictures[n].height) * hh, hh)
-    if (sky !== 2 && sky !== 5) draw(c, 'grass', a + 32, b + 3, 33, 26)
-    if (n === 'lantern') glow(c, a, b - 20, 48)
-  }
-  c.globalAlpha = 0.7
-  for (let i = 0; i < 14; i++) {
-    const a = (i * 167.4 - x * 0.54 + t * 8) % 1450
-    const b = ((i * 137) % 476) + 74 + Math.sin(i + t * 0.7) * 8
-    oval(c, a < 0 ? a + 1450 : a, b, 1.3, 1.3, '#ffe9b7a0')
-  }
-  c.restore()
-}
 function timber(c, x, y, w, h) {
   c.drawImage(pictures.plank, x, y, w, h)
 }
@@ -194,30 +163,7 @@ function terrain(c, o, theme, t) {
   const { type: k, x, y, w, h } = o
   if (k === 'stone') return mine.stone(c, o, t)
   if (k === 'cave') return mine.cave(c, o, t)
-  if (k === 'ladder') {
-    c.save()
-    c.translate(x, y)
-    for (let i = 11; i < h - 2; i += 26) {
-      timber(c, 1, i, w - 2, 10)
-      c.fillStyle = '#ffcb8055'
-      c.fillRect(1, i, w - 2, 2)
-    }
-    for (const a of [6, w - 6]) {
-      c.save()
-      c.translate(a + 6, -5)
-      c.rotate(Math.PI / 2)
-      timber(c, 0, 0, h + 8, 12)
-      c.restore()
-      for (let j = 10; j < h - 5; j += 52) {
-        c.fillStyle = '#b58750'
-        c.fillRect(a - 7, j, 14, 7)
-        c.fillStyle = '#e2bc75'
-        c.fillRect(a - 7, j + 1, 14, 2)
-      }
-    }
-    c.restore()
-    return
-  }
+  if (k === 'ladder') return drawLadder(c, pictures.plank, x, y, w, h)
   if (k === 'spikes') {
     const n = Math.max(1, Math.round(w / (h * 1.4)))
     for (let j = 0; j < n; j++) c.drawImage(pictures.spikes, x + (j * w) / n, y, w / n, h + 2)
@@ -235,7 +181,7 @@ function terrain(c, o, theme, t) {
     const rows = Math.max(1, Math.ceil(h / 255)),
       dy = h / rows
     for (let j = 0; j < rows; j++) {
-      const sy = j === 0 && k !== 'cover' ? 0 : Math.floor(pic.height * 0.4)
+      const sy = j === 0 && k !== 'cover' ? (theme === 0 ? 14 : 0) : Math.floor(pic.height * 0.4)
       const sh = k === 'ground' && h < 100 ? Math.round(pic.height * h / 132) : pic.height - sy
       for (let a = 0; a < w; a += unit) {
         let size = Math.min(unit, w - a)
@@ -248,39 +194,24 @@ function terrain(c, o, theme, t) {
     shade.addColorStop(1, '#27100578')
     c.fillStyle = shade
     c.fillRect(0, 0, w, h)
-    c.fillStyle = '#35140549'
-    c.fillRect(0, 0, 4, h)
-    c.fillRect(w - 6, 0, 6, h)
     if (k === 'ground') {
-      c.fillStyle = '#fff2b16b'
-      c.fillRect(3, 0, w - 6, 3)
+      groundEdge(c, earth[theme], w)
+      const sides = c.createLinearGradient(0, 0, w, 0)
+      const bevel = Math.min(.25, 10 / w)
+      sides.addColorStop(0, '#3c160c75')
+      sides.addColorStop(bevel, '#ffdaa000')
+      sides.addColorStop(1 - bevel, '#250e0800')
+      sides.addColorStop(1, '#250e0890')
+      c.fillStyle = sides
+      c.fillRect(0, 0, w, h)
     }
     c.restore()
     return
   }
   c.save()
   c.translate(x + (o.timer > 0 && !o.frozen ? Math.sin(t * 90) * 3 : 0), y)
-  c.beginPath()
-  c.roundRect(1, 4, w - 2, h, 6)
-  c.fillStyle = '#3f1e12ad'
-  c.fill()
-  if (k === 'platform') timber(c, 0, 0, w, h)
-  else c.drawImage(pictures[k === 'moving' ? 'teal' : 'red'], 0, -3, w, h + 6)
-  c.fillStyle = '#fff3c882'
-  if (k !== 'moving') c.fillRect(6, 0, w - 12, 3)
+  drawDeck(c, pictures, k, w, h)
   if (o.frozen) mine.ice(c, w, h, t)
-  else if (k === 'crumble') {
-    for (let a = 26; a < w - 12; a += 44) {
-      c.lineWidth = 3
-      c.strokeStyle = '#411c11'
-      c.beginPath()
-      c.moveTo(a, 1)
-      c.lineTo(a - 6, h * 0.5)
-      c.lineTo(a + 3, h * 0.64)
-      c.lineTo(a - 1, h)
-      c.stroke()
-    }
-  }
   c.restore()
 }
 function object(c, o, t, theme, edit) {
@@ -361,11 +292,17 @@ export function icon(c, type, x, y, s) {
   }
   c.restore()
 }
-export function world(c, level, cx, cy, w, h, sim = null, hero = 'cowboy', effects = null) {
+export function world(c, level, cx, cy, w, h, sim = null, hero = 'cowboy', effects = null, repaint = null) {
   const t = sim?.time || 0,
     objects = sim?.objects || level.objects
   c.save()
-  scene(c, level.background ?? level.theme, cx, cy, w, h, t)
+  const sky = level.background ?? level.theme ?? 0
+  const set = backdrops[sky]
+  if (!detailed.has(set) && !(retryAfter.get(set) > Date.now()) && (repaint || !pending.has(set))) {
+    const ready = prepareBackdrop(sky)
+    if (repaint) ready.then(repaint)
+  }
+  stageScenery(c, pictures[set], pictures.setpieces, sky, level.width, cx, cy, w, h, t)
   c.translate(-cx, -cy)
   let ordered = sim && cache.get(objects)
   if (!ordered) {
@@ -411,9 +348,9 @@ export function world(c, level, cx, cy, w, h, sim = null, hero = 'cowboy', effec
     for (const o of covers) terrain(c, { ...o, type: 'cover' }, level.theme, t)
     for (const o of stones) object(c, o, t, level.theme, false)
     const p = sim.player
+    playerShadow(c, p, sim.floors)
     c.save()
     c.translate(p.x, p.y)
-    if (p.grounded) shadow(c, 0, 0, 60)
     puppet(c, hero, p, t, characters[hero])
     c.restore()
     for (const b of sim.projectiles) {

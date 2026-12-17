@@ -155,6 +155,24 @@ body {
 #ui .plank.red {
   background-image: var(--redboard);
 }
+#ui .plank.exitButton {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  width: 156px;
+  height: 54px;
+  font-size: 21px;
+  gap: 8px;
+}
+.exitButton svg {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 #ui .plank.gold {
   background-image: var(--gold);
   color: #542409;
@@ -526,7 +544,7 @@ body {
 }
 .settings {
   display: grid;
-  gap: 12px;
+  gap: 8px;
   width: 597px;
 }
 .settings label,
@@ -538,7 +556,21 @@ body {
   font-weight: 900;
   font-size: 20px;
   border-bottom: 1px solid #855b3747;
-  padding-bottom: 10px;
+  padding-bottom: 6px;
+}
+#ui .unlockLevels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  background: transparent;
+  text-align: left;
+}
+#ui .unlockLevels .switch {
+  display: grid;
+  place-items: center;
+  flex: none;
 }
 .settings .setting > span,
 .settings label > span {

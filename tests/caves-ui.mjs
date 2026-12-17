@@ -8,7 +8,8 @@ import { levels } from '../src/levels.js'
 import { traverse } from './sim-route.mjs'
 import { SHOP } from '../src/sim.js'
 
-const url = process.argv[2] || 'http://127.0.0.1:5173/'
+const url = process.argv.slice(2).find((arg) => !arg.startsWith('--')) || 'http://127.0.0.1:5173/'
+const shots = process.argv.includes('--screenshots')
 const key = 'zloty-szlak.progress.1'
 const level = levels[0]
 const hatch = level.objects.find((o) => o.type === 'stone')
@@ -54,6 +55,11 @@ try {
     await walk(centre, true)
     assert.ok(await page.evaluate(() => trail.sim.player.floor.type === 'stone' && !trail.sim.caves[0].revealed))
     if (device === 'desktop') {
+      if (shots) {
+        await page.mouse.move(2, 2)
+        await page.waitForTimeout(360)
+        await page.screenshot({path:'screenshots/skala.png'})
+      }
       await page.keyboard.down('ArrowDown')
       await page.keyboard.press('c')
       await wait(() => trail.sim.underground && trail.sim.player.grounded)
@@ -74,6 +80,7 @@ try {
     }
     await page.waitForTimeout(380)
     await page.screenshot({path:join(tmpdir(), 'szlak-komnata-' + device + '.png')})
+    if (shots && device === 'desktop') await page.screenshot({path:'screenshots/po-wybuchu.png'})
     assert.ok(await page.evaluate(() => trail.sim.stones[0].gone && trail.sim.caves[0].revealed))
     assert.equal(await page.evaluate(() => trail.sim.deaths), flag.deaths)
     if (device === 'desktop') {

@@ -11,7 +11,7 @@ export function trailsB(kit) {
   // 15. Two mine levels. The high galleries open into a staggered descent
   // on the outbound leg and a ladder out of the lower tunnel on the return.
   {
-    const [ground,gap]=stage('Szyb Bursztynowy',2,2,2);
+    const [ground,gap]=stage('Szyb Bursztynowy',2,18,2);
     ground(1820,0,origin,lamp(64),rock(303),line(379,4),lift(627,215,132,97,77),
       plank(952,310,259),chest(1094,259),lamp(1219,259),bug(1060,112),barrel(1310),
       sign(1485,'Bursztynowy szyb ma dwa piętra. Szukaj skarbów przy lampach.'),ammo(1655));
@@ -55,7 +55,7 @@ export function trailsB(kit) {
   // 16. The canyon walls rise in groups of narrow stone fingers. The middle
   // route runs on an elevated ridge above three separate scouting camps.
   {
-    const [ground,gap]=stage('Kamienne organy',1,7,1);
+    const [ground,gap]=stage('Kamienne organy',1,19,1);
     ground(1470,0,origin,cactus(74),fence(344),sign(483,'Wśród skalnych kolumn najłatwiej wypatrzyć drogę z góry.'),
       tower(717,217),gem(820,217),line(655,4),bug(1063,125),rock(1273),ammo(1385));
     gap(209);
@@ -102,7 +102,7 @@ export function trailsB(kit) {
   // 17. Wind scours the gorge. Follow the first descending run of coins,
   // then choose between the dangerous floor and the old cliff-side lookout.
   {
-    const [ground,gap]=stage('Czerwony pył',4,4,4);
+    const [ground,gap]=stage('Czerwony pył',4,20,4);
     ground(1700,126,origin,rock(79),cactus(328),line(432,4),plank(684,309,118),gem(843,118),
       bird(864,289,122),barrel(1116),tnt(1290,1.3),fence(1506),ammo(1607));
     gap(1080,0,bridge(134,233,75,.71),line(177,3,75),plank(547,306,25),chest(766,25));
@@ -146,7 +146,7 @@ export function trailsB(kit) {
   // 18. The bullion vault is guarded on two separate balconies. Four lamps
   // guide the player down to the last supply counter outside the great hall.
   {
-    const [ground,gap]=stage('Skarbiec pod górą',5,8,5);
+    const [ground,gap]=stage('Skarbiec pod górą',5,21,5);
     ground(1890,0,origin,barrel(67),camp(348),plank(523,337,223),ladder(641,223),lamp(589,223),
       gem(777,223),plank(1044,370,224),gun(1265,102,224),line(724,4),brute(1130,162),
       sign(1495,'Tu ukryto złoto z całej kopalni. Za ostatnią bramą czeka herszt.'),ammo(1686),lamp(1792));
@@ -277,7 +277,7 @@ export function trailsB(kit) {
   // 21. The night shift has left lit lamps on loading docks and canopies.
   // Descend from the warehouse roof, then ascend a long pair of ladders.
   {
-    const [ground,gap]=stage('Nocny rozładunek',5,5,3);
+    const [ground,gap]=stage('Nocny rozładunek',5,22,3);
     ground(1520,243,origin,barrel(58),lamp(312),line(413,4),wagon(785),scout(1054,111),
       lamp(1261),chest(1386));
     gap(1080,0,plank(134,240,172),gem(308,172),bridge(581,299,84,.72),line(616,4,84));
@@ -320,7 +320,7 @@ export function trailsB(kit) {
   // 22. At the old junction the orange track drops into short cuts while
   // a string of signal towers and cargo platforms crosses over it.
   {
-    const [ground,gap]=stage('Złota zwrotnica',3,9,4);
+    const [ground,gap]=stage('Złota zwrotnica',3,23,4);
     ground(1910,0,origin,barrel(71),fence(328),plank(420,298,128),line(469,4,128),
       plank(884,249,242),secret(1009,242),lamp(1095,242),wagon(636),scout(1124,137),
       sign(1331,'Na rozjeździe wybierz górną drogę po skarb albo dolną po zapasy.'),ammo(1498),sticks(1644),rock(1805));

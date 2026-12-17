@@ -1,15 +1,24 @@
 // Pack original sheets into web-ready transparencies. Coordinates refer to the supplied masters.
 import sharp from 'sharp'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { backdrops } from '../src/backdrops.js'
+import './scenery.mjs'
 const out = 'public/art/'
 await mkdir(out, { recursive: true })
 const src = (n) => sharp('assets/originals/' + n + '.png')
 const save = (pic, name, q = 90) =>
   pic.webp({ quality: q, alphaQuality: 95, effort: 5 }).toFile(out + name + '.webp')
-const bg = ['prairie', 'canyon', 'mine', 'town', 'sunset', 'fort',
-  'post', 'river', 'vein', 'rail', 'trestle', 'summit', 'title', 'logo']
+const bg = ['title', 'logo']
 for (const name of bg) await save(src(name), name, name === 'logo' ? 95 : 91)
-const index = [...bg]
+const index = [...backdrops, 'setpieces', ...bg]
+// The two miniature sheets sit side by side at half resolution. One atlas
+// covers flat hatches, editor blocks, narrow partitions and their debris.
+const ore = await Promise.all(['ore', 'ore-walls'].map(async (name, i) => ({
+  input: await src(name).resize(627, 627).png().toBuffer(), left: 627 * i, top: 0,
+})))
+await save(sharp({ create: { width: 1254, height: 627, channels: 4, background: '#00000000' } })
+  .composite(ore), 'ore', 94)
+index.push('ore')
 for (const [file, names] of Object.entries({
   props: 'cactus rock fence wagon house barrel sign lantern checkpoint active finish shop pear grass cart tower',
   items: 'coin gem heart ammo dynamite chest opened badge star clock kit lock spikes tnt rope wheel',

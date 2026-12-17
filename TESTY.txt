@@ -1,3 +1,14 @@
+ZŁOTY SZLAK  •  SCENOGRAFIA I MENU  •  17 grudnia 2026
+
+• npm test — 172 testy symulacji zakończone powodzeniem.
+• node tests/scenery.mjs screenshots/scenerie.jpg — 30 różnych teł w pełnej rozdzielczości. Sprawdzono początek, środek i koniec każdej trasy. W 90 widokach tło pokryło cały kadr, a pierwszy plan pozostał widoczny.
+• Przy przesunięciu kamery o 100 pikseli na prerii panorama przesunęła się o 0,21 piksela, obłok o 8,1, filcowe pagórki o 21, a kwiaty o 43. Po zmianie kilku teł gra trzymała w pamięci dwa pełnowymiarowe obrazy i zestaw miniatur.
+• npm run test:campaign — automatyczne przejście wszystkich 30 tras w Chrome bez utraty życia, ekran końcowy, zapis postępów po ponownym otwarciu, pięć rozdziałów i nowe zrzuty ekranów.
+• node tests/menu-options.mjs — siedem rozmiarów ekranu, ekran wyjścia, powrót, odblokowanie oraz ponowne zablokowanie tras, zachowanie wyników i zapisów chorągwi.
+• npm run test:expansion i npm run test:controls — starsze zapisy, edytor z 30 tłami, wybór i zapis ostatniego tła, klawiatura, mysz oraz emulowany pad.
+• npm run test:windows — uruchomienie wersji Windows x64, pełny ekran, gra i edytor. W oddzielnym profilu sprawdzono przycisk Wyjdź, ponowne uruchomienie aplikacji, zachowanie ustawienia, uruchomienie poziomu 30 z panoramą HD i cofnięcie odblokowania.
+• node tests/mobile-game.mjs z lokalnym plikiem dist/index.html — Chrome z emulacją Pixel 7 i Galaxy Tab S4 w pionie i poziomie. Sprawdzono dotyk, obrót, pauzę i zapis ustawień. Test nie obejmował fizycznego telefonu ani tabletu.
+
 ZŁOTY SZLAK  •  KOMNATY I UMIEJĘTNOŚCI  •  16 grudnia 2026
 
 Przeszły wszystkie 172 testy symulacji. Kampania ma 550 skarbów. Na poziomach 1, 3, 8, 12, 14, 21, 27 i 30 automat dotarł do podziemi z wyposażeniem zebranym podczas gry, otworzył przejścia, zebrał 20 nowych skarbów i wyszedł na powierzchnię. Powtórzono to na każdym stopniu trudności bez ulepszeń. W osobnej próbie z czterema umiejętnościami automat ukończył 30 tras na każdym stopniu trudności bez utraty życia i z kompletem chorągwi.

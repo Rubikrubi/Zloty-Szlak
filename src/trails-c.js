@@ -7,7 +7,7 @@ export function trailsC(kit) {
 
   // 23. The eastbound line is out. The maintenance path climbs above the train.
   {
-    const [ground,gap]=stage('Nad przepaścią',3,10,4);
+    const [ground,gap]=stage('Nad przepaścią',3,24,4);
     ground(1720,0,origin,barrel(64),wagon(362),line(513,4),tower(759,215),chest(840,215),
       sign(1085,'Za wozami kończy się tor. Dalej prowadzą belki mostu.'),scout(1372),fence(1601));
     gap(1390,0,plank(105,245,80),line(159,3,80),bridge(534,229,148,.75),gem(643,148),
@@ -51,7 +51,7 @@ export function trailsC(kit) {
 
   // 24. A depot with three station roofs, a night shift in the freight yard and the toll house.
   {
-    const [ground,gap]=stage('Nocny peron',5,5,3);
+    const [ground,gap]=stage('Nocny peron',5,25,3);
     ground(2110,0,origin,lamp(80),roof(491),ladder(362,244),secret(542,244),wagon(801),line(677,4),
       roof(1125),scout(1148,81,244),barrel(1340),roof(1591),chest(1695,244),ladder(1482,244),ammo(1901),lamp(2030));
     gap(184);
@@ -91,7 +91,7 @@ export function trailsC(kit) {
 
   // 25. Rolling prairie. A long run between ranches, short broken banks and a high pasture.
   {
-    const [ground,gap]=stage('Śladami bizonów',0,6,0);
+    const [ground,gap]=stage('Śladami bizonów',0,26,0);
     ground(1820,0,origin,fence(78),cactus(361),line(438,4),wagon(799),plank(691,250,146),gem(824,146),
       sign(1076,'Ślady na prerii prowadzą aż do starego młyna.'),patrol(1410),rock(1664));
     ground(890,62,fence(112),bug(338),line(455,4),barrel(792));
@@ -187,7 +187,7 @@ export function trailsC(kit) {
 
   // 27. Switchbacks follow the canyon wall. The two stone needles hold supply caches.
   {
-    const [ground,gap]=stage('Dolina Sokoła',1,7,1);
+    const [ground,gap]=stage('Dolina Sokoła',1,27,1);
     ground(1580,0,origin,rock(74),cactus(347),line(450,4),bird(782,266,136),rock(822),tnt(1031),
       sign(1241,'Z dołu widać dwie skalne iglice. Na obu zostały zapasy.'),ammo(1432));
     gap(203);
@@ -237,7 +237,7 @@ export function trailsC(kit) {
 
   // 28. Shops on the low road, a second avenue of interconnected roofs overhead.
   {
-    const [ground,gap]=stage('Rynek na palach',3,3,3);
+    const [ground,gap]=stage('Rynek na palach',3,28,3);
     ground(2070,0,origin,lamp(81),shop(413),roof(762),ladder(658,244),gem(837,244),roof(1195),
       chest(1265,244),patrol(1181),fence(1410),roof(1641),gun(1652,67,244),ammo(1916));
     gap(157);
@@ -283,7 +283,7 @@ export function trailsC(kit) {
 
   // 29. A chain of small rock islands. Each longer span has its own climbing or falling rhythm.
   {
-    const [ground,gap]=stage('Podniebny szlak',4,4,4);
+    const [ground,gap]=stage('Podniebny szlak',4,29,4);
     ground(1370,0,origin,rock(89),cactus(296),line(445,4),bird(852,287,125),tnt(869),
       sign(1076,'Na grani zawsze bierz rozpęd. Skacz dopiero przy krawędzi.'),lamp(1267));
     gap(2110,0,plank(136,216,73),line(172,3,73),bridge(531,230,149,.68),gem(658,149),

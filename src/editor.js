@@ -1,21 +1,8 @@
 import './editor.css'
+import { skies } from './backdrops.js'
 
 // Coordinates use a floor anchor for actors and top left for rectangular tiles.
 const themes = ['Preria', 'Kanion', 'Kopalnia', 'Miasteczko', 'Wąwóz', 'Twierdza']
-const skies = [
-  'Świt na prerii',
-  'Kanion Skorpionów',
-  'Stara kopalnia',
-  'Miasteczko',
-  'Zachód słońca',
-  'Fort',
-  'Poczta nad rzeką',
-  'Kamienny łuk',
-  'Kryształowa grota',
-  'Stacja kolejowa',
-  'Wiadukt o zmierzchu',
-  'Górski fort',
-]
 const scores = ['Poranna rosa', 'Ostre skały', 'Złota żyła', 'Na rynku', 'Ostatni promień', 'Nocna warta']
 const groups = [
   ['Teren', 'ground', 'stone', 'cave'],
@@ -1400,7 +1387,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     ctx.clip()
     ctx.save()
     ctx.translate(cam.x, cam.y)
-    render(ctx, level, cam.x, cam.y, w, h)
+    render(ctx, level, cam.x, cam.y, w, h, null, 'cowboy', null, invalidate)
     ctx.restore()
     if (grid) {
       const step = z < 0.125 ? 200 : z < 0.42 ? 100 : GRID

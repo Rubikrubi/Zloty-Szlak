@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import './style.css'
 import './mobile-menus.css'
 import './touch.css'
-import { loadArt, world, icon, path, limit } from './world.js'
+import { loadArt, prepareBackdrop, world, icon, path, limit } from './world.js'
 import { Stage } from './stage.js'
 import { TouchControls } from './touch.js'
 import { levels, chapters, chapterSize } from './levels.js'
@@ -37,6 +37,7 @@ const defaultSave = {
   results: [],
   skills: {},
   options: {
+    allLevels: false,
     difficulty: 'normal',
     hd: !root.classList.contains('touch-device'),
     shake: true,
@@ -56,20 +57,30 @@ function notice(s) {
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => (toast.hidden = true), 3700)
 }
+// A late stage played by free choice must not advance the campaign past unfinished stages.
+// This also opens chapter II for saves that ended at the first fort in v1.0.
+function campaignProgress(unlocked, results) {
+  let count = limit(unlocked, 1, levels.length)
+  while (count < levels.length && results[count - 1]?.stars) count++
+  return count
+}
 function restore() {
   try {
     const a = JSON.parse(localStorage.getItem(key))
     if (a && Array.isArray(a.results) && Number.isInteger(a.unlocked)) {
-      // v1.0 stopped at the first fort. Completing it now also opens chapter II.
-      const unlocked = limit(Math.max(a.unlocked, a.results[5]?.stars ? 7 : 1), 1, levels.length)
+      const unlocked = campaignProgress(a.unlocked, a.results)
       const difficulty = Object.hasOwn(DIFFICULTIES, a.options?.difficulty) ? a.options.difficulty : 'normal'
       return {
         unlocked,
         hero: a.hero === 'cowgirl' ? 'cowgirl' : 'cowboy',
         results: a.results.slice(0, levels.length),
         skills: readSkills(a.skills),
-        options: { ...defaultSave.options, ...a.options, difficulty },
+        options: { ...defaultSave.options, ...a.options, difficulty, allLevels: a.options?.allLevels === true },
         flag: Number.isInteger(a.flag?.index) && a.flag.index >= 0 && a.flag.index < unlocked ? a.flag : null,
+        freeFlag:
+          Number.isInteger(a.freeFlag?.index) && a.freeFlag.index >= unlocked && a.freeFlag.index < levels.length
+            ? a.freeFlag
+            : null,
       }
     }
   } catch {
@@ -138,6 +149,12 @@ class Trail extends Phaser.Scene {
       notice('Nie można zapisać postępów. Sprawdź miejsce na dysku i ustawienia przeglądarki.')
     }
   }
+  get availableLevels() {
+    return this.save.options.allLevels ? levels.length : this.save.unlocked
+  }
+  get continueFlag() {
+    return (this.save.options.allLevels && this.save.freeFlag) || this.save.flag
+  }
   volume() {
     const a = this.save.options
     this.soundtrack.setVolume(a.muted || a.musicOff ? 0 : a.music * 0.01, a.muted || a.sfxOff ? 0 : a.sfx * 0.01)
@@ -183,6 +200,8 @@ class Trail extends Phaser.Scene {
     this.editor.hide()
     this.kind = kind
     this.index = kind === 'campaign' ? levels.indexOf(level) : -1
+    // Keep the original expedition's checkpoint when visiting a later level.
+    this.flagKey = this.index >= this.save.unlocked ? 'freeFlag' : 'flag'
     this.sim = new Simulation(
       level,
       (n, e) => this.event(n, e),
@@ -190,8 +209,8 @@ class Trail extends Phaser.Scene {
       kind === 'campaign' ? this.save.skills : {},
     )
     const restored = flag && this.sim.restoreFlag(flag)
-    if (!restored && this.save.flag?.index === this.index) {
-      this.save.flag = null
+    if (!restored && this.save[this.flagKey]?.index === this.index) {
+      this.save[this.flagKey] = null
       this.write()
     }
     const title =
@@ -224,7 +243,10 @@ class Trail extends Phaser.Scene {
       if (purchase) this.save.skills = { ...this.sim.skills }
       if (n === 'checkpoint' || purchase || n === 'shatter' || caveLoot) {
         const flag = this.sim.checkpoint()
-        if (flag) this.save.flag = { index: this.index, ...flag }
+        if (flag) {
+          this.save[this.flagKey] = { index: this.index, ...flag }
+          if (this.flagKey === 'flag') this.save.freeFlag = null
+        }
         if (flag || purchase) this.write()
       }
     }
@@ -232,14 +254,15 @@ class Trail extends Phaser.Scene {
       const { time, player: p, totalTreasures, deaths } = this.sim
       this.stars = 1 + Number(p.treasures * 2 >= totalTreasures) + Number(!deaths)
       if (this.kind === 'campaign') {
-        if (this.save.flag?.index === this.index) this.save.flag = null
+        if (this.save[this.flagKey]?.index === this.index) this.save[this.flagKey] = null
         const r = this.save.results[this.index]
         this.save.results[this.index] = {
           stars: Math.max(this.stars, r?.stars || 0),
           time: Math.min(time, r?.time ?? Infinity),
           treasures: Math.max(p.treasures, r?.treasures || 0),
         }
-        this.save.unlocked = Math.max(this.save.unlocked, Math.min(levels.length, this.index + 2))
+        this.save.unlocked = campaignProgress(this.save.unlocked, this.save.results)
+        if (this.save.freeFlag?.index < this.save.unlocked) this.save.freeFlag = null
         this.write()
       }
       this.soundtrack.pause(true)
@@ -262,7 +285,12 @@ class Trail extends Phaser.Scene {
       return
     }
     if (id === 'exit') {
-      window.close()
+      if (this.desktop || window.opener) window.close()
+      if (!this.desktop) {
+        this.soundtrack.pause(true)
+        if (document.fullscreenElement) this.full()
+        this.show('farewell')
+      }
       return
     }
     if (id === 'mute') {
@@ -277,9 +305,10 @@ class Trail extends Phaser.Scene {
       return
     }
     if (id === 'play' || id.startsWith('level-')) {
-      this.resumeFlag = id === 'play' ? this.save.flag : null
+      this.resumeFlag = id === 'play' ? this.continueFlag : null
       this.requested = id === 'play' ? (this.resumeFlag?.index ?? this.save.unlocked - 1) : Number(id.slice(6))
-      if (this.requested >= this.save.unlocked) return
+      if (this.requested >= this.availableLevels) return
+      prepareBackdrop(levels[this.requested].background)
       this.fromHero = this.mode
       this.show('heroes')
       return
@@ -327,7 +356,8 @@ class Trail extends Phaser.Scene {
         this.soundtrack.play('menu')
         this.soundtrack.pause(false)
         this.show('ending')
-      } else this.startLevel(levels[this.index + 1])
+      } else if (this.index + 1 < this.availableLevels) this.startLevel(levels[this.index + 1])
+      else this.act('levels')
       return
     }
     if (id === 'pause' && this.mode === 'play') {
@@ -375,6 +405,7 @@ class Trail extends Phaser.Scene {
           this.show(this.fromPanel)
           break
         case 'levels':
+        case 'farewell':
         case 'ending':
           this.menu()
           break
@@ -402,6 +433,7 @@ class Trail extends Phaser.Scene {
     const target = i < 0 ? 0 : (i + (['up', 'left'].includes(dir) ? -step : step) + choices.length) % choices.length
     ui.querySelectorAll('.chosen').forEach((b) => b.classList.remove('chosen'))
     choices[target].focus({ preventScroll: true })
+    choices[target].scrollIntoView({ block: 'nearest', inline: 'nearest' })
     choices[target].classList.add('chosen')
   }
   confirm() {

@@ -105,7 +105,11 @@ try {
     assert.deepEqual(result.phases, (i + 1) % chapterSize === 0 ? [2, 3] : [], l.name)
     assert.equal(await mode(), 'play')
     assert.equal(await p.evaluate(() => trail.index), i)
-    await p.evaluate((a) => {
+    // The test freezes Phaser's render loop, so wait for the full-size cloth
+    // before capturing a frame instead of leaving a placeholder on screen.
+    await p.evaluate(async (a) => {
+      const { prepareBackdrop } = await import('/src/world.js')
+      await prepareBackdrop(trail.sim.level.background)
       window.trace = JSON.parse(a)
     }, JSON.stringify(trace))
     const frame =

@@ -98,7 +98,7 @@ try {
   await click('editor')
   await p.locator('.ew-world').waitFor()
   assert.equal(await p.locator('[data-kind=scout]').count(), 1)
-  assert.equal(await p.locator('[data-field=background] option').count(), 12)
+  assert.equal(await p.locator('[data-field=background] option').count(), 30)
   await p.locator('[data-action="test"]').first().click()
   await screen('play')
   await click('leave')

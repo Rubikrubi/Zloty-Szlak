@@ -20,6 +20,14 @@ Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolej
 - **Pierwsza gra** — wybierz **Graj**, ustaw trudność i wybierz postać. Bruno i Róża poruszają się tak samo. Ikony pod przyciskami otwierają ustawienia, pomoc, wyciszenie i pełny ekran.
 - **Powrót po aktualizacji** — jeśli masz w tym samym profilu zapis ukończenia Twierdzy herszta, wybierz **Wybór poziomu → 7–12 → Pierwszy list**. Dotychczasowe wyniki pozostają w pierwszym rozdziale. Przyciski z zakresami numerów oraz klawisze Page Up i Page Down zmieniają rozdział.
 
+## Scenografia i swobodny wybór poziomów
+
+W tej wersji każdy z 30 poziomów ma [własną scenografię](screenshots/scenerie.jpg). Podczas biegu papierowe chmury, wiszące lampy, pagórki z przeszyciami i bliższe rekwizyty przesuwają się w różnym tempie. Drewniane podesty mają jasną górną krawędź. Zielone pomosty poruszają się, a na czerwonych widać pęknięcia.
+
+W menu głównym wybierz koło zębate, włącz **Odblokuj wszystkie poziomy**, a potem otwórz **Wybór poziomu**. Ustawienie działa w bieżącym profilu. Swobodna gra ma osobny zapis przy chorągwi. Po wyłączeniu opcji można kontynuować zwykłą kampanię. Wygrane gwiazdki, rekordy i kupione umiejętności pozostają zapisane.
+
+Przycisk **Wyjdź** w prawym górnym rogu menu zamyka okno gry na Windows. W zwykłej karcie przeglądarki zatrzymuje muzykę i wyświetla ekran pożegnania. Kartę można wtedy zamknąć ręcznie lub wrócić do menu.
+
 ## Trudność
 
 | Tryb | Serca | Naboje na starcie | Laski dynamitu | Ochrona po trafieniu |
@@ -167,7 +175,7 @@ Na telefonie lub tablecie wybierz **Elementy**, dotknij obiektu na palecie, a na
 
 1. Wejdź w **Edytor poziomów**. Przy pierwszym otwarciu zobaczysz przykład **Most nad suchą rzeką**. Jego kopia znajduje się w `public/przyklad.json` i w wydaniu przeglądarkowym. Aby zachować pierwowzór, zduplikuj go w **Moich poziomach**.
 2. Wybierz **Nowa** albo rozbuduj przykład. W panelu planszy ustaw nazwę, rozmiary, motyw podłoża, tło i muzykę. Kliknij element palety, potem planszę, lub przeciągnij go bezpośrednio na siatkę. Start i meta muszą wystąpić po jednym razie.
-3. Zaznacz obiekt, aby zmienić jego parametry. Przeciągnij uchwyt terenu, żeby zmienić rozmiar. Dla ruchomej platformy wybierz oś, zasięg i prędkość. Dwa turkusowe punkty pokazują krańce ruchu tylko po zaznaczeniu platformy. Tropiciela znajdziesz w kategorii **Przeciwnicy**. Do wyboru jest 12 teł.
+3. Zaznacz obiekt, aby zmienić jego parametry. Przeciągnij uchwyt terenu, żeby zmienić rozmiar. Dla ruchomej platformy wybierz oś, zasięg i prędkość. Dwa turkusowe punkty pokazują krańce ruchu tylko po zaznaczeniu platformy. Tropiciela znajdziesz w kategorii **Przeciwnicy**. Do wyboru jest 30 teł.
 4. Sprawdź komunikat na dole panelu. Błędy wymagają poprawy, ostrzeżenia o możliwym braku przejścia warto sprawdzić w grze. **Testuj poziom** działa na kopii. Użyj **Wróć do edytora** bezpośrednio na planszy albo z pauzy. Zachowasz zmiany i historię cofania.
 5. **Zapisz** dodaje projekt do lokalnej biblioteki. **Moje poziomy** pozwalają grać, edytować, kopiować, eksportować i usuwać plansze. **Importuj** otwiera plik jako własną kopię. Żadna z tych operacji nie modyfikuje kampanii.
 
@@ -196,6 +204,8 @@ Scena Phasera uruchamia własną symulację ze stałym krokiem 1/120 s. Kontrole
 | `src/caves.js`, `src/mining.js` | Plany ośmiu podziemi i rysowanie komnat, skał oraz lodu |
 | `src/sim.js` | Ruch, przeciwnicy, zasady trudności, sklep, umiejętności i stan chorągwi |
 | `src/world.js`, `src/stage.js`, `src/puppets.js` | Paralaksa, rekwizyty, kamera, HUD, efekty i animacja lalek |
+| `src/backdrops.js`, `src/scenery.js`, `src/handmade-platforms.js` | Katalog teł, przesuwane dekoracje, oświetlenie, platformy i cienie |
+| `assets/scenery` | 30 panoram, arkusz 16 rekwizytów i polecenia do generatora obrazów |
 | `src/editor.js`, `src/editor.css` | Edytor, biblioteka i walidacja JSON |
 | `src/audio.js`, `assets/audio` | Partytury i synteza Web Audio oraz album OGG i efekty WAV |
 | `assets/originals`, `assets/puppets` | Źródłowe dekoracje, arkusze póz i punkty zaczepienia |
@@ -225,6 +235,8 @@ npm run dev
 | `npm run build:art` | Ponowne przygotowanie atlasów z oryginałów |
 | `npm run export:audio` | Eksport nagrań przez Chrome i FFmpeg z ffprobe |
 | `npm test` | Testy symulacji, kampanii i skarbów |
+| `node tests/scenery.mjs screenshots/scenerie.jpg` | Sprawdzenie 90 widoków i zapis zestawienia 30 plansz |
+| `node tests/menu-options.mjs` | Wyjście z gry, swobodny wybór poziomów i zachowanie postępów |
 | `node tests/cave-editor.mjs` | Budowa komnaty, zapis, wymiana plików JSON i zdobycie skarbu |
 | `node tests/caves-ui.mjs`, `node tests/shop-ui.mjs` | Wejście do podziemi, zapis postępu i zakupy w przeglądarce przy uruchomionym Vite |
 | `npm run test:touch`, `npm run test:editor-touch` | Gesty podczas gry i edycji przy uruchomionym Vite |

@@ -25,9 +25,9 @@ test('Kampania ma pięć rozdziałów po sześć tras i po jednym herszcie na ko
   assert.equal(levels.length,30);
   assert.equal(levels.length,chapters.length*chapterSize);
   assert.equal(new Set(levels.map(l=>l.name.trim().toLocaleLowerCase('pl'))).size,30);
+  assert.deepEqual(levels.map(l=>l.background).sort((a,b)=>a-b),Array.from({length:30},(_,i)=>i));
   for (const [i,level] of levels.entries()) {
     assert.ok(Number.isInteger(level.theme)&&level.theme>=0&&level.theme<6,level.name);
-    assert.ok(Number.isInteger(level.background)&&level.background>=0&&level.background<12,level.name);
     assert.ok(Number.isInteger(level.music)&&level.music>=0&&level.music<6,level.name);
     if (i<6) assert.equal(level.theme,i);
     else assert.ok(level.objects.some(o=>o.type==='scout'),level.name);

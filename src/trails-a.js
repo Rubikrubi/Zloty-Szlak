@@ -99,7 +99,7 @@ export function trailsA(kit) {
   // 9. Two routes run together along the high street. Each entrance to the
   // roof walk has a ladder. The station bell and the yard divide the street.
   {
-    const [ground,gap]=stage('Dachy poczty',3);
+    const [ground,gap]=stage('Dachy poczty',3,12);
     ground(2320,0,origin,barrel(58),roof(438),ladder(331,244),gem(469,244),line(424,3),
       roof(912),ladder(792,244),chest(948,244),patrol(691,88),camp(1220),roof(1597),scout(1618,84,244),
       arc(1796),spikes(1883),ammo(2168));
@@ -146,7 +146,7 @@ export function trailsA(kit) {
   // 10. The buzzards announce every bend. The upper branch above the first
   // powder depot is optional. Reach the roost by the stair of wooden ledges.
   {
-    const [ground,gap]=stage('Poczta lotnicza',4,10,4);
+    const [ground,gap]=stage('Poczta lotnicza',4,13,4);
     ground(1670,0,origin,rock(74),cactus(326),line(410,4),bird(779,313,126),fence(863),ammo(1022),
       plank(1120,283,117),chest(1243,117),tnt(1260,1.35),barrel(1512));
     gap(202);
@@ -192,7 +192,7 @@ export function trailsA(kit) {
   // 11. The lanterns mark the coach stops. There are two ways over the first
   // depot and a mandatory double ascent along the back of the last stockade.
   {
-    const [ground,gap]=stage('Nocny dyliżans',5,5,4);
+    const [ground,gap]=stage('Nocny dyliżans',5,14,4);
     ground(1810,0,origin,lamp(64),wagon(407),line(536,4),lamp(772),tower(955,235),
       gem(1026,235),scout(1219,133),barrel(1456),lamp(1662));
     gap(928,0,plank(109,269,74),lamp(151,74),line(217,3,74),lift(567,251,119,51,95));
@@ -234,7 +234,7 @@ export function trailsA(kit) {
   // 12. The town has closed off the road with timber barricades. Climb through
   // the customs sheds, descend to the loading bay and clear the last yard.
   {
-    const [ground,gap]=stage('Blokada na trakcie',1,9,5);
+    const [ground,gap]=stage('Blokada na trakcie',1,15,5);
     ground(1970,0,origin,cactus(62),wagon(384),line(508,4),scout(883,103),barrel(1037),
       roof(1328),ladder(1226,244),chest(1371,244),tnt(1555,1.3),fence(1813));
     gap(169);
@@ -280,7 +280,7 @@ export function trailsA(kit) {
   // 13. A prospecting party left a string of mineral samples on the ledges
   // above the river. Each double row of coins leads to a different overlook.
   {
-    const [ground,gap]=stage('Ślad pirytu',4,4,0);
+    const [ground,gap]=stage('Ślad pirytu',4,16,0);
     ground(1800,0,origin,rock(74),wagon(421),sign(619,'Poszukiwacze złota oznaczyli drogę parami monet.'),
       plank(831,208,110),line(891,2,110),plank(1177,308,232),gem(1369,232),
       cactus(1106),bug(1341,138),ammo(1667));
@@ -326,7 +326,7 @@ export function trailsA(kit) {
   // 14. Three underground galleries connected by double lifts and ladders.
   // Descending timber spans make a long staircase after the foreman's cabin.
   {
-    const [ground,gap]=stage('Szyb pod zegarem',2,8,2);
+    const [ground,gap]=stage('Szyb pod zegarem',2,17,2);
     ground(1890,0,origin,lamp(74),barrel(320),line(411,4),lift(717,247,146,109,91),
       plank(1054,332,269),chest(1161,269),lamp(1340,269),brute(1132,139),rock(1445),
       ammo(1613),lamp(1782));

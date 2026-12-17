@@ -22,57 +22,92 @@ function texture(c, image, w, h, scale) {
   c.fillRect(0, 0, w, h)
 }
 
+// Bounds in ore.webp and the positions of two real gold flecks on each face.
+// The tops stay upright even on the narrowest partitions.
+const hatches = [
+  { crop: [10, 53, 607, 137], flecks: [[.15, .52], [.69, .48]] },
+  { crop: [10, 236, 606, 138], flecks: [[.62, .46], [.42, .51]] },
+]
+const blocks = [
+  { crop: [9, 420, 293, 169], flecks: [[.49, .43], [.08, .5]] },
+  { crop: [326, 420, 291, 169], flecks: [[.59, .46], [.45, .45]] },
+]
+const walls = [
+  { crop: [954, 38, 277, 550], flecks: [[.41, .36], [.74, .23]] },
+  { crop: [760, 38, 163, 550], flecks: [[.47, .44], [.22, .23]] },
+  { crop: [651, 38, 75, 550], flecks: [[.44, .64], [.27, .21]] },
+]
+
+// Each chip carries a little of the same slate or crinkled foil as the wall.
+const fragments = [[1050, 343], [1000, 72], [550, 152], [1052, 230], [861, 427]]
+export function drawOreChip(c, atlas, index) {
+  const [sx, sy] = fragments[index % fragments.length]
+  c.save()
+  c.beginPath()
+  c.moveTo(-1, .2)
+  c.lineTo(-.45, -.85)
+  c.lineTo(.72, -.54)
+  c.lineTo(1, .36)
+  c.lineTo(.07, .94)
+  c.closePath()
+  c.clip()
+  c.drawImage(atlas, sx, sy, 38, 38, -1, -1, 2, 2)
+  fill(c, [[-1, .2], [-.45, -.85], [.72, -.54], [-.16, -.25]], '#ffcf854d')
+  c.restore()
+}
+
 export function miningArt(pictures, sparkle, glow) {
   function stone(c, { x, y, w, h }, t) {
     c.save()
     c.translate(x, y)
-    if (h > w) {
-      c.translate(w, 0)
-      c.rotate(Math.PI / 2)
-      ;[w, h] = [h, w]
-    }
-    // Keep the vein legible on a thin hatch and on a tall wall alike.
-    const bevel = Math.min(7, h * 0.16)
-    c.fillStyle = '#2c1e19'
+    // Hide the ladder and landing all the way to the chipped silhouette.
+    c.fillStyle = '#372721'
     c.fillRect(0, 0, w, h)
     c.beginPath()
-    c.roundRect(1, 1, w - 2, h - 2, bevel)
+    c.rect(0, 0, w, h)
     c.clip()
-    texture(c, pictures.coal, w, h, 0.34)
-    const shade = c.createLinearGradient(0, 0, 0, h)
-    shade.addColorStop(0, '#ffbb55b0')
-    shade.addColorStop(0.13, '#ce7b3545')
-    shade.addColorStop(0.72, '#5c31182b')
-    shade.addColorStop(1, '#1b0e0fc9')
+
+    // A very long custom block can span the whole map. Repeat along its
+    // long axis without allocating a surface the size of the level.
+    const cols = Math.max(1, Math.min(64, Math.round(w / (4.2 * h))))
+    const rows = Math.max(1, Math.min(64, Math.round(h / (7.2 * w))))
+    const width = w / cols, height = h / rows
+    const aspect = width / height
+    const seed = Math.floor(x / 97) + Math.floor(y / 53)
+    const size = Math.min(width, height)
+    for (let i = 0; i < cols * rows; i++) {
+      const left = (i % cols) * width, top = Math.floor(i / cols) * height
+      const variant = (seed + i) & 1
+      const face = aspect > 2.35 ? hatches[variant] : aspect >= .78 ? blocks[variant]
+        : walls[aspect < .21 ? 2 : aspect < .385 ? 1 : 0]
+      c.drawImage(pictures.ore, ...face.crop, left, top, width, height)
+
+      // Stagger the reflections; the fracture is readable even between glints.
+      if (size < 12) continue
+      const phase = t * 2.6 + seed * .57 + i * 1.8
+      for (const [j, [u, v]] of face.flecks.entries()) {
+        const pulse = Math.max(0, Math.cos(phase + j * 2.65)) ** 4
+        if (pulse < .012) continue
+        const a = left + u * width, b = top + v * height
+        const radius = Math.min(8, size * .15) * pulse * (j ? .72 : 1)
+        glow(c, a, b, radius * 2.4, '#ffd268ad')
+        sparkle(c, a, b, radius)
+      }
+    }
+    // Soft contact shadows where the stone meets the surrounding scenery.
+    const inset = Math.min(7, size * .14)
+    const shade = c.createLinearGradient(0, 0, w, 0)
+    shade.addColorStop(0, '#35190e84')
+    shade.addColorStop(inset / w, '#ffdc9e08')
+    shade.addColorStop(1 - inset / w, '#21121a00')
+    shade.addColorStop(1, '#21121a94')
     c.fillStyle = shade
     c.fillRect(0, 0, w, h)
-    c.lineJoin = 'round'
-    const n = Math.min(80, Math.max(1, Math.round(w / 162)))
-    for (let i = 0; i < n; i++) {
-      const step = w / n
-      c.save()
-      c.translate(i * step, 0)
-      const seam = [
-        [0, h * .48], [step * .2, h * .34], [step * .3, h * .58], [step * .45, h * .42],
-        [step * .53, h * .63], [step * .74, h * .3], [step * .8, h * .47], [step, h * .48],
-      ]
-      const branch = [seam[3], [step * .42, h * .24], [step * .47, 0]]
-      const split = [seam[4], [step * .62, h * .7], [step * .58, h * .87], [step * .65, h]]
-      for (const edge of [branch, split]) {
-        line(c, edge, '#180e0c', bevel * .85)
-        line(c, edge, '#f19134', bevel * .24)
-      }
-      fill(c, [seam[1], seam[2], [step * .25, h * .9]], '#05041459')
-      fill(c, [seam[3], seam[4], seam[5]], '#ffd08342')
-      line(c, seam, '#1c1013', bevel * 1.65)
-      line(c, seam, '#b75716', bevel * .91)
-      line(c, seam, '#ffbd35', bevel * .46)
-      line(c, seam.slice(3, 6), '#fff3a2', bevel * .21)
-      const [a, b] = seam[i % 2 ? 2 : 5]
-      glow(c, a, b, 3 * bevel, '#ffc13890')
-      sparkle(c, a, b, bevel * (1.25 + .55 * Math.cos(t * 4 + x + i)))
-      c.restore()
-    }
+    const foot = c.createLinearGradient(0, h - inset, 0, h)
+    foot.addColorStop(0, '#20101500')
+    foot.addColorStop(1, '#201015a1')
+    c.fillStyle = foot
+    c.fillRect(0, h - inset, w, inset)
     c.restore()
   }
 

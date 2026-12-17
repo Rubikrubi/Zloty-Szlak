@@ -130,7 +130,7 @@ export function markup(app) {
         '<div class="title-screen"><div class="title-stack"><img alt="Złoty Szlak" class="brand" src="' +
         path('logo') +
         '"><nav>' +
-        button('play', image('badge') + (save.unlocked > 1 || save.flag ? 'Kontynuuj' : 'Graj'), 'gold primary') +
+        button('play', image('badge') + (save.unlocked > 1 || app.continueFlag ? 'Kontynuuj' : 'Graj'), 'gold primary') +
         button('levels', 'Wybór poziomu', 'teal') +
         button('editor', 'Edytor poziomów') +
         button('library', 'Moje poziomy') +
@@ -139,8 +139,18 @@ export function markup(app) {
         round('help', 'Jak grać') +
         round('mute', o.muted ? 'Włącz dźwięk' : 'Wycisz dźwięk', '', o.muted ? 'mute' : 'sound') +
         round('fullscreen', 'Pełny ekran') +
-        (app.desktop ? round('exit', 'Zamknij grę') : '') +
-        '</div></div></div>'
+        '</div></div>' +
+        button('exit', '<svg aria-hidden="true" viewBox="0 0 24 24">' + paths.exit + '</svg> Wyjdź', 'red exitButton') +
+        '</div>'
+      )
+    case 'farewell':
+      return panel(
+        'Do zobaczenia!',
+        '<p>Możesz już zamknąć tę kartę.</p><div class="buttons">' +
+          button('menu', 'Wróć do gry', 'teal compact') +
+          '</div>',
+        '',
+        false,
       )
     case 'heroes':
       return panel(
@@ -199,7 +209,7 @@ export function markup(app) {
             .slice(first, first + chapterSize)
             .map((l, offset) => {
               const i = first + offset
-              const locked = i >= save.unlocked,
+              const locked = i >= app.availableLevels,
                 r = save.results[i]
               return (
                 '<button class="level" data-act="level-' +
@@ -207,7 +217,7 @@ export function markup(app) {
                 '" ' +
                 (locked ? 'disabled' : '') +
                 '>' +
-                image(backdrops[l.background], 'vista') +
+          image('vistas/' + backdrops[l.background], 'vista') +
                 '<span class="number">' +
                 (i + 1) +
                 '</span>' +
@@ -285,7 +295,12 @@ export function markup(app) {
           setting('shake', 'Wstrząsy kamery') +
           setting('particles', 'Liczba cząsteczek', 'Pełna', 'Mała') +
           setting('hd', 'Rozdzielczość', '1920 × 1080', '1280 × 720') +
-          '<div class="setting"><span>Pełny ekran</span><button class="switch on" data-act="fullscreen">Przełącz</button></div></div>' +
+          '<div class="setting"><span>Pełny ekran</span><button class="switch on" data-act="fullscreen">Przełącz</button></div>' +
+          '<div class="setting"><button class="unlockLevels" data-act="opt-allLevels" aria-pressed="' +
+          o.allLevels +
+          '"><span>Odblokuj wszystkie poziomy</span><span aria-hidden="true" class="switch ' +
+          (o.allLevels ? 'on">Włączone' : '">Wyłączone') +
+          '</span></button></div></div>' +
           difficulty(o.difficulty, app.fromPanel === 'pause') +
           back(),
         'options',
@@ -335,7 +350,9 @@ export function markup(app) {
     }
     case 'shop':
       return shop(sim, kind === 'campaign')
-    case 'results':
+    case 'results': {
+      const nextLabel =
+        index === levels.length - 1 ? 'Finał' : index + 1 < app.availableLevels ? 'Następny poziom' : 'Wybór poziomu'
       return panel(
         kind === 'test' ? 'Udany test!' : 'Poziom ukończony',
         '<p class="sub">' +
@@ -360,22 +377,24 @@ export function markup(app) {
               (sim.deaths ? 'Przejdź trasę bez utraty życia.' : '')) +
           '</p>' +
           '<div class="buttons">' +
-          (kind === 'campaign'
-            ? button('next', index === levels.length - 1 ? 'Finał' : 'Następny poziom', 'teal compact')
-            : '') +
+          (kind === 'campaign' ? button('next', nextLabel, 'teal compact') : '') +
           button('restart', 'Jeszcze raz', 'compact') +
           button('leave', returnTitle, 'compact') +
           '</div>',
         '',
         false,
       )
-    case 'ending':
+    }
+    case 'ending': {
+      const completed = save.results.filter((r) => r?.stars).length
       return panel(
         'Koniec wyprawy',
         image('badge', 'endBadge') +
-          '<h2>Szlak znów jest bezpieczny!</h2><p>Herszt pokonany! Za tobą wszystkie ' +
-          levels.length +
-          ' poziomów.<br>Wróć po brakujące skarby albo zbuduj własną przygodę.</p><div class="stats"><div><strong>' +
+          '<h2>Szlak znów jest bezpieczny!</h2><p>Herszt pokonany! ' +
+          (completed === levels.length
+            ? 'Za tobą wszystkie ' + levels.length + ' poziomów.'
+            : 'Ukończono ' + completed + ' z ' + levels.length + ' poziomów.') +
+          '<br>Wróć po brakujące skarby albo zbuduj własną przygodę.</p><div class="stats"><div><strong>' +
           save.results.reduce((n, r) => n + (r?.stars || 0), 0) +
           ' / ' +
           levels.length * 3 +
@@ -386,6 +405,7 @@ export function markup(app) {
         '',
         false,
       )
+    }
     default:
       return ''
   }

@@ -1,4 +1,5 @@
 import { limit, pictures as img, label, world, sparkle, glow } from './world.js'
+import { drawOreChip } from './mining.js'
 export const clock = (time) =>
   [Math.floor(time / 60), Math.floor(time % 60)].map((n) => String(n).padStart(2, '0')).join(':')
 const dark = '#40261eef',
@@ -171,7 +172,7 @@ export class Stage {
           k: 'shard', x: x + (Math.random() - .5) * e.w, y: y + (Math.random() - .5) * e.h, t,
           vx: (Math.random() - .5) * 420, vy: -100 - Math.random() * 230,
           r: 4 + Math.random() * 8, life: .54 + Math.random() * .36,
-          color: ['#9a6950', '#675352', '#494148', '#b57a32'][i % 4],
+          chip: i,
         })
         continue
       }
@@ -212,22 +213,7 @@ export class Stage {
         c.translate(p.x + p.vx * dt, p.y + p.vy * dt + 630 * dt * dt)
         c.rotate(p.vx * dt * .09)
         c.scale(p.r, p.r)
-        c.fillStyle = p.color
-        c.beginPath()
-        c.moveTo(-1, .2)
-        c.lineTo(-.45, -.85)
-        c.lineTo(.72, -.54)
-        c.lineTo(1, .36)
-        c.lineTo(.07, .94)
-        c.closePath()
-        c.fill()
-        c.fillStyle = '#ffcb8080'
-        c.beginPath()
-        c.moveTo(-1, .2)
-        c.lineTo(-.45, -.85)
-        c.lineTo(.72, -.54)
-        c.lineTo(-.16, -.25)
-        c.fill()
+        drawOreChip(c, img.ore, p.chip)
         c.restore()
       } else {
         const x = p.x + p.vx * dt,

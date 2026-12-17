@@ -174,19 +174,19 @@ try {
   await click('editor')
   await p.locator('.ew-world').waitFor()
   const sky = p.locator('[data-field=background]')
-  assert.equal(await sky.locator('option').count(), 12)
-  await sky.selectOption('11')
+  assert.equal(await sky.locator('option').count(), 30)
+  await sky.selectOption('29')
   await p.locator('[data-kind=scout]').click()
   await p.locator('.ew-world').click({ position: { x: 650, y: 315 } })
   await p.keyboard.press('Escape')
   const draft = await p.evaluate(() => JSON.parse(localStorage.getItem('szlak.editor.v1.draft')).level)
   assert.equal(draft.objects.at(-1).type, 'scout')
-  assert.equal(draft.background, 11)
+  assert.equal(draft.background, 29)
   await p.locator('.ew [data-action=test]').first().click()
   await check('play')
   assert.deepEqual(
     await p.evaluate(() => [trail.sim.difficulty, trail.sim.level.background, trail.sim.enemies.at(-1).type]),
-    ['hard', 11, 'scout'],
+    ['hard', 29, 'scout'],
   )
   await click('leave')
   await p.locator('.ew-world').waitFor()
