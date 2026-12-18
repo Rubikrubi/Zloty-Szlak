@@ -1,56 +1,38 @@
-import { limit, pictures as img, label, world, sparkle, glow } from './world.js'
+import { limit, pictures as img, label, placard, world, sparkle, glow } from './world.js'
+import { feltStrip } from './handmade-platforms.js'
 import { drawOreChip } from './mining.js'
 export const clock = (time) =>
   [Math.floor(time / 60), Math.floor(time % 60)].map((n) => String(n).padStart(2, '0')).join(':')
-const dark = '#40261eef',
-  white = '#ffefc8'
-function sew(c, x, y, w, h, fill = dark) {
-  c.save()
-  c.beginPath()
-  c.roundRect(x, y, w, h, 15)
-  c.fillStyle = fill
-  c.fill()
-  c.lineWidth = 2
-  c.strokeStyle = '#462415b0'
-  c.stroke()
-  c.setLineDash([6, 5])
-  c.lineWidth = 1.2
-  c.strokeStyle = '#ebbc7f92'
-  c.beginPath()
-  c.roundRect(x + 5, y + 5, w - 10, h - 10, 11)
-  c.stroke()
-  c.restore()
-}
+const white = '#ffefc8'
 const draw = (c, n, x, y, w, h = w) => c.drawImage(img[n], x - w / 2, y - h / 2, w, h)
-function ribbon(c, text, y, fill = dark) {
+function ribbon(c, text, y, color = 'brown') {
   c.font = '900 20px Nunito'
-  const w = Math.min(1170, c.measureText(text).width + 62)
-  sew(c, 640 - w / 2, y - 24, w, 48, fill)
-  label(c, text, 640, y + 1, 20)
+  const w = limit(Math.ceil(c.measureText(text).width) + 84, 150, 1170)
+  placard(c, text, 640, y, w, 48, 20, color, 'Nunito')
 }
 function hud(c, sim, stage) {
   const p = sim.player,
     t = sim.time
-  sew(c, 21, 19, 376, 59)
+  feltStrip(c, img['menu-brown'], 9, 14, 396, 70)
   for (let i = 0; i < p.maxHp; i++) {
     c.globalAlpha = i < p.hp ? 1 : 0.24
-    const gap = Math.min(34, 167 / p.maxHp)
-    draw(c, 'heart', 115 + (i - (p.maxHp - 1) / 2) * gap, 49, gap - 2, (gap - 2) * 0.92)
+    const gap = Math.min(32, 155 / p.maxHp)
+    draw(c, 'heart', 124 + (i - (p.maxHp - 1) / 2) * gap, 49, gap - 2, (gap - 2) * 0.92)
   }
   c.globalAlpha = 1
   c.fillStyle = '#ffeca543'
   c.fillRect(208, 33, 1, 31)
   draw(c, 'ammo', 239, 48, 31, 34)
-  label(c, p.ammo, 277, 50, 24)
-  draw(c, 'dynamite', 329, 48, 28, 34)
-  label(c, p.dynamite, 363, 50, 24)
+  label(c, p.ammo, 277, 50, 24, white, 'Nunito', 41)
+  draw(c, 'dynamite', 319, 48, 28, 34)
+  label(c, p.dynamite, 352, 50, 24, white, 'Nunito', 33)
   if (p.reloading) {
     c.fillStyle = '#e2c47f'
     c.fillRect(226, 66, 64 * (1 - p.reloading / 0.78), 3)
   }
-  sew(c, 825, 19, 363, 59)
-  draw(c, 'coin', 857, 48, 32, 33)
-  label(c, p.coins, 901, 50, 24)
+  feltStrip(c, img['menu-brown'], 817, 14, 377, 70)
+  draw(c, 'coin', 869, 48, 32, 33)
+  label(c, p.coins, 913, 50, 24, white, 'Nunito', 50)
   draw(c, 'gem', 962, 48, 36, 31)
   label(c, p.gems + '/' + sim.totalGems, 1018, 44, 21)
   // Filled turquoise stitches show how many rescues are still available.
@@ -61,28 +43,24 @@ function hud(c, sim, stage) {
     c.roundRect(997 + 15 * i, 59, 12, 5, 2.5)
     c.fill()
   }
-  draw(c, 'clock', 1086, 48, 30, 36)
-  label(c, clock(t), 1139, 50, 22)
+  draw(c, 'clock', 1069, 48, 30, 36)
+  label(c, clock(t), 1123, 50, 22, white, 'Nunito', 65)
   if (sim.boss && !sim.inVault) {
     const e = sim.boss
-    sew(c, 413, 19, 395, 61, '#552219f7')
-    label(c, 'Herszt  •  Faza ' + e.phase, 610, 39, 19, white, 'Rye')
+    feltStrip(c, img['menu-red'], 413, 15, 395, 68)
+    label(c, 'Herszt  •  Faza ' + e.phase, 610, 41, 19, white, 'Rye')
     c.fillStyle = '#200e0f'
-    c.fillRect(437, 55, 347, 10)
+    c.fillRect(458, 55, 305, 8)
     c.fillStyle = '#ff7e42'
-    c.fillRect(437, 55, (347 * e.hp) / e.maxHp, 10)
+    c.fillRect(458, 55, (305 * e.hp) / e.maxHp, 8)
   } else if (t < 4.2 && !sim.inVault) {
     c.globalAlpha = limit((4.2 - t) * 2, 0, 1)
-    const s = stage.label
-    c.font = '400 22px Rye'
-    const size = Math.min(22, (22 * 309) / Math.max(1, c.measureText(s).width))
-    c.drawImage(img.teal, 422, 13, 378, 71)
-    label(c, s, 611, 48, size, white, 'Rye')
+    placard(c, stage.label, 611, 48, 378, 71, 22)
     c.globalAlpha = 1
   }
   if (p.dead) ribbon(c, sim.spawn.type === 'checkpoint' ? 'Powrót do chorągwi…' : 'Powrót na początek…', sim.underground ? 115 : 618)
   else if (sim.prompt) ribbon(c, stage.usingPad ? sim.prompt.replace(/^E  •/, 'Y  •') : sim.prompt,
-    sim.underground || sim.inVault ? 110 : 642, '#174b46f7')
+    sim.underground || sim.inVault ? 110 : 642, 'teal')
   else if (stage.message && t < stage.until) {
     c.globalAlpha = limit((stage.until - t) * 3, 0, 1)
     ribbon(c, stage.message, sim.underground || sim.inVault ? 110 : 647)

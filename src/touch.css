@@ -81,21 +81,9 @@
   justify-content: space-between;
   gap: 5px;
 }
-.pad-info,
-.pad-hint,
-.pad-boss {
-  background: #392014ed;
-  box-shadow:
-    0 2px 3px #24120955,
-    inset 0 0 0 1px #351708;
-  outline: 1px dashed #e5b97797;
-  outline-offset: -4px;
-  border-radius: 13px;
-  text-shadow: 0 1px 2px #301405b5;
-}
 .pad-info {
   height: 42px;
-  padding: 7px 11px;
+  padding: 7px 19px;
   font-size: clamp(12px, 1.9vw, 17px);
   display: flex;
   align-items: center;
@@ -149,6 +137,20 @@
     opacity: 0.45;
   }
 }
+/* Keep the end stitches clear of the text even when a hint wraps. */
+.pad-info,
+.pad-name,
+.pad-hint,
+.pad-boss {
+  border: 1px solid transparent;
+  border-image: var(--menu-teal) 30 88 fill / 8px 22px / 0 round stretch;
+  filter: drop-shadow(0 2px 2px #24120955);
+  text-shadow: 0 1px 2px #2b160a;
+}
+.pad-info {
+  border-image-source: var(--menu-brown);
+  border-image-width: 8px 18px;
+}
 .pad-name,
 .pad-boss {
   position: absolute;
@@ -165,11 +167,14 @@
   text-align: center;
 }
 .pad-name {
-  background: var(--teal) center/100% 100% no-repeat;
   width: min(30vw, 340px);
   height: 42px;
-  padding: 0 14px;
-  text-shadow: 0 1px 2px #2b160a;
+  padding: 0 22px;
+}
+.pad-name strong {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 .pad-name img {
   display: none;
@@ -183,13 +188,13 @@
   height: 44px;
   width: min(26%, 250px);
   flex-direction: column;
-  background: #682e1cf5;
+  border-image-source: var(--menu-red);
   font:
     900 14px/1.12 Nunito,
     sans-serif;
 }
 .pad-boss meter {
-  width: 84%;
+  width: calc(100% - 46px);
   height: 13px;
 }
 .pad-boss meter::-webkit-meter-bar {
@@ -200,6 +205,7 @@
   background: #ff9353;
 }
 .pad-hint {
+  border-image-source: var(--menu-brown);
   position: absolute;
   bottom: 10px;
   left: 50%;
@@ -207,7 +213,7 @@
   text-align: center;
   width: max-content;
   max-width: min(50%, 620px);
-  padding: 8px 14px;
+  padding: 9px 22px;
   font-size: clamp(12px, 1.7vw, 17px);
   line-height: 1.26;
   overflow-wrap: anywhere;
@@ -348,13 +354,25 @@
   font-size: clamp(9px, calc(var(--pad-button) * 0.15), 13px);
 }
 #touch-controls [data-touch='interact'] {
-  --fill: #774213;
-  width: calc(var(--pad-button) * 1.45);
+  background: none;
+  border-image: var(--menu-teal) 30 88 fill / 24% 15% stretch;
+  outline: none;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 2px #24120988);
+  opacity: 1;
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: 4px;
+  width: calc(var(--pad-button) * 2);
   height: calc(var(--pad-button) * 0.95);
   right: calc(var(--pad-side) + var(--pad-button) * 2.35);
   bottom: calc(var(--pad-base) + var(--pad-button) * 0.86);
   border-radius: 22px;
   font-size: clamp(13px, calc(var(--pad-button) * 0.24), 18px);
+}
+#touch-controls [data-touch='interact'] img {
+  width: calc(var(--pad-button) * 0.38);
+  height: calc(var(--pad-button) * 0.38);
 }
 #touch-controls .pad-action.spent {
   filter: saturate(0.35);
@@ -371,6 +389,7 @@
   inset: 0 9px auto;
   height: var(--pad-top);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   gap: clamp(5px, 1.5vh, 20px);
 }
@@ -396,6 +415,7 @@
 .stacked .pad-hint {
   top: calc(var(--pad-bottom) + 14px);
   bottom: auto;
+  transform: translate(-50%, min(0px, calc(var(--pad-hint-room) - 100%)));
   max-width: 90%;
   font-size: clamp(14px, 2.3vw, 19px);
 }
@@ -424,7 +444,8 @@
   background: #2813099c;
 }
 #touch-controls.narrow .pad-info {
-  padding: 6px;
+  padding: 5px 13px;
+  border-image-width: 7px 12px;
   gap: 5px;
   font-size: 12px;
   height: 34px;
@@ -451,7 +472,7 @@
 #touch-controls .pad-stick.over-player {
   opacity: 0.46;
 }
-@media (max-width: 880px) {
+@media (max-width: 1020px) {
   #touch-controls:not(.stacked) .pad-name {
     top: 49px;
     left: calc(50% + 27px);
@@ -476,6 +497,7 @@
     font-size: 13px;
   }
   .touch-playing #ui .pauseButton {
+    top: calc(env(safe-area-inset-top) + 4px);
     width: 38px;
     height: 38px;
     right: calc(env(safe-area-inset-right) + 6px);
@@ -493,6 +515,26 @@
   }
   #touch-controls .pad-hint {
     font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .stacked .pad-name img {
+    display: none;
+  }
+  #touch-controls.narrow .pad-info {
+    gap: 3px;
+    font-size: 11px;
+    padding-inline: 11px;
+    border-image-width: 7px 10px;
+  }
+  #touch-controls.narrow .pad-lives img {
+    width: 10px;
+  }
+  #touch-controls.narrow .pad-stat img {
+    width: 12px;
+  }
+  #touch-controls.narrow .pad-stat {
+    gap: 1px;
   }
 }
 @media (max-height: 340px) {

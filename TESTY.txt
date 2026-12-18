@@ -1,3 +1,18 @@
+ZŁOTY SZLAK 1.3.6  •  KREMOWY ŚCIEG  •  18 grudnia 2026
+
+ZMIANY
+1. Filcowe przyciski menu i szyldy na wszystkich 30 planszach mają wspólny wzór „Kremowy ścieg”. Licznik wersji w prawym dolnym rogu menu pobiera numer z package.json.
+2. Szyldy sklepów są turkusowe, a mety czerwone. Drogowskazy zachowały drewniany słupek i dostały kremową strzałkę na brązowym filcu. Ten sam wzór pojawia się w skarbcu, na paskach zasobów, przy nazwach plansz i w podpowiedziach.
+3. Na telefonach długie podpowiedzi przesuwają się ponad drążek. Przy małej szerokości ekranu nazwa planszy ma więcej miejsca, a przyciski interakcji pokazują ikonę obok tekstu.
+
+WYNIKI WERYFIKACJI
+• npm test — 183 testy zakończone powodzeniem.
+• tests/menu-options.mjs — położenie numeru wersji, przyciski i obsługa menu w siedmiu rozmiarach ekranu. Sprawdzono numer v 1,3,6 także w gotowym wydaniu przeglądarkowym.
+• tests/scenery.mjs — 90 widoków na 30 planszach. Dodatkowo sprawdzono widoczność strzałek i napisów na 50 drogowskazach, 164 szyldach sklepów i 30 oznaczeniach mety.
+• tests/touch.mjs, tests/mobile-game.mjs, tests/vault-ui.mjs i tests/editor-game.mjs — sterowanie, obracanie ekranu, sklep, skarbiec i przejście między edytorem a grą. Układ długich nazw i liczników sprawdzono w 21 rozmiarach ekranu w Chromium i WebKit. Telefony i tablety testowano w emulacji.
+• tests/desktop.mjs — gra 1.3.6 na Windows x64, pełny ekran, ustawienia, edytor i reset na osobnym profilu.
+• tools/check-installer.mjs — suma SHA-256 instalatora wydania jest prawidłowa. W odizolowanej instalacji testowej porównano 147 plików z gotową grą, sprawdzono skróty, licencje i uruchomienie wersji 1.3.6. Odinstalowanie pozostawiło profil i plik użytkownika.
+
 ZŁOTY SZLAK 1.3.5  •  UKRYTY SKARBIEC I FILCOWE POMOSTY  •  18 grudnia 2026
 
 ZMIANY

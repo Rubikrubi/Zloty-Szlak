@@ -1,5 +1,6 @@
 // Disposable profiles for the main-menu exit and free level selection.
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
@@ -8,6 +9,7 @@ import { levels } from '../src/levels.js'
 import { Simulation } from '../src/sim.js'
 
 const key = 'zloty-szlak.progress.1'
+const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 const server = await createServer({ server: { host: '127.0.0.1', port: 5194, watch: null, hmr: false } })
 await server.listen()
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -59,6 +61,25 @@ try {
     await p.goto(server.resolvedUrls.local[0])
     await screen('menu')
     await inspect('exit')
+    const label = p.locator('.title-screen .game-version')
+    assert.equal(await label.textContent(), 'v ' + version.replaceAll('.', ','))
+    const versionLayout = await label.evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      const buttons = [...document.querySelectorAll('.title-screen button')]
+      return {
+        right: innerWidth - box.right,
+        bottom: innerHeight - box.bottom,
+        overlaps: buttons.filter((button) => {
+          const r = button.getBoundingClientRect()
+          return r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top
+        }).map((button) => button.dataset.act),
+        felt: buttons.every((button) => getComputedStyle(button).backgroundImage.includes('/art/menu-')),
+      }
+    })
+    assert.ok(versionLayout.right >= 0 && versionLayout.right <= 25, JSON.stringify(versionLayout))
+    assert.ok(versionLayout.bottom >= 0 && versionLayout.bottom <= 25, JSON.stringify(versionLayout))
+    assert.deepEqual(versionLayout.overlaps, [])
+    assert.ok(versionLayout.felt)
     if (touch) await click('exit')
     else {
       await press(15) // Graj
@@ -67,6 +88,7 @@ try {
       await press(0)
     }
     await screen('farewell')
+    assert.equal(await label.count(), 0)
     assert.ok(await p.evaluate(() => trail.soundtrack.paused))
     if (touch) await click('menu')
     else await press(1)

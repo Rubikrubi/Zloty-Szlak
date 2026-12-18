@@ -155,10 +155,12 @@ export class TouchControls {
     set('button', size)
     const base = upright ? limit((spare - y - stick) * 0.43, 10, 118) : limit(h * 0.045, 9, 28)
     set('base', base)
-    // On short portrait screens, lift the prompt just enough to clear both thumbs.
-    // Allow room for either a two-line hint or the contextual action button.
+    // Reserve room for the action button. Longer signs can move up by the
+    // extra height of their wrapped lines without measuring text each frame.
     const controlsTop = h - base - Math.max(stick, size * 2.1)
-    set('bottom', Math.min(y + 720 * scale, controlsTop - Math.max(72, size + 16)))
+    const bottom = Math.min(y + 720 * scale, controlsTop - Math.max(72, size + 16))
+    set('bottom', bottom)
+    set('hint-room', controlsTop - bottom - 20)
     this.metrics = { w, h, view, y, scale, stick, base, side, size, upright }
     this.root.style.setProperty('--pad-scale', scale)
     this.stage.viewWidth = view

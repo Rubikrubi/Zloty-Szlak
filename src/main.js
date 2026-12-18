@@ -26,10 +26,11 @@ for (const [v, k] of Object.entries({
   badge: 'badge',
   paper: 'paper',
   wood: 'timber',
-  gold: 'gold',
-  walnut: 'walnut',
-  teal: 'teal',
-  redboard: 'red',
+  'menu-gold': 'menu-gold',
+  'menu-brown': 'menu-brown',
+  'menu-teal': 'menu-teal',
+  'menu-red': 'menu-red',
+  'menu-round': 'menu-round',
   card: 'card',
 }))
   root.style.setProperty('--' + v, 'url("' + path(k) + '")')

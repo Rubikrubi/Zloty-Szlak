@@ -36,6 +36,11 @@
   padding-block: max(6px, env(safe-area-inset-top)) max(9px, env(safe-area-inset-bottom));
   background-position: 70% center;
 }
+.touch-device .game-version {
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(9px, env(safe-area-inset-bottom));
+  font-size: clamp(13px, 2vmin, 16px);
+}
 .touch-device .title-stack {
   position: static;
   width: min(46%, 520px);
@@ -45,13 +50,12 @@
 .touch-device .title-extras {
   top: max(10px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
-  gap: 4px;
 }
 .touch-device #ui .title-extras .plank {
-  width: clamp(112px, 19vmin, 145px);
+  width: clamp(112px, 24vw, 141px);
   height: clamp(46px, 7vmin, 54px);
-  gap: 5px;
-  font-size: clamp(16px, 2.8vmin, 20px);
+  gap: 4px;
+  font-size: clamp(16px, 2.5vmin, 18px);
 }
 .touch-device .brand {
   width: 98%;
@@ -517,9 +521,19 @@
       linear-gradient(transparent 35%, #47250fee 63%, #251204a6),
       var(--cover) 91% top / auto 64% no-repeat,
       var(--wood) center / cover;
-    padding-bottom: max(4vh, env(safe-area-inset-bottom));
+    flex-direction: column;
+    padding-bottom: max(9px, env(safe-area-inset-bottom));
+  }
+  .touch-device .game-version {
+    position: static;
+    align-self: flex-end;
+    margin-top: 8px;
+  }
+  .touch-device #ui .title-extras .plank {
+    width: min(141px, 44vw);
   }
   .touch-device .title-stack {
+    flex: none;
     width: min(100%, 490px);
     margin: auto auto 0;
     gap: clamp(9px, 1.8vh, 18px);

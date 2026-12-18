@@ -114,6 +114,20 @@ body {
   inset: 0;
   background: var(--cover) center center/cover no-repeat;
 }
+.game-version {
+  position: absolute;
+  right: 20px;
+  bottom: 17px;
+  padding: 0.4em 1.45em 0.5em;
+  background: var(--menu-brown) center/100% 100% no-repeat;
+  color: #ffefc7;
+  font: 900 17px/1.1 Nunito, sans-serif;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #241308;
+  filter: drop-shadow(0 2px 2px #28140352);
+  pointer-events: none;
+}
 .title-stack {
   position: absolute;
   top: 35px;
@@ -138,35 +152,40 @@ body {
   gap: 12px;
   width: 322px;
   height: 65px;
-  background: var(--walnut) center/100% 100% no-repeat;
+  background: var(--menu-brown) center/100% 100% no-repeat;
   font:
     400 25px Rye,
     Georgia,
     serif;
   color: #ffefc7;
   text-shadow:
-    0 2px 2px #311b0d,
-    0 1px 5px #311b0d;
-  filter: drop-shadow(0 4px 2px #28140342);
+    0 1px 2px #1c0c07,
+    0 1px 6px #260d0a99;
+  filter: drop-shadow(0 3px 2px #32170357);
+}
+#ui .title-stack .plank {
+  width: 350px;
+  height: 63px;
+  font-size: 23.5px;
 }
 #ui .plank.teal {
-  background-image: var(--teal);
+  background-image: var(--menu-teal);
 }
 #ui .plank.red {
-  background-image: var(--redboard);
+  background-image: var(--menu-red);
 }
 .title-extras {
   position: absolute;
-  top: 24px;
-  right: 28px;
+  top: 20px;
+  right: 20px;
   display: flex;
-  gap: 8px;
+  gap: 7px;
 }
 #ui .title-extras .plank {
-  width: 156px;
-  height: 54px;
-  font-size: 21px;
-  gap: 8px;
+  width: 174px;
+  height: 50px;
+  font-size: 19px;
+  gap: 6px;
 }
 .title-extras svg {
   width: 1.1em;
@@ -178,13 +197,13 @@ body {
   stroke-linejoin: round;
 }
 #ui .plank.gold {
-  background-image: var(--gold);
-  color: #542409;
-  text-shadow: 0 1px 0 #ffde8a;
+  background-image: var(--menu-gold);
+  color: #482007;
+  text-shadow: 0 1px 0 #fdebab88;
 }
 #ui .plank.primary {
-  width: 359px;
-  height: 77px;
+  width: 376px;
+  height: 75px;
   font-size: 33px;
   margin-bottom: 3px;
 }
@@ -192,6 +211,7 @@ body {
   width: 40px;
   height: 40px;
   object-fit: contain;
+  filter: drop-shadow(0 1.5px 1.2px #622903ae);
 }
 #ui .plank.compact {
   width: 235px;
@@ -207,7 +227,7 @@ body {
 }
 .title-stack nav {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   justify-items: center;
 }
 .title-row {
@@ -224,22 +244,9 @@ body {
   width: 55px;
   height: 55px;
   border-radius: 50%;
-  background:
-    linear-gradient(#3d25197f, #26160da0),
-    var(--wood) center/cover;
-  border: 2px solid #402214;
-  box-shadow:
-    inset 0 2px 0 #f6cf887a,
-    0 3px 4px #210e0b5c;
+  background: var(--menu-round) center/100% 100% no-repeat;
+  filter: drop-shadow(0 3px 1.8px #2b0d0852);
   color: #fff0c1;
-}
-#ui .round:before {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border: 1.5px dashed #e2b574b0;
-  border-radius: 50%;
-  pointer-events: none;
 }
 #ui .round svg {
   width: 25px;

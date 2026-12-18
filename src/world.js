@@ -4,7 +4,7 @@ import { stageScenery } from './scenery.js'
 import { puppet, loadPuppets, flyingHatchet } from './puppets.js'
 import { miningArt } from './mining.js'
 import { vault, prize } from './treasury.js'
-import { contactShadow as shadow, drawDeck, drawLadder, groundEdge, playerShadow } from './handmade-platforms.js'
+import { contactShadow as shadow, directionSign, drawDeck, drawLadder, feltStrip, groundEdge, playerShadow } from './handmade-platforms.js'
 
 export { shadow }
 
@@ -122,6 +122,7 @@ export async function loadArt() {
       pictures[n] = a
     }),
   ])
+  pictures.sign = directionSign(pictures.sign, pictures['menu-brown'])
 }
 function draw(c, n, x, y, w, h) {
   if (pictures[n]) c.drawImage(pictures[n], x - w / 2, y - h, w, h)
@@ -150,12 +151,18 @@ export function sparkle(c, x, y, r) {
   c.fillStyle = '#fff9ce'
   c.fill()
 }
-export function label(c, str, x, y, s = 20, color = '#fff4cc', font = 'Nunito') {
+export function label(c, str, x, y, s = 20, color = '#fff4cc', font = 'Nunito', maxWidth) {
   c.textAlign = 'center'
   c.textBaseline = 'middle'
   c.font = (font === 'Rye' ? '400' : '900') + ' ' + s + 'px "' + font + '"'
   c.fillStyle = color
-  c.fillText(str, x, y)
+  if (maxWidth) c.fillText(str, x, y, maxWidth)
+  else c.fillText(str, x, y)
+}
+export function placard(c, text, x, y, w, h, size, color = 'teal', font = 'Rye') {
+  feltStrip(c, pictures['menu-' + color], x - w / 2, y - h / 2, w, h)
+  const inset = Math.min(w * 0.18, h * 0.62)
+  label(c, text, x, y, size, color === 'gold' ? '#482007' : '#ffefc7', font, w - 2 * inset)
 }
 function timber(c, x, y, w, h) {
   c.drawImage(pictures.plank, x, y, w, h)
@@ -245,11 +252,8 @@ function object(c, o, t, theme, edit) {
     if (k === 'lantern') glow(c, x, y - 28, 72 + Math.sin(t * 7 + x) * 4, '#ffcb51cb')
     if (k === 'shop') stall(c, x, y + 1, w, h)
     else draw(c, k === 'checkpoint' && o.active ? 'active' : k, x, y + 1, w, h)
-    if (k === 'shop' || k === 'finish') {
-      const b = k === 'shop' ? 'Sklep' : 'Meta'
-      c.drawImage(pictures[k === 'shop' ? 'teal' : 'red'], x - 54, y - h - 23, 108, 33)
-      label(c, b, x, y - h - 7, 18, '#fff0c3', 'Rye')
-    }
+    if (k === 'shop') placard(c, 'Sklep', x, y - h - 7, 116, 37, 18)
+    if (k === 'finish') placard(c, 'Meta', x, y - h - 7, 116, 37, 18, 'red')
     return
   }
   if (k === 'secret' && !edit && !o.revealed) {
@@ -327,26 +331,22 @@ function treasureRoom(c, s, hero, effects, cx) {
   c.save()
   c.translate(-cx, 0)
   c.drawImage(pictures.treasury, 0, 0, 1280, 720)
-  const sign = (x, y, word) => {
-    draw(c, 'teal', x, y + 24, 152, 48)
-    label(c, word, x, y + 1, 22, '#ffefc0', 'Rye')
-  }
   const { exit, chest } = vault
   for (const o of [exit, chest]) shadow(c, o.x, y, 255)
   draw(c, 'gate-open', exit.x, y, 155, 176)
-  sign(exit.x, y - 196, 'Powrót')
+  placard(c, 'Powrót', exit.x, y - 196, 152, 48, 22)
   glow(c, chest.x, y - 78, 159 + 9 * Math.sin(t * 3), '#ffe080dc')
   draw(c, s.vaultOpened ? 'opened' : 'chest', chest.x, y, 186, s.vaultOpened ? 165 : 143)
   const title = s.vaultOpened ? 'Odznaka 100%' : 'Diamentowy skarbiec'
+  placard(c, title, 640, 246, s.vaultOpened ? 348 : 484, 70, 33, 'gold')
   c.save()
   c.shadowBlur = 7
   c.shadowColor = '#1b1308'
   c.shadowOffsetY = 3
-  label(c, title, 640, 253, 33, '#ffe4a0', 'Rye')
   if (s.vaultOpened) {
     const bob = Math.sin(t * 3) * 4
     draw(c, 'medal', 640, 358 + bob, 78, 90)
-    draw(c, 'walnut', 640, 659, 374, 68)
+    draw(c, 'menu-brown', 640, 659, 422, 68)
     for (const [k, x, amount] of [['coin', 516, prize.coins], ['ammo', 638, prize.ammo], ['dynamite', 757, prize.dynamite]]) {
       draw(c, k, x - 24, 644, 36, 38)
       label(c, '+' + amount, x + 24, 626, 24)

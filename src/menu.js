@@ -5,6 +5,7 @@ import { puppet } from './puppets.js'
 import { clock } from './stage.js'
 import { skillIcon } from './skill-icons.js'
 import license from '../LICENSE?raw'
+import { version as gameVersion } from '../package.json'
 const paths = {
   settings:
     '<circle cx="12" cy="12" r="3.3"/><path d="M10 2h4l.7 2.8 2 .9 2.5-1.3 2.6 3.4-2.1 2.1v4.2l2.1 2.1-2.6 3.4-2.5-1.3-2 .9L14 22h-4l-.7-2.8-2-.9-2.5 1.3-2.6-3.4 2.1-2.1V9.9L2.2 7.8l2.6-3.4 2.5 1.3 2-.9Z"/>',
@@ -187,7 +188,8 @@ export function markup(app) {
         '</div></div><div class="title-extras">' +
         button('credits', '<svg aria-hidden="true" viewBox="0 0 24 24">' + paths.credits + '</svg> Twórcy', 'teal') +
         button('exit', '<svg aria-hidden="true" viewBox="0 0 24 24">' + paths.exit + '</svg> Wyjdź', 'red exitButton') +
-        '</div></div>'
+        '</div>' +
+        `<small class="game-version" aria-label="Wersja gry ${gameVersion}">v ${gameVersion.replaceAll('.', ',')}</small></div>`
       )
     case 'credits':
       return credits()

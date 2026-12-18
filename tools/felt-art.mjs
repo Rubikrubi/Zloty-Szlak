@@ -7,11 +7,26 @@ const write = (image, name) =>
   image.webp({ quality: 92, alphaQuality: 97, effort: 5 }).toFile('public/art/' + name + '.webp')
 const decks = ['deck-plank', 'deck-teal', 'deck-red']
 const skills = ['jump', 'powder', 'frost', 'magnet']
-// Only the canvas pictures go into the preload manifest. The skill emblems
-// and the shop card are plain <img> and CSS images in the menus.
-export const feltArt = [...decks, 'ladder']
+// Canvas signs share the menu's felt faces. The round buttons are CSS-only.
+export const feltArt = [...decks, 'ladder', 'menu-brown', 'menu-teal', 'menu-red', 'menu-gold']
+
+// Keep the handmade edges and a 4 px margin from the approved "Kremowy ścieg" sheet.
+export async function packMenuArt() {
+  const pieces = [
+    ['gold', 10, 18, 1233, 236],
+    ['teal', 7, 266, 1237, 236],
+    ['brown', 9, 512, 1236, 232],
+    ['red', 11, 758, 1232, 237],
+    ['round', 505, 1004, 240, 242],
+  ]
+  for (const [name, left, top, width, height] of pieces) {
+    const piece = input('menu-stitch').extract({ left, top, width, height })
+    await write(piece.resize({ width: name === 'round' ? 160 : 800 }), 'menu-' + name)
+  }
+}
 
 export async function packFeltArt() {
+  await packMenuArt()
   for (const [i, name] of decks.entries()) {
     const cell = await input('decks').extract({ left: 0, top: i * 418, width: 1254, height: 418 }).png().toBuffer()
     await write(sharp(cell).trim({ threshold: 25 }).resize({ width: 960 }), name)

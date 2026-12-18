@@ -230,6 +230,22 @@ async function exercise(model, horizontal) {
     await up(1)
     await control('interact').waitFor({ state: 'hidden' })
     await idle()
+    if (model === 'Pixel 7') {
+      // The embroidered ends leave less space for text on a small phone.
+      await page.setViewportSize({ width: 320, height: 568 })
+      await waitFor(() => trail.touch.metrics.w === 320 && trail.touch.metrics.h === 568)
+      const text = 'Stań na pękniętej skale. Przytrzymaj ↓ i użyj dynamitu, potem zejdź po drabinie.'
+      await loadMap([{ type: 'sign', x: 265, y: 560, text }])
+      const hint = page.locator('.pad-hint')
+      await hint.waitFor({ state: 'visible' })
+      assert.equal(await hint.textContent(), text)
+      const box = await hint.boundingBox()
+      assert.ok(box.x >= 0 && box.x + box.width <= 320)
+      for (const name of ['stick', 'throw']) {
+        const pad = await control(name).boundingBox()
+        assert.ok(box.y + box.height <= pad.y, 'Sign overlaps ' + name)
+      }
+    }
     assert.deepEqual(failures, [])
     console.log(
       model +

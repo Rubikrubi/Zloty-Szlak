@@ -51,7 +51,7 @@ for (const [file, names] of Object.entries({
       .trim({ threshold: 30 })
       .resize({ width: cols === 1 ? 950 : 320, withoutEnlargement: true })
     await save(pic, name)
-    index.push(name)
+    if (file !== 'ui') index.push(name)
   }
 }
 for (const [i, name] of ['soil', 'cliff', 'coal', 'timber', 'plank'].entries()) {

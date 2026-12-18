@@ -1,7 +1,9 @@
-ZŁOTY SZLAK 1.3.5
+ZŁOTY SZLAK 1.3.6
 Autorzy, pochodzenie materiałów i licencje
 
 MATERIAŁY PRZYGOTOWANE DO TEJ GRY
+
+Filcowe tabliczki i okrągłe przyciski „Kremowy ścieg” powstały przy użyciu generatora obrazów OpenAI imagegen. Oryginał znajduje się w assets/originals/menu-stitch.png. Skrypt tools/felt-art.mjs przygotowuje z niego pięć elementów w formacie WebP. Te same materiały zdobią menu, szyldy na planszach i paski z licznikami.
 
 Portret sprzedawcy, wnętrze skarbca i arkusz z diamentem, piórem, odznaką, bramami oraz efektami strzału powstały przy użyciu wbudowanego generatora OpenAI imagegen. Oryginały to assets/originals/merchant.png, treasury.png i vault-props.png. Plik assets/prompts-vault.json zawiera polecenia, a tools/vault-art.mjs przygotowuje rekwizyty do gry. Muzyka i grafika stworzone do gry są udostępniane na licencji MIT projektu. W menu Twórcy dostępny jest pełny tekst licencji.
 
