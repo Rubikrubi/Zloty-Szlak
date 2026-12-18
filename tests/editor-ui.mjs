@@ -121,6 +121,50 @@ try{
     return [invalid('start'),invalid('finish')];
   },demo);
   assert.match(checks[0][0],/start/);assert.match(checks[1][0],/metę/);
+  // Two independent editors share a library. A stale list must not erase a newer project.
+  const context=await browser.newContext({viewport:{width:1280,height:720}});
+  const a=await context.newPage(), b=await context.newPage();
+  for(const tab of [a,b]){
+    tab.on('pageerror',e=>errors.push(e.message));
+    tab.setDefaultTimeout(10000);
+    await tab.goto(url+'/__editor');
+    await tab.locator('.ew-world').waitFor();
+  }
+  const command=(tab,key)=>tab.locator('[data-action="'+key+'"]:visible').first().click();
+  const title=tab=>tab.locator('[data-field=name]');
+  const names=()=>a.evaluate(()=>JSON.parse(localStorage.getItem('szlak.editor.v1')).map(e=>e.level.name));
+  const saveAs=async (tab,name)=>{
+    await title(tab).fill(name);
+    await title(tab).press('Control+s');
+  };
+  await command(a,'new');
+  await saveAs(a,'Pierwszy');
+  assert.deepEqual(await names(),['Pierwszy',demo.name]);
+  await title(a).fill('Niezapisana zmiana');
+  await title(a).press('Enter');
+  await command(a,'undo');
+  assert.equal(await title(a).inputValue(),'Pierwszy');
+  assert.match(await a.locator('.ew-save-state').textContent(),/Zapisano/);
+  await command(a,'redo');
+  assert.match(await a.locator('.ew-save-state').textContent(),/Szkic/);
+  await command(a,'undo');
+  await command(b,'new');
+  await saveAs(b,'Drugi');
+  assert.deepEqual(await names(),['Drugi','Pierwszy',demo.name]);
+  await command(a,'library');
+  assert.deepEqual(await a.locator('.ew-card h3').allTextContents(),await names());
+  await command(a,'edit');
+  await saveAs(b,'Drugi w karcie B');
+  await saveAs(a,'Drugi w karcie A');
+  assert.deepEqual(await names(),['Drugi w karcie A','Drugi w karcie B','Pierwszy',demo.name]);
+  await command(a,'library');
+  await command(a,'remove');
+  await command(b,'new');
+  await saveAs(b,'Trzeci');
+  await command(a,'confirm');
+  assert.deepEqual(await names(),['Trzeci','Drugi w karcie B','Pierwszy',demo.name]);
+  await context.close();
+  console.log('Ctrl+S in a field, dirty state after undo/redo and two-tab library updates passed.');
   assert.deepEqual(errors,[]);
   console.log('Editor interaction, layout, validation, undo history, storage, import/export and test return passed.');
 }finally{

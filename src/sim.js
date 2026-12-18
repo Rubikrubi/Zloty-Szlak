@@ -123,7 +123,7 @@ export class Simulation {
     this.safeSpots = []
     this.projectiles = []
     this.spawn = this.objects.find((o) => o.type === 'start') ?? { x: 80, y: 100 }
-    this.time = this.deaths = this.vaultTime = 0
+    this.time = this.deaths = this.platformTime = 0
     this.finished = false
     this.boss = null
     this.prompt = ''
@@ -441,11 +441,13 @@ export class Simulation {
   }
 
   platforms(dt) {
+    // Platform positions pause on death and in the vault, and restart on flag load.
+    this.platformTime += dt
     const p = this.player
     for (const o of this.dynamic) {
       if (o.type === 'moving') {
         const oldX = o.x
-        const displacement = o.range * Math.sin(((this.time - this.vaultTime) * o.speed) / Math.max(1, o.range) + (o.offset ?? 0))
+        const displacement = o.range * Math.sin((this.platformTime * o.speed) / Math.max(1, o.range) + (o.offset ?? 0))
         o.x = o.homeX + (o.axis === 'x' ? displacement : 0)
         o.y = o.homeY + (o.axis === 'y' ? displacement : 0)
         o.dx = o.x - oldX
@@ -530,7 +532,8 @@ export class Simulation {
           (p.climbing || (vertical < 0 ? p.y > o.y + 1 : p.y < o.y + o.h - 1)),
       )
     }
-    if (ladder && (!dir || vertical)) {
+    // Let a queued jump use the ladder before sideways input detaches the player.
+    if (ladder && (!dir || vertical || p.buffer > 0)) {
       this.bridgeFrom = null
       p.bridgeVx = 0
       p.climbing = true
@@ -1242,7 +1245,6 @@ export class Simulation {
       if (!p.reloading) p.shotsLeft = Math.min(p.ammo, 6)
     }
     if (this.inVault) {
-      this.vaultTime += dt
       visitTreasury(this, dt, i)
     } else {
       this.platforms(dt)

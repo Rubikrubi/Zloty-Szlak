@@ -1,3 +1,41 @@
+ZŁOTY SZLAK 1.3.4  •  PRZEGLĄD GRY I POPRAWKI  •  18 grudnia 2026
+
+Odtworzono i naprawiono 11 usterek.
+
+ZAPIS I WZNAWIANIE
+1. Po powtórzeniu wcześniejszego poziomu przycisk przejścia dalej wznawia kolejny poziom od zapisanej chorągwi. W teście gracz zachował 19 monet. Świadomy restart nadal zaczyna trasę od początku.
+2. Zmiana dźwięku w drugiej karcie nie cofa kampanii. Gra odczytuje aktualny zapis, uwzględnia zdobyte umiejętności i chroni chorągiew z dalszej planszy.
+3. Wadliwy wynik, np. ujemna liczba gwiazdek, nie blokuje wyboru poziomów. Gra pomija uszkodzony wpis, zachowuje poprawne wyniki i sprawdza wartości ustawień.
+
+ROZGRYWKA I STEROWANIE
+4. Podczas wspinania można puścić kierunek pionowy i jednocześnie skoczyć z drabiny w lewo lub w prawo.
+5. Ruchome platformy przestały przeskakiwać po odrodzeniu gracza i wczytaniu chorągwi.
+6. Gdy przeglądarka odmawia dostępu do pada, gra nadal przyjmuje polecenia z klawiatury.
+7. Po zmianie planszy dotykowy wskaźnik ratunków uwzględnia właściwą liczbę diamentów. Sprawdzono zmianę z trzech na zero i następnie na jeden.
+8. Na krótkim ekranie pionowym przycisk sklepu nie zasłania drążka ani przycisku dynamitu. Sprawdzono zakup i powrót do gry przy rozmiarze 390 × 540.
+
+EDYTOR
+9. Zapis w drugiej karcie zachowuje inne projekty. Przy równoległej zmianie tej samej planszy edytor zapisuje obie wersje osobno.
+10. Ctrl+S zapisuje planszę również podczas wpisywania nazwy.
+11. Po cofnięciu do zapisanej wersji znika oznaczenie szkicu. Ponowienie zmiany przywraca oznaczenie.
+
+WYNIKI WERYFIKACJI
+• npm test — 183 testy zakończone powodzeniem, bez pominiętych prób. W tym 90 pełnych przejść z trzema diamentami i skarbcem na 30 poziomach w trybach łatwym, normalnym i trudnym.
+• tests/campaign-ui.mjs i tests/expansion.mjs — 30 tras w Chrome, pięć rozdziałów, finał, zachowanie postępu po ponownym otwarciu, zgodność ze starszymi zapisami.
+• tests/save-integrity.mjs — pięć prób w Chrome i pięć w WebKit. Sprawdzono wznowienie, dwie karty w menu i w rozgrywce, częściowo uszkodzony zapis oraz blokadę dostępu do pada.
+• tests/reset-settings.mjs — w Chrome i WebKit sprawdzono anulowanie, pełny reset i ponowne otwarcie gry na siedmiu rozmiarach ekranu. Na profilu komputerowym sprawdzono także błąd zapisu i drugą kartę.
+• Edytor — zapis w dwóch kartach, cofanie i ponawianie, import i eksport, testowanie plansz, komnaty i obsługa dotyku.
+• Przeglądarka — klawiatura, mysz, wirtualny pad, wielodotyk, obrót ekranu, pauza, sklep, komnaty, skarbiec i odznaki. Gotową wersję przetestowano na emulowanych profilach Pixel 7 i Galaxy Tab S4 w Chrome oraz iPhone 13 i iPad Pro 11 w WebKit.
+• Grafika i dźwięk — 90 widoków z 30 poziomów, 108 stanów postaci, osiem aranżacji muzycznych i 31 efektów dźwiękowych.
+• Windows x64 — zbudowano i uruchomiono Windows/ZlotySzlak.exe. Sprawdzono pełny ekran, sterowanie, zmianę ustawień, edytor i pełny reset na osobnym profilu.
+• Porównanie SHA-256 — wszystkie 133 pliki gry w katalogu dist mają identyczne odpowiedniki w Windows/resources/app/dist.
+• Tryb offline — w Chrome z wyłączoną siecią otwarto bezpośrednio plik dist/index.html. Sprawdzono menu, rozpoczęcie gry, pauzę i wznowienie. Nie wystąpiły błędy strony ani nieudane żądania zasobów.
+• Instalator 1.3.4 — tools/check-installer.mjs potwierdził sumę SHA-256 pliku wydania. W oddzielnym katalogu sprawdzono instalator testowy z tych samych plików, z wyłączoną rejestracją i przekierowanymi skrótami. Porównano 133 pliki gry, sprawdzono skróty, licencje i uruchomienie. Po odinstalowaniu pozostały profil gracza i jego plik testowy.
+
+ZAKRES
+Testy używały oddzielnych profili. Nie resetowano danych gracza. Telefony, tablety i pad sprawdzono w emulacji.
+Podczas budowania Vite zgłosił ostrzeżenie o rozmiarze skryptu gry (2228 kB przy progu 2100 kB). Projekt używa jednego skryptu, by można było otworzyć grę bez serwera. Kompilacja zakończyła się powodzeniem.
+
 ZŁOTY SZLAK 1.3.3  •  FILCOWA GRAFIKA  •  17 grudnia 2026
 
 • Filcowa grafika 1.3.3 — wymieniono 14 obrazów źródłowych. Układ arkuszy po wymianie pokrywa się ze starym w 94–99 procentach. Dzięki temu tools/art.mjs tnie przedmioty w tych samych miejscach. tests/scenery.mjs wyrenderował wszystkie 30 poziomów z nową grafiką. Ponownie sprawdzono npm test (181 testów), tests/desktop.mjs i tools/check-installer.mjs dla instalatora 1.3.3.

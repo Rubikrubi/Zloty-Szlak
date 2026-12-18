@@ -113,6 +113,8 @@ export class TouchControls {
     const p = stage.sim.player
     this.hearts.innerHTML = picture('heart').repeat(p.maxHp)
     this.lastHp = -1
+    // Custom maps can have fewer gems even when the remaining saves are the same.
+    delete this.stat.blessings.dataset.left
     this.stat.title.textContent = stage.label
     this.place()
     this.refresh()
@@ -142,7 +144,6 @@ export class TouchControls {
     const set = (key, value) => this.root.style.setProperty('--pad-' + key, value + 'px')
     set('x', box.left + (w - view * scale) / 2)
     set('y', box.top + y)
-    set('bottom', y + 720 * scale)
     set('top', y)
     set('view', view)
     set('side', side)
@@ -154,6 +155,10 @@ export class TouchControls {
     set('button', size)
     const base = upright ? limit((spare - y - stick) * 0.43, 10, 118) : limit(h * 0.045, 9, 28)
     set('base', base)
+    // On short portrait screens, lift the prompt just enough to clear both thumbs.
+    // Allow room for either a two-line hint or the contextual action button.
+    const controlsTop = h - base - Math.max(stick, size * 2.1)
+    set('bottom', Math.min(y + 720 * scale, controlsTop - Math.max(72, size + 16)))
     this.metrics = { w, h, view, y, scale, stick, base, side, size, upright }
     this.root.style.setProperty('--pad-scale', scale)
     this.stage.viewWidth = view

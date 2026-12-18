@@ -469,6 +469,7 @@ const tips = {
 export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound = () => {} }) {
   let level,
     docId,
+    savedVersion,
     dirty = false,
     mode = '',
     activeTool = 'select',
@@ -534,22 +535,28 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     }
   }
   const seed = { id: uid(), level: example(), sample: true }
-  const items = get(STORAGE, null)
-  if (Array.isArray(items)) {
+  function readLibrary() {
+    const items = get(STORAGE, null)
+    if (!Array.isArray(items)) return null
+    const projects = []
     for (const entry of items) {
       try {
-        saved.push({ id: String(entry.id), level: readLevel(entry.level), sample: !!entry.sample })
+        projects.push({ id: String(entry.id), level: readLevel(entry.level), sample: !!entry.sample })
       } catch {
         /* damaged entry */
       }
     }
-  } else {
+    return projects
+  }
+  saved = readLibrary()
+  if (!saved) {
     saved = [seed]
     put(STORAGE, saved)
   }
   try {
     const prev = get(DRAFT, null)
-    if (prev) draft = { id: prev.id, level: readLevel(prev.level), dirty: !!prev.dirty }
+    if (prev?.dirty) draft = { id: prev.id, level: readLevel(prev.level), dirty: true }
+    else if (prev) draft = saved.find((s) => s.id === prev.id) || null
   } catch {
     /* Open the example if a draft was corrupted. */
   }
@@ -587,6 +594,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     hide()
     root.replaceChildren()
     level = docId = draft = modalAction = view = overview = null
+    savedVersion = undefined
     dirty = fromEditor = false
     saved = [seed]
     history = []
@@ -647,7 +655,8 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
   function newDoc(item) {
     docId = item?.id || uid()
     level = copy(item?.level || base())
-    dirty = !item?.id || !!item.dirty
+    savedVersion = JSON.stringify(saved.find((entry) => entry.id === docId)?.level)
+    dirty = savedVersion !== JSON.stringify(level)
     history = []
     redo = []
     selected.clear()
@@ -665,17 +674,25 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     newDoc(draft || saved.find((s) => s.sample) || { level: example() })
   }
   function save() {
-    const entry = { id: docId, level: copy(level) }
-    const next = [entry, ...saved.filter((s) => s.id !== docId)]
+    // Merge into the current library. Another tab may have saved a different
+    // project, or a newer version of this very map, while we were editing.
+    const latest = readLibrary() ?? saved
+    const stored = JSON.stringify(latest.find((s) => s.id === docId)?.level)
+    const current = JSON.stringify(level)
+    const conflict = stored !== savedVersion && stored !== current
+    const entry = { id: conflict ? uid() : docId, level: copy(level) }
+    const next = [entry, ...latest.filter((s) => s.id !== entry.id)]
     if (!put(STORAGE, next)) {
       toast('Zapis niedostępny. Wyeksportuj planszę do pliku JSON.', true)
       return
     }
     saved = next
+    docId = entry.id
+    savedVersion = current
     dirty = false
     writeDraft()
     refreshStatus()
-    toast('Zapisano w „Moich poziomach”.')
+    toast(conflict ? 'Plansza zmieniła się w innej karcie. Zapisano osobną kopię.' : 'Zapisano w „Moich poziomach”.')
   }
   function download(doc) {
     const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' })
@@ -728,6 +745,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     } else next()
   }
   function library() {
+    saved = readLibrary() ?? saved
     if (mode === 'editor') {
       fromEditor = true
       writeDraft()
@@ -823,14 +841,14 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       onPlay(copy(item.level))
     }
     if (action === 'edit') {
-      if (docId === item.id && level) editor()
+      if (docId === item.id && level && (dirty || savedVersion === JSON.stringify(item.level))) editor()
       else if (draft?.id === item.id && draft.dirty) newDoc(draft)
       else safeSwitch(() => newDoc(item))
     }
     if (action === 'duplicate') {
       const dupe = copy(item.level)
       dupe.name = dupe.name.slice(0, 39) + ' (kopia)'
-      const next = [{ id: uid(), level: dupe }, ...saved]
+      const next = [{ id: uid(), level: dupe }, ...(readLibrary() ?? saved)]
       if (!put(STORAGE, next)) {
         toast('Brak miejsca na kopię. Wyeksportuj ją do pliku.', true)
         return
@@ -845,7 +863,14 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
         '<p>Plansza „' + esc(item.level.name) + '” zniknie z tego urządzenia. Tej operacji nie można cofnąć.</p>',
         'Usuń poziom',
         () => {
-          const next = saved.filter((s) => s.id !== item.id)
+          const latest = readLibrary() ?? saved
+          const target = latest.find((s) => s.id === item.id)
+          if (!target || JSON.stringify(target.level) !== JSON.stringify(item.level)) {
+            library()
+            toast('Biblioteka zmieniła się w innej karcie. Sprawdź aktualną listę plansz.', true)
+            return
+          }
+          const next = latest.filter((s) => s.id !== item.id)
           if (!put(STORAGE, next)) {
             toast('Nie udało się zapisać zmiany.', true)
             return
@@ -1238,7 +1263,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     history.push(before)
     if (history.length > 80) history.shift()
     redo = []
-    dirty = true
+    dirty = savedVersion !== JSON.stringify(level)
     writeDraft()
     if (refresh) properties()
     validate()
@@ -1251,7 +1276,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     to.push(snapshot())
     const state = JSON.parse(from.pop())
     level = state.level
-    dirty = true
+    dirty = savedVersion !== JSON.stringify(level)
     bound()
     writeDraft()
     choose(state.chosen)
@@ -1937,6 +1962,14 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       return
     }
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) {
+      if (mode === 'editor' && (e.ctrlKey || e.metaKey) && e.code === 'KeyS') {
+        e.preventDefault()
+        if (!e.repeat) {
+          e.target.blur()
+          save()
+        }
+        return
+      }
       if (e.key === 'Enter' || e.key === 'Escape') {
         e.preventDefault()
         e.target.blur()

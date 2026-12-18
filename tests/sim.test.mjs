@@ -107,6 +107,19 @@ test('Drabina, przebicie pomostu od dołu i zejście w dół przez deski',()=>{
   run(a,1); run(a,60,{jump:true,down:true}); assert.equal(a.player.y,560);
 });
 
+test('Skok w bok z drabiny działa także po puszczeniu kierunku wspinania',()=>{
+  for (const dir of ['left','right']) {
+    const s=create([floor(),object('platform',30,330,{w:200,h:24}),object('ladder',70,330,{w:60,h:230})]);
+    run(s,42,{up:true});
+    assert.ok(s.player.climbing);
+    const {x,y}=s.player;
+    run(s,30,{[dir]:true,jump:true});
+    assert.ok(!s.player.climbing && s.player.y<y-100);
+    assert.ok(dir==='right'?s.player.x>x:s.player.x<x);
+    assert.equal(s.events.filter(e=>e.name==='jump').length,1);
+  }
+});
+
 test('Ruchomy pomost przewozi pasażera i przeciwnika, kruchy pomost wraca po upadku',()=>{
   const s=create([object('moving',15,460,{w:560,h:30,axis:'x',range:135,speed:90}),
     object('patrol',484,460,{range:0})],460);
@@ -117,6 +130,28 @@ test('Ruchomy pomost przewozi pasażera i przeciwnika, kruchy pomost wraca po up
   const b=create([floor(),object('crumble',10,420,{w:234,h:34,delay:.25})],420);
   run(b,115); assert.equal(b.player.y,560); assert.equal(b.floors[1].gone,true);
   run(b,320); assert.equal(b.floors[1].gone,false);
+});
+
+test('Po odrodzeniu i wczytaniu flagi ruchome pomosty ruszają bez nagłego przeskoku',()=>{
+  const scene=()=>create([floor(),object('checkpoint',100),
+    ...['x','y'].map((axis,n)=>object('moving',400+n*420,390,{w:200,h:30,axis,range:95,speed:108}))]);
+  function checkStep(sim) {
+    const before=sim.dynamic.map(({x,y})=>({x,y}));
+    run(sim,1);
+    sim.dynamic.forEach((f,i)=>{
+      const distance=Math.hypot(f.x-before[i].x,f.y-before[i].y);
+      assert.ok(distance<=f.speed*dt+1e-8,`Ruch w osi ${f.axis} o ${distance} px w jednej klatce`);
+    });
+  }
+  const s=scene();
+  run(s,30);
+  const restored=scene();
+  assert.ok(restored.restoreFlag(s.checkpoint()));
+  checkStep(restored);
+  s.hurt(s.player,true);
+  for(let n=0;n<150 && s.player.dead;n++) run(s,1);
+  assert.equal(s.player.dead,0);
+  checkStep(s);
 });
 
 test('Kula z rewolweru leci wolniej i zachowuje zasięg także przy strzale po skosie',()=>{

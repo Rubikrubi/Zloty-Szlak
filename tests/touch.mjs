@@ -17,6 +17,7 @@ async function exercise(model, horizontal) {
   const state = (name) => page.locator('#frame[data-screen="' + name + '"]').waitFor()
   const button = (name) => page.locator('#ui [data-act="' + name + '"]').first()
   const control = (name) => page.locator('#touch-controls [data-touch="' + name + '"]')
+  const slots = page.locator('#touch-controls [data-stat="blessings"] i:visible')
   const tap = (name) => button(name).tap()
   const waitFor = (predicate) => page.waitForFunction(predicate)
   const idle = async () => {
@@ -103,6 +104,7 @@ async function exercise(model, horizontal) {
     await tap('play')
     await tap('cowgirl')
     await layout()
+    assert.equal(await slots.count(), 3)
     assert.equal(await control('interact').isVisible(), false)
 
     // One stick, one jump and one automatic shot held at the same time.
@@ -178,6 +180,7 @@ async function exercise(model, horizontal) {
 
     const deck = { type: 'platform', x: 90, y: 400, w: 260, h: 24 }
     await loadMap([deck, { type: 'ladder', x: 190, y: 400, w: 60, h: 160 }])
+    assert.equal(await slots.count(), 0)
     await press(1, 'stick')
     await stick(0, -0.43)
     await waitFor(() => trail.sim.last.up && trail.sim.player.climbing && trail.sim.player.y < 497)
@@ -185,7 +188,8 @@ async function exercise(model, horizontal) {
     await waitFor(() => trail.sim.last.down && trail.sim.player.grounded && trail.sim.player.y === 560)
     await up(1)
     await idle()
-    await loadMap([deck], 400)
+    await loadMap([deck, { type: 'gem', x: 1420, y: 504 }], 400)
+    assert.equal(await slots.count(), 1)
     await press(1, 'stick')
     await stick(0, 0.43)
     await waitFor(() => trail.sim.last.down)
@@ -200,6 +204,16 @@ async function exercise(model, horizontal) {
       { type: 'chest', x: 195, y: 560 },
     ])
     await control('interact').waitFor({ state: 'visible' })
+    if (model === 'Pixel 7') {
+      // Short portrait viewport with the browser's toolbars visible.
+      await page.setViewportSize({ width: 390, height: 540 })
+      await waitFor(() => trail.touch.metrics.w === 390 && trail.touch.metrics.h === 540)
+      const shop = await control('interact').boundingBox()
+      for (const name of ['stick', 'throw']) {
+        const pad = await control(name).boundingBox()
+        assert.ok(shop.y + shop.height <= pad.y, 'Shop overlaps ' + name)
+      }
+    }
     const inventory = () => page.evaluate(() => [trail.sim.player.coins, trail.sim.player.ammo])
     const [coins, ammo] = await inventory()
     assert.ok(coins >= 4)
