@@ -2,9 +2,9 @@
 
 ## [▶ Zagraj w przeglądarce bez instalacji](https://rubikrubi.github.io/Zloty-Szlak/)
 
-[Instalator Windows 11 x64](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.6/Zloty-Szlak-1.3.6-Setup-Windows-x64.exe) · [Windows bez instalacji](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.6/Zloty-Szlak-Windows-x64.zip) · [Przeglądarka offline](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.6/Zloty-Szlak-Przegladarka.zip) · [Wydanie 1.3.6](https://github.com/Rubikrubi/Zloty-Szlak/releases/tag/v1.3.6)
+[Instalator Windows 11 x64](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.7/Zloty-Szlak-1.3.7-Setup-Windows-x64.exe) · [Windows bez instalacji](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.7/Zloty-Szlak-Windows-x64.zip) · [Przeglądarka offline](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.7/Zloty-Szlak-Przegladarka.zip) · [Wydanie 1.3.7](https://github.com/Rubikrubi/Zloty-Szlak/releases/tag/v1.3.7)
 
-Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolejowe wiadukty aż do zaśnieżonej twierdzy. W kampanii 1.3.6 jest **30 ręcznie zaprojektowanych poziomów**, 355 skarbów (w tym 90 diamentów), 90 gwiazdek i 30 odznak za otwarcie skarbców. Każdy z pięciu rozdziałów kończy się trzyetapową walką z hersztem. Własne plansze mają oddzielną bibliotekę.
+Bruno i Róża ruszają z prerii przez pocztowy trakt, podziemne galerie i kolejowe wiadukty aż do zaśnieżonej twierdzy. W kampanii 1.3.7 jest **30 ręcznie zaprojektowanych poziomów**, 355 skarbów (w tym 90 diamentów), 90 gwiazdek i 30 odznak za otwarcie skarbców. Każdy z pięciu rozdziałów kończy się trzyetapową walką z hersztem. Własne plansze mają oddzielną bibliotekę.
 
 Wysadzaj skały, żeby odkrywać [ukryte komnaty](#komnaty-i-umiejętności). Za monety kupisz u starego kowboja cztery umiejętności. Trzy diamenty otwierają [skarbiec](#diamenty-i-skarbce) ukryty w piwnicy przed metą.
 
@@ -14,13 +14,13 @@ Wysadzaj skały, żeby odkrywać [ukryte komnaty](#komnaty-i-umiejętności). Za
 
 ## Uruchomienie
 
-W wersji **1.3.6** menu, drogowskazy, szyldy sklepów i oznaczenia mety mają wspólny wzór „Kremowy ścieg”. Numer wersji znajdziesz w prawym dolnym rogu [menu głównego](screenshots/00-menu.png). Na małych ekranach długie podpowiedzi mieszczą się nad przyciskami sterowania. Aktualizacja zachowuje postępy, umiejętności i własne plansze. [Pełny reset gry](#pełny-reset-gry) wymaga potwierdzenia.
+W wersji **1.3.7** na szlak wróciło 50 drewnianych drogowskazów z malowaną strzałką i dwoma gwoździami. Taką samą tabliczkę znajdziesz w edytorze. Menu, szyldy sklepów i oznaczenia mety zachowały wzór „Kremowy ścieg”. Numer wersji jest w prawym dolnym rogu [menu głównego](screenshots/00-menu.png). Aktualizacja zachowuje postępy, umiejętności i własne plansze. [Pełny reset gry](#pełny-reset-gry) wymaga potwierdzenia.
 
-Na Windows 11 x64 pobierz i uruchom [instalator EXE](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.6/Zloty-Szlak-1.3.6-Setup-Windows-x64.exe). Instalator dodaje skrót w menu Start i opcjonalnie na pulpicie. Gra działa offline. Aby usunąć program, wybierz **Ustawienia → Aplikacje → Zainstalowane aplikacje → Złoty Szlak → Odinstaluj**. Zapis gry i własne mapy zostają w profilu użytkownika. Instalator nie ma podpisu cyfrowego.
+Na Windows 11 x64 pobierz i uruchom [instalator EXE](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.7/Zloty-Szlak-1.3.7-Setup-Windows-x64.exe). Instalator dodaje skrót w menu Start i opcjonalnie na pulpicie. Gra działa offline. Aby usunąć program, wybierz **Ustawienia → Aplikacje → Zainstalowane aplikacje → Złoty Szlak → Odinstaluj**. Zapis gry i własne mapy zostają w profilu użytkownika. Instalator nie ma podpisu cyfrowego.
 
 - **Gra online** — otwórz [Złoty Szlak](https://rubikrubi.github.io/Zloty-Szlak/) na telefonie, tablecie lub komputerze. Gra działa bez instalacji i logowania. Dźwięk zacznie się po pierwszym dotknięciu ekranu, kliknięciu lub naciśnięciu klawisza.
-- **Windows x64** — rozpakuj całe [wydanie na Windows](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.6/Zloty-Szlak-Windows-x64.zip), następnie otwórz `Graj.bat` albo `Windows\ZlotySzlak.exe`. Zachowaj katalogi i biblioteki obok pliku EXE. Wydanie działa bez internetu.
-- **Przeglądarka offline** — rozpakuj [wersję przeglądarkową](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.6/Zloty-Szlak-Przegladarka.zip) i otwórz `index.html` w Chrome lub Edge. W [paczce źródłowej z gotową grą](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.6/Zloty-Szlak-Zrodla.zip) otwórz `dist/index.html`.
+- **Windows x64** — rozpakuj całe [wydanie na Windows](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.7/Zloty-Szlak-Windows-x64.zip), następnie otwórz `Graj.bat` albo `Windows\ZlotySzlak.exe`. Zachowaj katalogi i biblioteki obok pliku EXE. Wydanie działa bez internetu.
+- **Przeglądarka offline** — rozpakuj [wersję przeglądarkową](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.7/Zloty-Szlak-Przegladarka.zip) i otwórz `index.html` w Chrome lub Edge. W [paczce źródłowej z gotową grą](https://github.com/Rubikrubi/Zloty-Szlak/releases/download/v1.3.7/Zloty-Szlak-Zrodla.zip) otwórz `dist/index.html`.
 - **Pierwsza gra** — wybierz **Graj**, ustaw trudność i wybierz postać. Bruno i Róża poruszają się tak samo. Ikony pod przyciskami otwierają ustawienia, pomoc, wyciszenie i pełny ekran.
 - **Powrót po aktualizacji** — jeśli masz w tym samym profilu zapis ukończenia Twierdzy herszta, wybierz **Wybór poziomu → 7–12 → Pierwszy list**. Dotychczasowe wyniki pozostają w pierwszym rozdziale. Przyciski z zakresami numerów oraz klawisze Page Up i Page Down zmieniają rozdział.
 

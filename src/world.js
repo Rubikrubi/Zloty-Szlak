@@ -4,7 +4,7 @@ import { stageScenery } from './scenery.js'
 import { puppet, loadPuppets, flyingHatchet } from './puppets.js'
 import { miningArt } from './mining.js'
 import { vault, prize } from './treasury.js'
-import { contactShadow as shadow, directionSign, drawDeck, drawLadder, feltStrip, groundEdge, playerShadow } from './handmade-platforms.js'
+import { contactShadow as shadow, drawDeck, drawLadder, feltStrip, groundEdge, playerShadow } from './handmade-platforms.js'
 
 export { shadow }
 
@@ -122,7 +122,6 @@ export async function loadArt() {
       pictures[n] = a
     }),
   ])
-  pictures.sign = directionSign(pictures.sign, pictures['menu-brown'])
 }
 function draw(c, n, x, y, w, h) {
   if (pictures[n]) c.drawImage(pictures[n], x - w / 2, y - h, w, h)

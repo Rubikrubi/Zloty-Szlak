@@ -34,7 +34,7 @@ export function drawLadder(c, pic, x, y, w, h) {
 }
 
 // Repeat only the middle of a felt prop. Preserve the cross stitches on the
-// two ends, from a short direction sign to a full-width instruction banner.
+// two ends, from a small shop sign to a full-width instruction banner.
 export function feltStrip(c, pic, x, y, w, h) {
   const s = h / pic.height
   const sc = Math.round(pic.width * 0.1)
@@ -45,32 +45,6 @@ export function feltStrip(c, pic, x, y, w, h) {
   c.drawImage(pic, 0, 0, sc, pic.height, x, y, cap + 0.5, h)
   for (let i = 0; i < n; i++) c.drawImage(pic, sc, 0, mid, pic.height, x + cap + (i * span) / n, y, span / n + 0.5, h)
   c.drawImage(pic, pic.width - sc, 0, sc, pic.height, x + w - cap, y, cap, h)
-}
-
-// Assemble this once at load time so the editor and every level share exactly
-// the same sign. Keep the original stake, grass and stones below the fabric.
-export function directionSign(post, felt) {
-  return swatch(168, 170, (c) => {
-    c.scale(2, 2)
-    const w = post.width, h = post.height
-    c.drawImage(post, w * .38, 0, w * .19, h * .11, 34, 0, 16, 12)
-    c.drawImage(post, 0, h * .59, w, h * .41, 0, 47, 84, 38)
-    feltStrip(c, felt, 0, 8, 84, 42)
-    // Cream appliqué with a raised hem, pointing along the trail.
-    c.lineJoin = 'round'
-    c.beginPath()
-    for (const [x, y] of [[24, 25], [46, 25], [46, 18], [60, 28], [46, 38], [46, 31], [24, 31]]) c.lineTo(x, y)
-    c.closePath()
-    c.lineWidth = 2.4
-    c.strokeStyle = '#bf7d3b'
-    c.stroke()
-    c.fillStyle = '#fff0c4'
-    c.fill()
-    c.lineWidth = 1.1
-    c.strokeStyle = '#fffadd'
-    c.setLineDash([2.6, 1.7])
-    c.stroke()
-  })
 }
 
 function buildDeck(pic, type, w, h) {

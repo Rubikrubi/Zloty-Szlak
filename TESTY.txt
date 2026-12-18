@@ -1,3 +1,15 @@
+ZŁOTY SZLAK 1.3.7  •  DREWNIANE DROGOWSKAZY  •  18 grudnia 2026
+
+ZMIANY
+Na wszystkich 50 drogowskazach przywrócono drewnianą tabliczkę z malowaną strzałką i dwoma gwoździami. Gra i edytor korzystają z oryginalnej grafiki z wersji 1.3.5. Menu, szyldy sklepów, oznaczenia mety i tabliczki w skarbcu zachowały wzór „Kremowy ścieg”.
+
+WYNIKI WERYFIKACJI
+• npm test — 183 testy zakończone powodzeniem.
+• tests/scenery.mjs — 90 widoków na 30 planszach. Dodatkowo sprawdzono rysowanie 50 drewnianych drogowskazów, ikony w edytorze, 164 filcowych szyldów sklepów i 30 oznaczeń mety.
+• tests/menu-options.mjs — siedem rozmiarów ekranu. Gotowa gra offline pokazuje numer v 1,3,7 i rysuje drogowskaz z pliku sign.webp. Grafika w grze offline i w wersji Windows jest identyczna z oryginałem z wersji 1.3.5.
+• tests/desktop.mjs — uruchomienie gry na Windows x64, pełny ekran, ustawienia, edytor i reset na profilu testowym.
+• tools/check-installer.mjs — potwierdzono sumę SHA-256 instalatora. W oddzielnej instalacji testowej sprawdzono 147 plików gry, skróty, licencje i uruchomienie wersji 1.3.7. Po odinstalowaniu pozostały profil gracza i jego plik.
+
 ZŁOTY SZLAK 1.3.6  •  KREMOWY ŚCIEG  •  18 grudnia 2026
 
 ZMIANY
