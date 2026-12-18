@@ -164,7 +164,7 @@ function terrain(c, o, theme, t) {
   const { type: k, x, y, w, h } = o
   if (k === 'stone') return mine.stone(c, o, t)
   if (k === 'cave') return mine.cave(c, o, t)
-  if (k === 'ladder') return drawLadder(c, pictures.plank, x, y, w, h)
+  if (k === 'ladder') return drawLadder(c, pictures.ladder, x, y, w, h)
   if (k === 'spikes') {
     const n = Math.max(1, Math.round(w / (h * 1.4)))
     for (let j = 0; j < n; j++) c.drawImage(pictures.spikes, x + (j * w) / n, y, w / n, h + 2)
@@ -302,14 +302,15 @@ function stall(c, x, y, w, h) {
   c.drawImage(img, 0, img.height * .65, img.width, img.height * .35, x - w / 2, y - h * .35, w, h * .35)
 }
 
+// The vault door stands in a low cellar, so it is smaller than the room's
+// own door. It stays hidden until the player blows the cellar open.
 function gate(c, sim, t) {
   const { x, y } = sim.level.vaultGate
+  if (sim.caves.some((r) => !r.revealed && x >= r.x && x <= r.x + r.w && y > r.y && y <= r.y + r.h)) return
   const open = sim.player.gems === 3
-  shadow(c, x, y, 122)
-  if (open) glow(c, x, y - 59, 115 + Math.sin(t * 3) * 7)
-  draw(c, open ? 'gate-open' : 'gate', x, y, 110, 117)
-  draw(c, 'teal', x, y - 112, 145, 39)
-  label(c, 'Skarbiec', x, y - 131, 18, '#fff0c3', 'Rye')
+  shadow(c, x, y, 100)
+  if (open) glow(c, x, y - 45, 82 + Math.sin(t * 3) * 5)
+  draw(c, open ? 'gate-open' : 'gate', x, y, 84, 90)
   for (let i = 0; i < 3; i++) {
     c.save()
     const u = x + (i - 1) * 29
@@ -318,7 +319,7 @@ function gate(c, sim, t) {
     draw(c, 'gem', u, y - 90, 23, 19)
     c.restore()
   }
-  if (sim.vaultOpened) draw(c, 'medal', x, y - 27, 38, 45)
+  if (sim.vaultOpened) draw(c, 'medal', x, y - 22, 30, 36)
 }
 
 function treasureRoom(c, s, hero, effects, cx) {
@@ -330,12 +331,10 @@ function treasureRoom(c, s, hero, effects, cx) {
     draw(c, 'teal', x, y + 24, 152, 48)
     label(c, word, x, y + 1, 22, '#ffefc0', 'Rye')
   }
-  const { exit, shop, chest } = vault
-  for (const o of [exit, shop, chest]) shadow(c, o.x, y, 255)
+  const { exit, chest } = vault
+  for (const o of [exit, chest]) shadow(c, o.x, y, 255)
   draw(c, 'gate-open', exit.x, y, 155, 176)
   sign(exit.x, y - 196, 'Powrót')
-  stall(c, shop.x, y, 220, 189)
-  sign(shop.x, y - 210, 'Sklep')
   glow(c, chest.x, y - 78, 159 + 9 * Math.sin(t * 3), '#ffe080dc')
   draw(c, s.vaultOpened ? 'opened' : 'chest', chest.x, y, 186, s.vaultOpened ? 165 : 143)
   const title = s.vaultOpened ? 'Odznaka 100%' : 'Diamentowy skarbiec'

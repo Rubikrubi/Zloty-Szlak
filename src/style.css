@@ -891,10 +891,13 @@ body {
   align-items: center;
   justify-items: center;
   gap: 7px;
-  border-radius: 15px 19px 13px 15px;
-  background: linear-gradient(#fff4d8c4, #ffdb8d9c);
-  border: 2px solid #906039;
-  box-shadow: inset 0 0 0 3px #fff3bd98, 0 4px #854b27;
+  border-radius: 14px;
+  background: none;
+  /* A linen card with a stitched felt border. The border image overlaps the
+     padding, so the layout keeps the old 2 px border. */
+  border: 2px solid transparent;
+  border-image: var(--card) 34 fill / 12px stretch;
+  box-shadow: 0 4px 3px -1px #854b2766;
   font-size: 18px;
   line-height: 1.15;
   text-wrap: balance;
@@ -961,8 +964,8 @@ body {
   width: 23px;
 }
 #ui .merch:disabled:not(.acquired) {
-  background: #dfc29578;
-  box-shadow: inset 0 0 0 3px #ffe4a980, 0 2px #8f633f;
+  filter: saturate(0.6) brightness(0.96);
+  box-shadow: 0 2px 2px #8f633f55;
 }
 .merch:disabled:not(.acquired) :is(kbd, img, svg) {
   filter: saturate(0.5);
@@ -980,9 +983,7 @@ body {
   font-size: 14px;
 }
 #ui .merch.acquired {
-  border-color: var(--sea);
-  background: linear-gradient(#fff6ceaa, #add89f94);
-  box-shadow: inset 0 0 0 3px #fffdc96b, 0 3px #234838;
+  box-shadow: 0 0 0 3px var(--sea), 0 4px 2px #234838;
 }
 .merch.acquired .cost {
   background: var(--sea);

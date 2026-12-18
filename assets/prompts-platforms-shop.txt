@@ -1,0 +1,95 @@
+ZŁOTY SZLAK  •  platformy, drabiny i sklep  •  5 grafik PNG
+Polecenia dla generatora obrazów ChatGPT Astra 6.3
+
+Audyt z 18.12.2026 (wersja 1.3.4). Te elementy odbiegają od lalkowego stylu filcowego:
+
+1. Platformy. Zwykły pomost (platform) bierze pas „plank” z terrain.png. To fotorealistyczne,
+   heblowane drewno z sękami i słojami. Ruchomy pomost (moving) i kruchy pomost (crumble)
+   to tabliczki „teal” i „red” z ui.png. Mają mosiężne nity, a styl gry zabrania metalu.
+   Pęknięcia kruchego pomostu rysuje kod jako ostre linie wektorowe.
+2. Drabiny. drawLadder() w src/handmade-platforms.js tnie ten sam fotorealistyczny pas „plank”.
+   Dodaje gradienty i błyszczącą fazę. Wygląda jak prawdziwe drewno, a nie jak zabawka z balsy.
+3. Sklep. Sprzedawca, ikony zapasów i panel są zgodne ze stylem. Odstają cztery ikony umiejętności
+   z src/skill-icons.js. To wektorowe SVG z połyskiem, gwiazdkami-iskrami i lodowym heksagonem.
+   Karty towarów to płaskie gradienty CSS bez faktury materiału. Przycisk „Wróć” ma mosiężne nity
+   z ui.png, podobnie jak tytuł poziomu w HUD.
+
+Nieśledzony plik assets/originals/felt-platforms.png jest bliżej stylu, ale nie nadaje się
+bez poprawek. Ma kryjące tło z kolorową poświatą zamiast przezroczystości. Kolory są zbyt
+nasycone, a kruchy pomost ma wrysowane pęknięcia, które nałożą się na pęknięcia z kodu.
+
+Grafiki 01–04 wymagają zmian w kodzie: nowych wycinków w tools/art.mjs, nowych nazw
+w src/art-index.json, a dla 02 i 03 nowego rysowania drabiny i ikon umiejętności.
+Grafika 05 to edycja istniejącego ui.png bez zmian w kodzie.
+
+────────────────────────────────────────────────────────
+
+01   assets/originals/decks.png   (nowy arkusz pomostów)
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image references in order: 1 terrain.png (only stripe 1, the felt turf, as material reference), 2 props.png (as style reference).
+
+Create a production sprite sheet with exactly three horizontal toy bridge boards, one per row. The sheet is sliced by fixed pixel coordinates: row 1 from y 0 to 418, row 2 from y 418 to 836, row 3 from y 836 to 1254. Each board is centred in its row, spans 94% of the width and has an aspect ratio of about 7:1. Seen straight from the front, flat orthographic view, no perspective, with only a thin, slightly lighter walkable top lip visible along the upper edge.
+The game stretches the middle of every board to any length and keeps the left and right ends (the outer 8% on each side) unscaled. So the middle 84% must be completely even along its length: no knots, no patches, no single features, no repeating pattern that would show when stretched. All decoration goes into the two ends.
+- Row 1 (ordinary bridge): a thick plank of unvarnished painted balsa wood in warm honey-ochre, soft rounded edges, very faint simple grain painted with a dry brush. At each end two small dark brown felt dots instead of nail heads, sewn on with a cream cross stitch.
+- Row 2 (moving bridge): the same plank shape painted muted teal (#3f8a7d family), wrapped along the top with a strip of slightly lighter teal wool felt fixed by a cream running stitch. At each end a round cream felt button with four stitched holes instead of a rivet.
+- Row 3 (crumbling bridge): the same plank shape built from terracotta and rust papier-mache over card, with a frayed, slightly uneven rust felt top lip. No cracks, no holes, no broken pieces: the game adds the cracks itself. At each end two small dark brown felt dots.
+Each board has a soft dark brown underside a few pixels thick and no cast shadow outside its own shape.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Exactly three separate boards with fully transparent space around and between them. No background colour, no coloured haze, no glow behind the boards. Colours as muted as the felt turf reference, not saturated.
+
+────────────────────────────────────────────────────────
+
+02   assets/originals/ladder.png   (nowy, powtarzalny w pionie odcinek drabiny)
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image references in order: 1 decks.png (row 1, the honey balsa plank, as material reference), 2 props.png (as style reference).
+
+Draw a single straight toy ladder segment seen straight from the front, flat orthographic view, no perspective, centred horizontally and 34% of the image wide. The two side rails run from the very top edge to the very bottom edge of the image without end caps, so the segment repeats seamlessly when stacked vertically. Exactly five round rungs, evenly spaced every 251 px, the first rung centred at y 125 and the last at y 1129, so the gap above the first rung equals the gap below the last one.
+Rails and rungs are unvarnished painted balsa wood in the same warm honey-ochre as the reference plank, soft rounded edges, very faint dry-brush grain. Each rung joins the rails with a small lashing of cream cotton yarn wound three times, instead of nails. The rungs are slightly darker than the rails, so they read clearly at a small game scale.
+No ground, no wall behind it, no cast shadow outside the ladder itself.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+The top and bottom edges must cut through the rails cleanly and line up exactly, with identical lighting at both ends. Fully transparent left and right of the ladder.
+
+────────────────────────────────────────────────────────
+
+03   assets/originals/skills.png   (ikony umiejętności w sklepie)
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image references in order: 1 items.png (as material and scale reference), 2 merchant.png (as style reference).
+
+Create a production sprite sheet of 2 columns × 2 rows, each cell 627 × 627 px, sliced by fixed pixel coordinates. One handmade soft toy icon per cell, centred, filling about 70% of the cell, front view, with clear transparent gutters.
+- Row 1, column 1 (higher jump): a short cowboy boot sewn from brown felt with a muted teal felt panel and cream running stitches, tilted slightly upwards; behind it a chunky upward arrow cut from mustard felt and stitched on with cream thread.
+- Row 1, column 2 (stronger powder): a small powder keg of painted balsa wood staves with two ochre felt bands, a round red felt label with a cream felt flame shape sewn on, and a short twisted cream yarn fuse. The fuse is not burning: no spark, no fire, no glow.
+- Row 2, column 1 (frost touch): a six-armed snowflake cut from thick pale blue and cream wool felt, with cream stitches along each arm, sewn onto a round slate-blue felt patch. Matte wool, no ice, no crystal, no gloss, no transparency.
+- Row 2, column 2 (coin magnet): a chunky horseshoe magnet sewn from muted red felt with cream felt tips and cream blanket stitch, a small felt coin like the coin in items.png held between its tips.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Exactly four icons, no little stars or sparkles around them, no motion lines. Each icon stays readable at 90 × 90 px on a cream background.
+
+────────────────────────────────────────────────────────
+
+04   assets/originals/shop-card.png   (tło karty towaru, 9-slice)
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image reference: 1 merchant.png (as style reference).
+
+Create one empty rounded rectangular card seen straight from the front, filling the canvas with a 40 px transparent margin. The card is a piece of cream linen fabric stretched over card, with a muted brown felt border about 60 px wide and a cream running stitch along the inside of the border. Corner radius about 90 px. The four corners are identical in shape. The straight sides and the centre are completely even, with no features, so the game can stretch them as a 9-slice frame. A very soft darker shade along the bottom border only, as if lit from the upper left.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+No text, no icons, no buttons on the card. The linen centre is plain and light enough for dark brown text on top.
+
+────────────────────────────────────────────────────────
+
+05   assets/originals/ui.png   (edycja: nity bez mosiądzu)
+
+Deliver a single square 1:1, 1254 × 1254 PNG. Real transparent background (alpha). Image 1 = ui.png, the sheet to edit.
+
+EDIT the attached image "ui.png". It is a production sprite sheet with four horizontal sign boards, sliced by fixed pixel coordinates: row 1 from y 0 to 362 (walnut), row 2 from y 362 to 649 (teal), row 3 from y 649 to 940 (red), row 4 from y 940 to 1254 (gold). The canvas size, the position, scale and outline of every board and the fully transparent background must stay EXACTLY the same.
+Change ONLY the round metal rivets near the ends of each board. Replace every brass rivet with a small round button of dark brown wool felt of the same size, sewn on with a cream cross stitch. Remove all metallic shine. If the board edges show gold or bronze highlights, repaint them as matte ochre paint. Every other pixel of the boards stays as it is.
+
+Art direction: the soft, gentle look of a classic Polish children's puppet stop-motion television series from 1975-1987. Everything is a real handmade miniature photographed on a small tabletop puppet set. Allowed materials ONLY: matte wool felt, plush, knitted yarn, cotton and linen fabric, hand-painted cardboard, papier-mache, modelling clay with thumbprints, unvarnished painted balsa wood. Anything that would be metal or gold in real life is represented by mustard, ochre or honey-yellow FELT with cream or brown hand stitching, or by flat matte painted wood or card, never by real metal. Soft, diffuse warm light from the upper left, gentle soft shadows, muted and slightly faded colours, a touch of old film softness. Simple rounded shapes, few large forms, readable silhouettes, cosy and childlike. FORBIDDEN: metallic shine, brass, bronze, chrome, gold leaf, foil, specular highlights, polished or varnished surfaces, glass, transparent or glossy gemstones, glitter, sparkles, glow, emissive light, light rays, god rays, bloom, lens flare, neon, photoreal rock or wood textures, CGI 3D render look, Pixar look, vector art, cartoon outlines, text, watermark.
+
+Keep exactly four boards. Keep the board middles plain: the game writes level titles and button labels on them.

@@ -30,6 +30,7 @@ for (const [v, k] of Object.entries({
   walnut: 'walnut',
   teal: 'teal',
   redboard: 'red',
+  card: 'card',
 }))
   root.style.setProperty('--' + v, 'url("' + path(k) + '")')
 const defaultSave = {

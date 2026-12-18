@@ -4,6 +4,7 @@
 import { Simulation } from '../src/sim.js';
 import { levels } from '../src/levels.js';
 import { traverse } from './sim-route.mjs';
+import { vault } from '../src/treasury.js';
 
 const isTreasure=o=>['secret','chest','gem'].includes(o.type);
 const covers=(o,x)=>o.homeX<=x && x<=o.homeX+o.w;
@@ -22,8 +23,10 @@ export function exploreCave(source) {
   return visitCave(fork(source));
 }
 
-export function visitCave(s) {
-  const p=s.player,hatch=p.floor,deaths=s.deaths;
+// The hatch is normally the stone under the player. A stray blast (for
+// example during a boss fight) may have opened it already.
+export function visitCave(s,hatch=s.player.floor) {
+  const p=s.player,deaths=s.deaths;
   const centre=o=>o.x+o.w/2;
   const shaft=s.ladders.find(l=>l.y===hatch.y&&covers(hatch,centre(l)));
   const loot=s.objects.filter(t=>isTreasure(t)&&underground(s,t)).sort((a,b)=>a.x-b.x);
@@ -40,6 +43,7 @@ export function visitCave(s) {
     });
   }
   function open(stone) {
+    if(stone.gone) return;
     s.step(1/120,{down:true,throw:true});
     until(()=>stone.gone,()=>({}));
   }
@@ -60,6 +64,19 @@ export function visitCave(s) {
   walk(centre(shaft));
   open(hatch);
   climb(shaft,false);
+  // The hidden diamond vault: with three gems, go through the door, open the
+  // chest and come back out into the cellar next to the ladder.
+  const gate=s.level.vaultGate;
+  let claimed=false;
+  if(hatch.vault && gate && p.gems===3 && !s.vaultOpened) {
+    walk(gate.x);
+    s.step(1/120,{interact:true});
+    for(let frame=0;frame<380&&s.inVault;frame++) {
+      const x=s.vaultOpened?vault.exit.x:vault.chest.x;
+      s.step(1/120,{left:p.x>x,right:p.x<x,interact:Math.abs(p.x-x)<32});
+    }
+    claimed=s.vaultOpened&&!s.inVault;
+  }
   for(const prize of loot) {
     if(prize.taken) continue;
     const shelf=s.floors.find(o=>o.type==='platform'&&covers(o,prize.x)&&o.y===prize.y&&o.y<bottom);
@@ -80,6 +97,7 @@ export function visitCave(s) {
     opened:s.stones.filter(o=>o.gone).length,
     revealed:s.caves.filter(o=>o.revealed).length,
     exited:p.grounded&&p.floor?.type==='ground'&&p.y===hatch.y&&s.deaths===deaths,
+    claimed,
   };
 }
 

@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { levels } from '../src/levels.js'
-import { vault } from '../src/treasury.js'
 import { traverse } from './sim-route.mjs'
 import { detour, routeTo, visitCave } from './sim-treasures.mjs'
 
@@ -10,7 +9,8 @@ import { detour, routeTo, visitCave } from './sim-treasures.mjs'
 function completeRoute(level, difficulty) {
   const gate = level.vaultGate
   const finish = level.objects.find((o) => o.type === 'finish')
-  assert.ok(gate.y === finish.y && finish.x - gate.x >= 180, level.name)
+  // The vault door stands in a hidden cellar under the last stretch before the finish.
+  assert.ok(gate.y > finish.y && gate.x < finish.x, level.name)
   let gems, claimed = false
   const result = traverse(level, {
     difficulty,
@@ -21,26 +21,30 @@ function completeRoute(level, difficulty) {
         assert.equal(gems.length, 3, level.name)
         assert.ok(gems.some(({ path }) => path), level.name + ' – brak diamentu na bocznej trasie')
       }
-      if (p.floor?.type === 'stone') {
-        const trip = visitCave(s)
-        assert.ok(trip.exited && gems.some(({ gem }) => trip.collected.includes(gem.x)), level.name)
-      }
       for (const { gem, path } of gems) {
         if (path && !gem.taken && p.floor === path.ground && p.x <= gem.x)
           assert.ok(detour(s, gem.x), level.name + ' – diament przy ' + gem.x)
       }
-
-      if (claimed || p.floor?.type !== 'ground' || p.y !== gate.y || Math.abs(p.x - gate.x) > 36) return
-      assert.equal(p.gems, 3, level.name)
-      assert.ok(gems.every(({ gem }) => gem.taken), level.name)
-      s.step(1 / 120, { interact: true })
-      assert.ok(s.inVault, level.name)
-      for (let frame = 0; frame < 380 && s.inVault; frame++) {
-        const x = s.vaultOpened ? vault.exit.x : vault.chest.x
-        s.step(1 / 120, { left: p.x > x, right: p.x < x, interact: Math.abs(p.x - x) < 32 })
+      // The bot may jump straight over the cracked cap of the vault cellar
+      // (on a boss level). Step onto it as a player would.
+      const cap = s.stones.find((o) => o.vault && !o.gone)
+      if (!claimed && cap && p.grounded && p.floor?.type === 'ground' && p.x > cap.x - 160 && p.x < cap.x + 20)
+        for (let n = 0; n < 240 && p.floor !== cap && !p.dead; n++) s.step(1 / 120, { right: p.x < cap.x + cap.w / 2 })
+      const blown = s.stones.find((o) => o.vault && o.gone)
+      const landing = !claimed && blown && p.floor?.type === 'platform' && p.floor.y === blown.y && p.floor.x === blown.x
+      const hatch = p.floor?.type === 'stone' ? p.floor : landing ? blown : null
+      if (!hatch) return
+      const cellar = hatch.vault
+      if (cellar) {
+        assert.equal(p.gems, 3, level.name)
+        assert.ok(gems.every(({ gem }) => gem.taken), level.name)
       }
-      assert.ok(s.vaultOpened && !s.inVault, level.name)
-      claimed = true
+      const trip = visitCave(s, hatch)
+      assert.ok(trip.exited, level.name)
+      if (cellar) {
+        assert.ok(trip.claimed && s.vaultOpened && !s.inVault, level.name)
+        claimed = true
+      } else assert.ok(gems.some(({ gem }) => trip.collected.includes(gem.x)), level.name)
     },
   })
   assert.ok(claimed && result.finished, level.name)

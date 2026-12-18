@@ -3,6 +3,7 @@ import sharp from 'sharp'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { backdrops } from '../src/backdrops.js'
 import { packVaultArt, vaultArt } from './vault-art.mjs'
+import { packFeltArt, feltArt } from './felt-art.mjs'
 import './scenery.mjs'
 const out = 'public/art/'
 await mkdir(out, { recursive: true })
@@ -72,6 +73,8 @@ await save(sharp(tile, { raw: { width: 384, height: 384, channels: 3 } }), 'pape
 index.push('paper')
 await packVaultArt()
 index.push(...vaultArt)
+await packFeltArt()
+index.push(...feltArt)
 await writeFile('src/art-index.json', JSON.stringify(index))
 await sharp(out + 'badge.webp')
   .resize(256, 256, { fit: 'contain', background: '#00000000' })

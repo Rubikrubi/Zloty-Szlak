@@ -87,7 +87,7 @@ function rules(touch) {
   const action = touch ? 'przycisku akcji' : 'klawisza E lub przycisku Y na padzie'
   return `<div class="trail-rules">
     <p><b>Na szlaku</b> Przytrzymaj skok, żeby sięgnąć wyżej. Możesz skakać na rywali. Rozbijaj pęknięte skały dynamitem. Za monety kupisz zapasy i umiejętności. Chorągiew zapisuje postęp. Zdobywasz po gwiazdce za metę, połowę skarbów i przejście bez utraty życia.</p>
-    <p><b>Diamentowe Błogosławieństwo</b> Każdy diament raz uratuje cię przed śmiercią lub upadkiem w przepaść. Wrócisz na bezpieczną platformę z jednym sercem. Zbierz 3 diamenty, by otworzyć skarbiec przed metą. Liczą się też zużyte. Przy bramie i skrzyni użyj ${action}, by zdobyć odznakę 100%.</p>
+    <p><b>Diamentowe Błogosławieństwo</b> Każdy diament raz uratuje cię przed śmiercią lub upadkiem w przepaść. Wrócisz na bezpieczną platformę z jednym sercem. Zbierz 3 diamenty, by otworzyć skarbiec. Jest ukryty w piwnicy przed metą: wysadź pękniętą skałę dynamitem i zejdź po drabinie. Liczą się też zużyte. Przy bramie i skrzyni użyj ${action}, by zdobyć odznakę 100%.</p>
   </div>`
 }
 function shop(sim, campaign) {

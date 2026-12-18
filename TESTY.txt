@@ -1,3 +1,24 @@
+ZŁOTY SZLAK 1.3.5  •  UKRYTY SKARBIEC I FILCOWE POMOSTY  •  18 grudnia 2026
+
+ZMIANY
+1. Skarbiec nie stoi już na trasie przed metą. Na każdym z 30 poziomów jest ukryty w piwnicy tuż przed metą. Wejście zasłania pęknięta skała. Po wysadzeniu jej dynamitem drabina prowadzi do drzwi skarbca. Drzwi i licznik diamentów widać dopiero po otwarciu piwnicy.
+2. Drzwi skarbca otwierają się przy 3/3 diamentach, jak dotąd. Właz leży zawsze za ostatnim diamentem poziomu i nie wypada pod budynkami, wozami ani płotami. Obok włazu leży zapasowa laska dynamitu, więc odznaka 100% nie zależy od zapasów z wcześniejszej części trasy.
+3. W skarbcu nie ma sklepu. Zostały tylko wielka skrzynia ze skarbem i drzwi powrotne. Sklepy na trasie działają bez zmian.
+4. Pomosty (zwykły, ruchomy i kruchy), drabiny, ikony umiejętności i karty towarów w sklepie mają nową grafikę z filcu i malowanego drewna, bez mosiężnych nitów. Kruchy pomost ma wszyte pęknięcia zamiast rysowanych linii. Źródła i polecenia opisano w LICENCJE.txt.
+
+WYNIKI WERYFIKACJI
+• npm test — 183 testy zakończone powodzeniem. tests/diamond-routes.test.mjs przeszedł 90 pełnych tras na trzech stopniach trudności. Automat zbierał trzy diamenty, wysadzał skałę, schodził do piwnicy, otwierał skrzynię w skarbcu, wychodził po drabinie i docierał do mety. Na poziomie 6 dynamit z walki z hersztem może otworzyć piwnicę wcześniej. Ten przypadek też sprawdzono.
+• tests/cave-routes.test.mjs — 20 skarbów w ośmiu komnatach za skałą. Piwnica skarbca nie zmienia tych tras.
+• tests/blessings.test.mjs — w skarbcu nie można już niczego kupić. Skrzynia wypłaca nagrodę raz, także po wczytaniu zapisu.
+• tests/vault-ui.mjs — w Chrome na komputerze, Pixel 7 i Galaxy Tab S4 sprawdzono zamknięte drzwi przy 2/3, ratunek, wejście, skrzynię, brak sklepu, wyjście po drabinie, metę i trwałość odznaki.
+• tests/shop-ui.mjs, tests/credits-menu.mjs i tests/controls.mjs — zakupy i układ sklepu z nowymi kartami i ikonami na czterech profilach ekranu.
+• tests/campaign-ui.mjs, tests/expansion.mjs, tests/scenery.mjs, tests/caves-ui.mjs, tests/cave-editor.mjs, tests/touch.mjs, tests/mobile-game.mjs, tests/save-integrity.mjs, tests/menu-options.mjs, tests/reset-settings.mjs, tests/editor-ui.mjs i tests/editor-game.mjs zakończone powodzeniem.
+• Windows x64 — tests/desktop.mjs uruchomił Windows/ZlotySzlak.exe i sprawdził pełny reset na profilu testowym.
+• Instalator 1.3.5 — tools/check-installer.mjs potwierdził sumę SHA-256 i porównał 142 pliki gry, skróty i licencje. Sprawdzono uruchomienie wersji 1.3.5 i odinstalowanie z zachowaniem profilu gracza.
+
+ZAKRES
+Testy używały oddzielnych profili. Telefony i tablety sprawdzono w emulacji. Vite zgłosił ostrzeżenie o rozmiarze skryptu gry (2222 kB przy progu 2100 kB). Kompilacja zakończyła się powodzeniem.
+
 ZŁOTY SZLAK 1.3.4  •  PRZEGLĄD GRY I POPRAWKI  •  18 grudnia 2026
 
 Odtworzono i naprawiono 11 usterek.

@@ -140,3 +140,55 @@ export function addCaves(levels) {
     room.place('chest', 1103)
   }
 }
+
+// The diamond vault is hidden in a cellar just before the finish. A cracked
+// stone cap hides the ladder: blow it up with dynamite and climb down to the
+// vault door. The hatch keeps clear of the props standing on the turf.
+// A compact cellar: the ladder on the left, the vault door on the right.
+const VAULT = { width: 140, roof: 40, depth: 160, door: 170, wall: 280, room: 100 }
+// Half widths of the props as the stage draws them.
+const props = { finish: 95, cactus: 44, rock: 52, fence: 77, wagon: 92, house: 160, barrel: 29, sign: 42, lantern: 20, checkpoint: 42, shop: 95, chest: 37, secret: 24, gem: 31, heart: 20, ammo: 22, dynamite: 18 }
+// Enemies, lifts and coins may cross the hatch. Only standing props must not.
+const actors = new Set(['coin', 'patrol', 'shooter', 'scout', 'scorpion', 'vulture', 'brute', 'boss', 'moving', 'tnt'])
+
+export function addVaults(levels) {
+  for (const level of levels) {
+    const gate = level.vaultGate
+    if (!gate) continue
+    const land = level.objects.find(
+      (o) => o.type === 'ground' && o.y === gate.y && o.x <= gate.x && o.x + o.w >= gate.x,
+    )
+    const half = VAULT.width / 2
+    const crowded = (hatch) =>
+      level.objects.some((o) => {
+        const foot = o.y + (o.type === 'ladder' ? o.h : 0)
+        if (o === land || actors.has(o.type) || foot > gate.y || foot < gate.y - 70) return false
+        const [left, right] = o.w ? [o.x, o.x + o.w] : [o.x - (props[o.type] ?? 30), o.x + (props[o.type] ?? 30)]
+        return left - 12 < hatch + half && right + 12 > hatch - half
+      })
+    // Prefer a hatch past the last diamond, nearest to the old gate position.
+    const gems = Math.max(...level.objects.filter((o) => o.type === 'gem').map((o) => o.x))
+    const spots = []
+    for (let x = gate.x + 60; x - VAULT.room > land.x + 60; x -= 10)
+      if (x + VAULT.wall < land.x + land.w - 40 && !crowded(x)) spots.push(x)
+    const after = spots.filter((x) => x - half > gems + 60)
+    const near = (list) => list.sort((a, b) => Math.abs(a - gate.x + 140) - Math.abs(b - gate.x + 140))[0]
+    const hatch = near(after.length ? after : spots)
+    if (hatch === undefined) throw Error('Brak miejsca na skarbiec – ' + level.name)
+    const at = (x) => x - land.x
+    const first = level.objects.length
+    excavate(level, land.x, {
+      left: at(hatch - VAULT.room),
+      right: at(hatch + VAULT.wall),
+      hatch: at(hatch),
+      width: VAULT.width,
+      roof: VAULT.roof,
+      depth: VAULT.depth,
+    })
+    for (const o of level.objects.slice(first)) if (o.type === 'stone' || o.type === 'cave') o.vault = true
+    // A spare stick by the cracked rock, so the vault never depends on
+    // dynamite saved from earlier in the level.
+    level.objects.push({ type: 'dynamite', x: hatch - VAULT.room - 40, y: gate.y - 16 })
+    level.vaultGate = { x: hatch + VAULT.door, y: gate.y + VAULT.depth }
+  }
+}

@@ -167,14 +167,14 @@ export class Stage {
     if (k === 'gem') {
       const p = this.sim.player
       this.notice(p.gems === 3 && this.sim.level.vaultGate
-        ? '3/3 diamenty  •  Brama skarbca przed metą jest otwarta!'
+        ? '3/3 diamenty  •  Przed metą wysadź pękniętą skałę i zejdź do skarbca!'
         : 'Diamentowe Błogosławieństwo  •  Pozostałe ratunki ' + p.blessings)
     }
     if (k === 'blessing') {
       this.notice('Diament cię uratował!  •  Pozostałe ratunki ' + this.sim.player.blessings)
       this.parts.push({ k, x: e.x, y: e.y, life: 1.05, t })
     }
-    if (k === 'vaultChest') this.notice('Skarb zdobyty!  •  Możesz zrobić zakupy lub wrócić na szlak.')
+    if (k === 'vaultChest') this.notice('Skarb zdobyty!  •  Wróć na szlak drzwiami po lewej.')
     if (k === 'respawn') {
       this.follow(0, true)
       this.parts = []

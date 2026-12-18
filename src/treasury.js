@@ -1,4 +1,4 @@
-// The vault is a short, walkable side room. The campaign objects keep their
+// The vault is a short, walkable side room behind the door in a hidden cellar. The campaign objects keep their
 // original indices, so a flag saved in the room still refers to the same map.
 const floor = { type: 'ground', x: 0, y: 562, w: 1280, h: 158 }
 export const vault = {
@@ -6,7 +6,6 @@ export const vault = {
   floors: [floor], solids: [floor], ladders: [],
   exit: { x: 310, y: floor.y },
   chest: { x: 640, y: floor.y },
-  shop: { x: 960, y: floor.y },
 }
 export const prize = { coins: 30, ammo: 18, dynamite: 3 }
 
@@ -46,7 +45,6 @@ export function visitTreasury(s, dt, input) {
   p.x = Math.min(1050, Math.max(230, p.x))
   const near = (o) => Math.abs(o.x - p.x) < 102 && Math.abs(o.y - p.y) < 65
   const use = input.interact && !s.last.interact
-  s.atShop = near(vault.shop)
   s.prompt = s.action = ''
   if (near(vault.exit)) {
     s.action = 'Wróć'
@@ -63,9 +61,5 @@ export function visitTreasury(s, dt, input) {
       s.grant('dynamite', prize.dynamite)
       s.event('vaultChest', vault.chest, { y: vault.chest.y - 100 })
     }
-  } else if (s.atShop) {
-    s.action = 'Sklep'
-    s.prompt = 'E  •  Sklep'
-    if (use) s.event('shop', vault.shop)
   }
 }

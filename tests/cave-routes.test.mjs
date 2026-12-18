@@ -20,8 +20,9 @@ for (const difficulty of ['easy', 'normal', 'hard']) {
           assert.ok(sim.stones.every((o) => !o.gone), level.name)
           assert.ok(sim.caves.every((o) => !o.revealed), level.name)
           tour = exploreCave(sim)
-          assert.equal(tour.opened, sim.stones.length, level.name)
-          assert.equal(tour.revealed, sim.caves.length, level.name)
+          // The hidden vault cellar before the finish is a separate trip.
+          assert.equal(tour.opened, sim.stones.filter((o) => !o.vault).length, level.name)
+          assert.equal(tour.revealed, sim.caves.filter((o) => !o.vault).length, level.name)
           assert.equal(tour.collected.length, count, level.name)
           assert.equal(tour.gained, count, level.name)
           assert.ok(tour.exited, level.name)

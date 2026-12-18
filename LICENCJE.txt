@@ -1,4 +1,4 @@
-ZŁOTY SZLAK 1.3.4
+ZŁOTY SZLAK 1.3.5
 Autorzy, pochodzenie materiałów i licencje
 
 MATERIAŁY PRZYGOTOWANE DO TEJ GRY
@@ -10,6 +10,8 @@ Grafiki skał ze złotą żyłą i ich odłamków pochodzą z dwóch arkuszy prz
 Nowe dekoracje wszystkich 30 poziomów oraz 16 dodatkowych rekwizytów powstały przy użyciu wbudowanego generatora obrazów OpenAI imagegen. Ich źródła i polecenia znajdują się w assets/scenery oraz assets/scenery/prompts.json. Skrypt tools/scenery.mjs przygotowuje wersje WebP i miniatury.
 
 W wersji 1.3.3 czternaście obrazów przerobiono na matowy filc, tekturę i malowane drewno, aby pasowały do stylu klasycznej polskiej animacji lalkowej. Zmiana objęła monetę, amunicję, odznakę, skrzynie, zegarek, kłódkę, latarnie, bramy skarbca, kryształy, kupca, logo, skałę ze złotem, podłoże kanionu i kopalni oraz tła poziomów 14, 15, 18 i 26 i skarbca. Nowe wersje przygotowano we wbudowanym generatorze obrazów ChatGPT. Zastąpiły one poprzednie pliki w assets/originals i assets/scenery. Polecenia, w tym korekty teł, znajdują się w assets/prompts-felt.txt.
+
+W wersji 1.3.5 dodano filcowe pomosty, odcinek drabiny, cztery ikony umiejętności i tło karty towaru w sklepie. Obrazy przygotowano we wbudowanym generatorze obrazów ChatGPT. Oryginały to assets/originals/decks.png, ladder.png, skills.png i shop-card.png. Polecenia znajdują się w assets/prompts-platforms-shop.txt, a tools/felt-art.mjs przygotowuje z nich pliki do gry.
 
 Tropiciel z pojedynczym piórkiem i jego toporek pochodzą z przekazanego do projektu arkusza assets/puppets/scout.png. Skrypt tools/puppets.mjs przygotowuje z niego 11 póz oraz osobny toporek do animacji rzutu.
 

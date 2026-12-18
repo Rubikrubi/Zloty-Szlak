@@ -97,18 +97,19 @@ test('Ratunek nie zamyka bramy. Skrzynia działa raz i zachowuje stan po wznowie
   use(s)
   assert.equal(s.events.filter((e) => e === 'vaultChest').length, 1)
   assert.deepEqual([s.player.coins, s.player.ammo, s.player.dynamite], [30, 48, 6])
-  s.player.x = vault.shop.x
+  // The vault holds only the chest. There is no merchant inside any more.
+  s.player.x = 960
   use(s)
-  assert.ok(s.atShop && s.buy('jump'))
+  assert.ok(!s.atShop && !s.buy('jump'))
   const copy = scene()
   assert.ok(copy.restoreFlag(JSON.parse(JSON.stringify(s.checkpoint()))))
   assert.deepEqual([copy.player.gems, copy.player.blessings, copy.vaultOpened], [3, 0, true])
-  assert.ok(copy.skills.jump && !copy.inVault)
+  assert.ok(!copy.skills.jump && !copy.inVault)
   stand(copy, 1240)
   use(copy)
   copy.player.x = vault.chest.x
   use(copy)
-  assert.equal(copy.player.coins, 6)
+  assert.equal(copy.player.coins, 30)
   copy.player.x = vault.exit.x
   use(copy)
   assert.ok(!copy.inVault && copy.player.grounded && copy.player.x === 1240)

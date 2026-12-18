@@ -1,4 +1,4 @@
-// Real input for the gate, room, store and exit. The separate 90-route suite
+// Real input for the hidden gate, room and exit. The separate 90-route suite
 // walks to every gem, so this UI check starts at the last flag on the prairie.
 import { chromium, webkit, devices } from 'playwright'
 import assert from 'node:assert/strict'
@@ -51,6 +51,9 @@ async function exercise(model) {
       s.collect(gems[0])
       s.collect(gems[1])
       s.hurt(s.player, true)
+      // The gate is in a cellar under a cracked stone. Open it as dynamite would.
+      const cap = s.stones.find((o) => o.vault)
+      s.breakStones(cap.x + cap.w / 2, cap.y + 4, 8)
       Object.assign(s.player, { ...s.level.vaultGate, floor: null, grounded: false })
       s.landAtSpawn()
       stage.follow(0, true)
@@ -77,15 +80,27 @@ async function exercise(model) {
       const s = window.trail.sim, p = s.player, save = JSON.parse(localStorage.getItem('zloty-szlak.progress.1'))
       return [p.gems, p.blessings, save.flag.blessings, save.flag.vaultOpened, p.coins]
     }), [3, 2, 2, true, 30])
-    await walk('ArrowRight', 'Sklep')
-    await use('Sklep')
-    await wait(() => window.trail.mode === 'shop')
-    await act('buy-jump')
-    await act('back')
-    await wait(() => window.trail.mode === 'play')
+    // The vault keeps only the chest. The merchant is no longer inside.
+    await page.keyboard.down('ArrowRight')
+    await page.waitForTimeout(900)
+    await page.keyboard.up('ArrowRight')
+    assert.ok(await page.evaluate(() => !window.trail.sim.atShop && !window.trail.sim.prompt.includes('Sklep')))
     await walk('ArrowLeft', 'Wróć')
     await use('Wróć')
     await wait(() => !window.trail.sim.inVault)
+    // Back in the cellar: walk to the ladder, climb out and head for the finish.
+    await page.keyboard.down('ArrowLeft')
+    await wait(() => {
+      const s = window.trail.sim, p = s.player
+      return s.ladders.some((l) => l.y + l.h === p.y && Math.abs(l.x + l.w / 2 - p.x) < 14)
+    })
+    await page.keyboard.up('ArrowLeft')
+    await page.keyboard.down('ArrowUp')
+    await wait(() => {
+      const s = window.trail.sim, p = s.player
+      return p.grounded && p.y < s.level.vaultGate.y - 100
+    })
+    await page.keyboard.up('ArrowUp')
     await page.keyboard.down('ArrowRight')
     await wait(() => window.trail.mode === 'results')
     await page.keyboard.up('ArrowRight')
@@ -95,9 +110,8 @@ async function exercise(model) {
     await page.reload()
     await act('levels')
     assert.match(await page.locator('[data-act="level-0"]').innerText(), /100%/)
-    assert.ok(await page.evaluate(() => window.trail.save.skills.jump))
     assert.deepEqual(errors, [])
-    console.log(model || 'desktop', web ? 'WebKit' : 'Chrome', 'gate, rescue, room, reward, merchant, finish, saved badge OK')
+    console.log(model || 'desktop', web ? 'WebKit' : 'Chrome', 'hidden gate, rescue, room, reward, finish, saved badge OK')
   } catch (e) {
     console.error(errors, await page.evaluate(() => [window.trail?.mode, window.trail?.sim?.player.x, window.trail?.sim?.action]))
     throw e

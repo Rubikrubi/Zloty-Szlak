@@ -1,4 +1,4 @@
-import { visitGate, visitTreasury, vault } from './treasury.js'
+import { visitGate, visitTreasury } from './treasury.js'
 
 // All distance units are world pixels. A character's origin is between its feet.
 // The UI owns the clock, so the exact same fixed-step simulation can run in Node.
@@ -196,8 +196,8 @@ export class Simulation {
       p.coins < item.price ||
       (item.skill && this.skills[type]) ||
       (type === 'heart' && p.hp >= p.maxHp) ||
-      !(this.inVault ? within(p, vault.shop, 102, 65) :
-        this.interactables.some((o) => o.type === 'shop' && within(p, o, 100, 95)))
+      this.inVault ||
+      !this.interactables.some((o) => o.type === 'shop' && within(p, o, 100, 95))
     )
       return false
     p.coins -= item.price
