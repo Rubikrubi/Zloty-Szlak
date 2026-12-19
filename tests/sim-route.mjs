@@ -3,7 +3,7 @@
 import { Simulation } from '../src/sim.js';
 import { levels } from '../src/levels.js';
 
-export function traverse(level,{debug=false,limit=260,offset=0,onStep,difficulty='normal',skills}={}) {
+export function traverse(level,{debug=false,limit=260,offset=0,onStep,difficulty='normal',skills,hero=null}={}) {
   const log=(...args)=>{if(debug) console.log(...args)};
   const events={}, phases=[], failures=[];
   let maxX=0, stalled=0, landing=null;
@@ -13,7 +13,7 @@ export function traverse(level,{debug=false,limit=260,offset=0,onStep,difficulty
     if (name==='death') failures.push(Math.round(d.x));
     if (['jump','land','hit','death','respawn','boss','phase','checkpoint'].includes(name))
       log(name, Math.round(d.x),Math.round(d.y),s.time.toFixed(2));
-  },difficulty,skills);
+  },difficulty,skills,hero);
   const p=s.player;
   // Follow the upper continuous route across sealed shafts. Underground floors
   // and internal walls are optional detours, not the next landing surface.

@@ -18,6 +18,14 @@ export function readSkills(record) {
   return skills
 }
 
+// Each hero has a talent of their own. Bruno is sturdier and carries a bigger
+// cylinder; Róża can jump once more in mid-air and runs a little faster.
+export const HEROES = {
+  cowboy: { heart: 1, cylinder: 8, airJumps: 0, run: 1 },
+  cowgirl: { heart: 0, cylinder: 6, airJumps: 1, run: 1.08 },
+}
+const PLAIN = { heart: 0, cylinder: 6, airJumps: 0, run: 1 }
+
 export const PHYSICS = Object.freeze({ gravity: 1840, jump: 805, walk: 265, run: 395, halfWidth: 22, height: 78 })
 // Basic movement is shared. Easy mode also helps with consecutive fragile decks.
 export const DIFFICULTIES = {
@@ -90,8 +98,11 @@ function makeObject(def) {
 }
 
 export class Simulation {
-  constructor(level, emit = () => {}, difficulty = 'normal', skills = {}) {
+  constructor(level, emit = () => {}, difficulty = 'normal', skills = {}, hero = null) {
     this.level = level
+    this.hero = Object.hasOwn(HEROES, hero) ? hero : null
+    this.talent = HEROES[this.hero] ?? PLAIN
+    this.cylinder = this.talent.cylinder
     this.difficulty = Object.hasOwn(DIFFICULTIES, difficulty) ? difficulty : 'normal'
     this.rules = DIFFICULTIES[this.difficulty]
     this.emit = emit
@@ -137,10 +148,11 @@ export class Simulation {
       dir: 1,
       vx: 0,
       vy: 0,
-      hp: this.rules.hp,
-      maxHp: this.rules.hp,
+      hp: this.rules.hp + this.talent.heart,
+      maxHp: this.rules.hp + this.talent.heart,
       ammo: this.rules.ammo,
-      shotsLeft: 6,
+      shotsLeft: this.cylinder,
+      airJumps: 0,
       dynamite: this.rules.dynamite,
       coins: 0,
       gems: 0,
@@ -223,7 +235,7 @@ export class Simulation {
     if (type === 'heart') p.hp = Math.min(p.maxHp, p.hp + n)
     if (type === 'ammo') {
       p.ammo += n
-      if (!p.shotsLeft && !p.reloading) p.shotsLeft = Math.min(p.ammo, 6)
+      if (!p.shotsLeft && !p.reloading) p.shotsLeft = Math.min(p.ammo, this.cylinder)
     }
     if (type === 'dynamite') p.dynamite += n
   }
@@ -311,7 +323,7 @@ export class Simulation {
     Object.assign(p, {
       x: flag.x,
       y: flag.y,
-      shotsLeft: Math.min(p.ammo, 6),
+      shotsLeft: Math.min(p.ammo, this.cylinder),
       invuln: 2,
       floor: null,
       grounded: false,
@@ -408,7 +420,7 @@ export class Simulation {
       jumpLock: 0,
       pose: 'idle',
       ammo: Math.max(p.ammo, 18),
-      shotsLeft: 6,
+      shotsLeft: Math.min(Math.max(p.ammo, 18), this.cylinder),
       nextShot: 0,
       nextBomb: 0,
       grounded: false,
@@ -519,6 +531,7 @@ export class Simulation {
     if (p.grounded) {
       this.bridgeFrom = this.difficulty === 'easy' && p.floor?.type === 'crumble' ? p.floor : null
       p.coyote = this.bridgeFrom ? 0.16 : 0.112
+      p.airJumps = this.talent.airJumps
     }
     let ladder = null
     if ((vertical || p.climbing) && !p.jumpLock && !p.hit && !(i.down && i.throw && p.grounded)) {
@@ -565,8 +578,28 @@ export class Simulation {
       p.climbing = false
       p.grounded = false
       p.floor = null
+    } else if (
+      i.jump &&
+      !this.last.jump &&
+      p.airJumps > 0 &&
+      !p.grounded &&
+      !p.climbing &&
+      !p.hit &&
+      p.jumpLock < JUMP_LOCK - 0.1
+    ) {
+      // Róża's second jump: a fresh press in mid-air, once before landing.
+      p.airJumps--
+      p.vy = -JUMP * 0.9 * (this.skills.jump ? Math.sqrt(1.3) : 1)
+      p.jumpLock = JUMP_LOCK
+      p.buffer = 0
+      p.bridgeVx = 0
+      this.bridgeFrom = null
+      this.event('jump', p, { double: true })
     }
-    if (p.climbing) return
+    if (p.climbing) {
+      p.airJumps = this.talent.airJumps
+      return
+    }
     // Accept direction and jump in either order, up to 100 ms apart after takeoff.
     if (this.bridgeFrom && dir && p.jumpLock > JUMP_LOCK - 0.1 && p.vy < 0) {
       this.assistBridgeJump(this.bridgeFrom, dir)
@@ -580,7 +613,7 @@ export class Simulation {
     if (p.hit < 0.14) {
       if (dir && !p.shooting && !p.throwing) p.dir = dir
       const accel = p.grounded ? (dir ? 2450 : 3100) : dir ? 1700 : 1100
-      p.vx = p.bridgeVx || approach(p.vx, dir * (i.run ? RUN : WALK), accel * dt)
+      p.vx = p.bridgeVx || approach(p.vx, dir * (i.run ? RUN * this.talent.run : WALK), accel * dt)
     }
     this.moveSide(p.vx * dt, space)
     const prev = p.y,
@@ -611,7 +644,7 @@ export class Simulation {
       p.grounded = true
       p.vy = 0
       if (p.bridgeVx) {
-        const speed = i.run ? RUN : WALK
+        const speed = i.run ? RUN * this.talent.run : WALK
         p.vx = clamp(p.vx, -speed, speed)
         p.bridgeVx = 0
       }
@@ -1242,7 +1275,7 @@ export class Simulation {
       tick(p, k, dt)
     if (p.reloading) {
       tick(p, 'reloading', dt)
-      if (!p.reloading) p.shotsLeft = Math.min(p.ammo, 6)
+      if (!p.reloading) p.shotsLeft = Math.min(p.ammo, this.cylinder)
     }
     if (this.inVault) {
       visitTreasury(this, dt, i)

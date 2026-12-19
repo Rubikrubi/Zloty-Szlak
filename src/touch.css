@@ -117,10 +117,10 @@
   width: .43em;
   height: 3px;
   border-radius: 2px;
-  background: #947561;
+  background: #b39680;
 }
 .pad-gems .ready {
-  background: #70ede7;
+  background: #1d9c96;
 }
 .pad-lives {
   gap: 0;
@@ -129,7 +129,7 @@
   opacity: 0.25;
 }
 .loading-round {
-  color: #ffd571;
+  color: #b4500c;
   animation: pad-reload 0.34s infinite alternate;
 }
 @keyframes pad-reload {
@@ -145,7 +145,8 @@
   border: 1px solid transparent;
   border-image: var(--menu-teal) 30 88 fill / 8px 22px / 0 round stretch;
   filter: drop-shadow(0 2px 2px #24120955);
-  text-shadow: 0 1px 2px #2b160a;
+  color: var(--felt-ink);
+  text-shadow: var(--felt-glint);
 }
 .pad-info {
   border-image-source: var(--menu-brown);
@@ -355,6 +356,8 @@
 }
 #touch-controls [data-touch='interact'] {
   background: none;
+  color: var(--felt-ink);
+  text-shadow: var(--felt-glint);
   border-image: var(--menu-teal) 30 88 fill / 24% 15% stretch;
   outline: none;
   box-shadow: none;

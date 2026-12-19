@@ -4,6 +4,7 @@ import { stageScenery } from './scenery.js'
 import { puppet, loadPuppets, flyingHatchet } from './puppets.js'
 import { miningArt } from './mining.js'
 import { vault, prize } from './treasury.js'
+import { t as tr } from './i18n.js'
 import { contactShadow as shadow, drawDeck, drawLadder, feltStrip, groundEdge, playerShadow } from './handmade-platforms.js'
 
 export { shadow }
@@ -158,10 +159,19 @@ export function label(c, str, x, y, s = 20, color = '#fff4cc', font = 'Nunito', 
   if (maxWidth) c.fillText(str, x, y, maxWidth)
   else c.fillText(str, x, y)
 }
+// Dark ink on the pastel felt, with a pale glint under the letters.
+export const feltInk = '#4b2614'
+export function inked(c, str, x, y, s, font = 'Nunito', maxWidth) {
+  c.save()
+  c.shadowColor = '#fff8e6b0'
+  c.shadowOffsetY = 1
+  label(c, str, x, y, s, feltInk, font, maxWidth)
+  c.restore()
+}
 export function placard(c, text, x, y, w, h, size, color = 'teal', font = 'Rye') {
   feltStrip(c, pictures['menu-' + color], x - w / 2, y - h / 2, w, h)
   const inset = Math.min(w * 0.18, h * 0.62)
-  label(c, text, x, y, size, color === 'gold' ? '#482007' : '#ffefc7', font, w - 2 * inset)
+  inked(c, text, x, y, size, font, w - 2 * inset)
 }
 function timber(c, x, y, w, h) {
   c.drawImage(pictures.plank, x, y, w, h)
@@ -251,8 +261,8 @@ function object(c, o, t, theme, edit) {
     if (k === 'lantern') glow(c, x, y - 28, 72 + Math.sin(t * 7 + x) * 4, '#ffcb51cb')
     if (k === 'shop') stall(c, x, y + 1, w, h)
     else draw(c, k === 'checkpoint' && o.active ? 'active' : k, x, y + 1, w, h)
-    if (k === 'shop') placard(c, 'Sklep', x, y - h - 7, 116, 37, 18)
-    if (k === 'finish') placard(c, 'Meta', x, y - h - 7, 116, 37, 18, 'red')
+    if (k === 'shop') placard(c, tr('Sklep', 'Shop'), x, y - h - 7, 116, 37, 18)
+    if (k === 'finish') placard(c, tr('Meta', 'Finish'), x, y - h - 7, 116, 37, 18, 'red')
     return
   }
   if (k === 'secret' && !edit && !o.revealed) {
@@ -273,8 +283,9 @@ function object(c, o, t, theme, edit) {
   const bob = edit ? 0 : Math.sin(t * 3.6 + x * 0.02) * 4
   const spin = k === 'coin' ? 0.78 + 0.22 * Math.cos(t * 4 + x * 0.009) : 1
   const by = y + bob
-  glow(c, x, by - h / 2, w * 0.87, k === 'gem' ? '#86efffc0' : '#ffce5caf')
-  draw(c, k === 'secret' ? 'badge' : k, x, by, w * spin, h)
+  glow(c, x, by - h / 2, w * 0.87, k === 'gem' ? '#86efffc0' : k === 'coin' ? '#ff9d2a8c' : '#ffce5caf')
+  if (k === 'coin') coin(c, x, by, w * spin, h)
+  else draw(c, k === 'secret' ? 'badge' : k, x, by, w * spin, h)
   const glint = edit ? 0 : Math.max(0, Math.sin(t * 4 + x * 0.017)) ** 5
   if (glint > 0) sparkle(c, x + w * 0.24, by - h * 0.8, glint * 10)
 }
@@ -296,6 +307,47 @@ export function icon(c, type, x, y, s) {
     terrain(c, { type, x: -w / 2, y: -h / 2, w, h, range: 0 }, 0, 0)
   }
   c.restore()
+}
+// Gold coins melt into sunny skies and pale rock. Give them a dark felt
+// outline, painted once into a sprite so every frame stays cheap.
+let coinSprite = null
+const coinPad = 5
+function outlinedCoin() {
+  if (coinSprite || !pictures.coin) return coinSprite
+  const [w, h] = sizes.coin
+  const k = 2
+  const make = () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = (w + 2 * coinPad) * k
+    canvas.height = (h + 2 * coinPad) * k
+    return canvas
+  }
+  const silhouette = make()
+  const s = silhouette.getContext('2d')
+  s.scale(k, k)
+  s.drawImage(pictures.coin, coinPad, coinPad, w, h)
+  s.globalCompositeOperation = 'source-in'
+  s.fillStyle = '#3d1a06'
+  s.fillRect(0, 0, w + 2 * coinPad, h + 2 * coinPad)
+  coinSprite = make()
+  const o = coinSprite.getContext('2d')
+  o.globalAlpha = 0.9
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6
+    o.drawImage(silhouette, Math.cos(a) * 2.6 * k, Math.sin(a) * 2.6 * k)
+  }
+  o.globalAlpha = 1
+  o.scale(k, k)
+  o.drawImage(pictures.coin, coinPad, coinPad, w, h)
+  return coinSprite
+}
+function coin(c, x, y, w, h) {
+  const sprite = outlinedCoin()
+  if (!sprite) return draw(c, 'coin', x, y, w, h)
+  const grow = 1.1
+  const sw = (w / sizes.coin[0]) * (sizes.coin[0] + 2 * coinPad) * grow
+  const sh = (sizes.coin[1] + 2 * coinPad) * grow
+  c.drawImage(sprite, x - sw / 2, y - h / 2 - sh / 2, sw, sh)
 }
 function stall(c, x, y, w, h) {
   draw(c, 'shop', x, y, w, h)
@@ -333,10 +385,10 @@ function treasureRoom(c, s, hero, effects, cx) {
   const { exit, chest } = vault
   for (const o of [exit, chest]) shadow(c, o.x, y, 255)
   draw(c, 'gate-open', exit.x, y, 155, 176)
-  placard(c, 'Powrót', exit.x, y - 196, 152, 48, 22)
+  placard(c, tr('Powrót', 'Return'), exit.x, y - 196, 152, 48, 22)
   glow(c, chest.x, y - 78, 159 + 9 * Math.sin(t * 3), '#ffe080dc')
   draw(c, s.vaultOpened ? 'opened' : 'chest', chest.x, y, 186, s.vaultOpened ? 165 : 143)
-  const title = s.vaultOpened ? 'Odznaka 100%' : 'Diamentowy skarbiec'
+  const title = s.vaultOpened ? tr('Odznaka 100%', '100% Badge') : tr('Diamentowy skarbiec', 'Diamond Vault')
   placard(c, title, 640, 246, s.vaultOpened ? 348 : 484, 70, 33, 'gold')
   c.save()
   c.shadowBlur = 7
@@ -348,9 +400,9 @@ function treasureRoom(c, s, hero, effects, cx) {
     draw(c, 'menu-brown', 640, 659, 422, 68)
     for (const [k, x, amount] of [['coin', 516, prize.coins], ['ammo', 638, prize.ammo], ['dynamite', 757, prize.dynamite]]) {
       draw(c, k, x - 24, 644, 36, 38)
-      label(c, '+' + amount, x + 24, 626, 24)
+      inked(c, '+' + amount, x + 24, 626, 24)
     }
-  } else label(c, 'Podejdź do skrzyni', 640, 302, 23)
+  } else label(c, tr('Podejdź do skrzyni', 'Walk up to the chest'), 640, 302, 23)
   c.restore()
   for (let i = 0; i < 7; i++) {
     const u = (t * .46 + i / 7) % 1

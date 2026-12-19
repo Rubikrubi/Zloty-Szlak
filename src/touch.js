@@ -1,29 +1,36 @@
 import { clock } from './stage.js'
 import { path, limit } from './world.js'
+import { t, language } from './i18n.js'
 
+// Keyboard hints from the level data, retold for the touch controls.
 const hints = new Map([
-  ['Przytrzymaj spację, żeby skoczyć wyżej.', 'Przytrzymaj Skok, żeby skoczyć wyżej.'],
-  ['Strzelaj klawiszem X lub skocz na bandytę.', 'Dotknij przycisku Strzał lub skocz na bandytę.'],
-  ['Przytrzymaj Shift podczas biegu, by skakać dalej.', 'Wychyl drążek do końca, żeby skakać dalej z rozbiegu.'],
-  ['Na drabinie użyj ↑ lub ↓. Szukaj błysku w kryjówkach!', 'Na drabinie przesuń drążek w górę lub w dół.'],
-  ['Zejdź z pomostu skrótem ↓ i spacja.', 'Skieruj drążek w dół i dotknij przycisku Skok.'],
-  ['Pęknięta skała  •  ↓ + dynamit', 'Drążek w dół + Dynamit'],
-  ['Ukryte przejście! Zejdź po drabinie ↓', 'Przesuń drążek w dół, żeby zejść po drabinie.'],
+  ['Przytrzymaj spację, żeby skoczyć wyżej.', ['Przytrzymaj Skok, żeby skoczyć wyżej.', 'Hold Jump to jump higher.']],
+  ['Strzelaj klawiszem X lub skocz na bandytę.', ['Dotknij przycisku Strzał lub skocz na bandytę.', 'Tap Shoot or jump on an outlaw.']],
+  ['Przytrzymaj Shift podczas biegu, by skakać dalej.', ['Wychyl drążek do końca, żeby skakać dalej z rozbiegu.', 'Push the stick all the way to jump farther from a run.']],
+  ['Na drabinie użyj ↑ lub ↓. Szukaj błysku w kryjówkach!', ['Na drabinie przesuń drążek w górę lub w dół.', 'On a ladder, move the stick up or down.']],
+  ['Zejdź z pomostu skrótem ↓ i spacja.', ['Skieruj drążek w dół i dotknij przycisku Skok.', 'Point the stick down and tap Jump.']],
+  ['Pęknięta skała  •  ↓ + dynamit', ['Drążek w dół + Dynamit', 'Stick down + Dynamite']],
+  ['Ukryte przejście! Zejdź po drabinie ↓', ['Przesuń drążek w dół, żeby zejść po drabinie.', 'Move the stick down to climb down the ladder.']],
 ])
+// The stage passes on messages already translated, the simulation in Polish.
+function touchHint(note) {
+  for (const [source, [pl, en]] of hints) if (note === source || note === t(source)) return t(pl, en)
+  return t(note)
+}
 const picture = (name) => '<img draggable="false" alt="" src="' + path(name) + '">'
 const svg = (shapes) =>
   '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   shapes +
   '</svg>'
-const action = (id, name, art) =>
+const action = (id, [pl, en], art) =>
   '<button class="pad-action" data-touch="' +
   id +
   '" type="button" aria-label="' +
-  name +
+  t(pl, en) +
   '" tabindex="-1">' +
   art +
   '<span>' +
-  name +
+  t(pl, en) +
   '</span></button>'
 const stat = (name) => '<span class="pad-stat">' + picture(name) + '<b data-stat="' + name + '"></b></span>'
 function layout() {
@@ -45,16 +52,16 @@ function layout() {
     '<span class="pad-stat">' + picture('gem') + '<span class="pad-gems"><b data-stat="gem"></b><i data-stat="blessings"><i></i><i></i><i></i></i></span></span>' +
     stat('clock') +
     '</div></div></div>' +
-    '<div class="pad-boss" hidden><span data-stat="phase"></span><meter min="0" max="1" value="1" aria-label="Zdrowie herszta"></meter></div>' +
+    '<div class="pad-boss" hidden><span data-stat="phase"></span><meter min="0" max="1" value="1" aria-label="' + t('Zdrowie herszta', "Boss's health") + '"></meter></div>' +
     '<div class="pad-hint" hidden></div>' +
-    '<div class="pad-stick" data-touch="stick" role="group" aria-label="Drążek ruchu i wspinaczki">' +
-    '<div class="pad-directions"><i></i><i></i><i></i><i></i></div><div class="pad-knob"></div><span class="pad-run">Bieg</span></div>' +
+    '<div class="pad-stick" data-touch="stick" role="group" aria-label="' + t('Drążek ruchu i wspinaczki', 'Move and climb stick') + '">' +
+    '<div class="pad-directions"><i></i><i></i><i></i><i></i></div><div class="pad-knob"></div><span class="pad-run">' + t('Bieg', 'Run') + '</span></div>' +
     '<div class="pad-buttons">' +
-    action('shoot', 'Strzał', shoot) +
-    action('jump', 'Skok', jump) +
-    action('throw', 'Dynamit', picture('dynamite')) +
+    action('shoot', ['Strzał', 'Shoot'], shoot) +
+    action('jump', ['Skok', 'Jump'], jump) +
+    action('throw', ['Dynamit', 'Dynamite'], picture('dynamite')) +
     '</div>' +
-    action('interact', 'Sklep', picture('coin'))
+    action('interact', ['Sklep', 'Shop'], picture('coin'))
   )
 }
 
@@ -65,23 +72,11 @@ export class TouchControls {
     this.canvas = canvas
     this.root = document.documentElement
     this.el = document.querySelector('#touch-controls')
-    this.el.innerHTML = layout()
-    this.controls = Object.fromEntries([...this.el.querySelectorAll('[data-touch]')].map((b) => [b.dataset.touch, b]))
-    this.stat = Object.fromEntries([...this.el.querySelectorAll('[data-stat]')].map((b) => [b.dataset.stat, b]))
-    this.knob = this.el.querySelector('.pad-knob')
-    this.buttons = this.el.querySelector('.pad-buttons')
-    this.hearts = this.el.querySelector('.pad-lives')
-    this.boss = this.el.querySelector('.pad-boss')
-    this.meter = this.boss.querySelector('meter')
-    this.hint = this.el.querySelector('.pad-hint')
+    this.build()
     this.slots = new Map()
     this.taps = new Set()
     this.axes = {}
     this.active = false
-    this.controls.interact.hidden = true
-    // The shop replaces the controls as soon as the pointer goes down.
-    // Suppress the subsequent synthetic click on the item under that finger.
-    this.controls.interact.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false })
     for (const area of [this.el, canvas]) {
       area.addEventListener('pointerdown', (e) => this.start(e))
       area.addEventListener('pointermove', (e) => this.move(e))
@@ -100,11 +95,29 @@ export class TouchControls {
     window.addEventListener('orientationchange', resize)
     window.addEventListener('pagehide', () => this.clear())
   }
+  // Rebuilt when the player switches the language in the menu.
+  build() {
+    this.language = language
+    this.el.innerHTML = layout()
+    this.controls = Object.fromEntries([...this.el.querySelectorAll('[data-touch]')].map((b) => [b.dataset.touch, b]))
+    this.stat = Object.fromEntries([...this.el.querySelectorAll('[data-stat]')].map((b) => [b.dataset.stat, b]))
+    this.knob = this.el.querySelector('.pad-knob')
+    this.buttons = this.el.querySelector('.pad-buttons')
+    this.hearts = this.el.querySelector('.pad-lives')
+    this.boss = this.el.querySelector('.pad-boss')
+    this.meter = this.boss.querySelector('meter')
+    this.hint = this.el.querySelector('.pad-hint')
+    this.controls.interact.hidden = true
+    // The shop replaces the controls as soon as the pointer goes down.
+    // Suppress the subsequent synthetic click on the item under that finger.
+    this.controls.interact.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false })
+  }
   get enabled() {
     return this.root.classList.contains('touch-device')
   }
   show(stage) {
     this.clear()
+    if (this.language !== language) this.build()
     this.stage = stage
     this.active = !!stage && this.enabled
     this.el.hidden = !this.active
@@ -271,7 +284,7 @@ export class TouchControls {
     set(this.stat.gem, p.gems + '/' + s.totalGems)
     if (this.stat.blessings.dataset.left !== String(p.blessings)) {
       this.stat.blessings.dataset.left = p.blessings
-      this.stat.blessings.setAttribute('aria-label', 'Pozostałe ratunki ' + p.blessings)
+      this.stat.blessings.setAttribute('aria-label', t('Pozostałe ratunki {n}', 'Rescues left {n}', { n: p.blessings }))
       for (const [i, mark] of Array.from(this.stat.blessings.children).entries()) {
         mark.classList.toggle('ready', i < p.blessings)
         mark.hidden = i >= s.totalGems
@@ -284,16 +297,16 @@ export class TouchControls {
     const action = s.action && !p.dead ? s.action : ''
     const button = this.controls.interact
     if (button.hidden === !!action) button.hidden = !action
-    if (action && button.getAttribute('aria-label') !== action) {
-      button.setAttribute('aria-label', action)
-      set(button.querySelector('span'), action)
+    if (action && button.getAttribute('aria-label') !== t(action)) {
+      button.setAttribute('aria-label', t(action))
+      set(button.querySelector('span'), t(action))
       const art = { 'Wejdź': 'gate-open', 'Otwórz': 'chest', 'Wróć': 'gate-open', 'Sklep': 'coin' }
       button.querySelector('img').src = path(art[action])
     }
     const boss = s.boss && !s.inVault
     if (this.boss.hidden === !!boss) this.boss.hidden = !boss
     if (boss) {
-      set(this.stat.phase, 'Herszt · ' + s.boss.phase + '/3')
+      set(this.stat.phase, t('Herszt', 'Boss') + ' · ' + s.boss.phase + '/3')
       const hp = s.boss.hp / s.boss.maxHp
       if (this.meter.value !== hp) this.meter.value = hp
     }
@@ -301,13 +314,13 @@ export class TouchControls {
     this.el.classList.toggle('hide-title', titleHidden)
     const note = p.dead
       ? s.spawn.type === 'checkpoint'
-        ? 'Powrót do chorągwi…'
-        : 'Powrót na początek…'
+        ? t('Powrót do chorągwi…', 'Back to the flag…')
+        : t('Powrót na początek…', 'Back to the start…')
       : action
         ? ''
         : s.prompt || (s.time < until ? message : '')
     if (this.hint.hidden === !!note) this.hint.hidden = !note
     this.hint.classList.toggle('above-cave', s.underground || s.inVault)
-    set(this.hint, hints.get(note) || note)
+    set(this.hint, note && touchHint(note))
   }
 }

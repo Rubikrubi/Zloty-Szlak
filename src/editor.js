@@ -1,9 +1,24 @@
 import './editor.css'
 import { skies } from './backdrops.js'
+import { t } from './i18n.js'
 
 // Coordinates use a floor anchor for actors and top left for rectangular tiles.
-const themes = ['Preria', 'Kanion', 'Kopalnia', 'Miasteczko', 'Wąwóz', 'Twierdza']
-const scores = ['Poranna rosa', 'Ostre skały', 'Złota żyła', 'Na rynku', 'Ostatni promień', 'Nocna warta']
+const themes = () => [
+  t('Preria', 'Prairie'),
+  t('Kanion', 'Canyon'),
+  t('Kopalnia', 'Mine'),
+  t('Miasteczko', 'Town'),
+  t('Wąwóz', 'Gorge'),
+  t('Twierdza', 'Fortress'),
+]
+const scores = () => [
+  t('Poranna rosa', 'Morning Dew'),
+  t('Ostre skały', 'Sharp Rocks'),
+  t('Złota żyła', 'Gold Vein'),
+  t('Na rynku', 'Market Square'),
+  t('Ostatni promień', 'Last Light'),
+  t('Nocna warta', 'Night Watch'),
+]
 const groups = [
   ['Teren', 'ground', 'stone', 'cave'],
   ['Platformy', 'platform', 'moving', 'crumble'],
@@ -15,6 +30,19 @@ const groups = [
   ['Pułapki', 'spikes', 'tnt'],
   ['Obiekty specjalne', 'start', 'finish', 'checkpoint', 'shop'],
 ]
+// Group and element names stay Polish in the tables above; English is picked at render time.
+const groupNames = {
+  Teren: 'Terrain',
+  Platformy: 'Platforms',
+  Drabiny: 'Ladders',
+  Dekoracje: 'Decorations',
+  Przeciwnicy: 'Enemies',
+  Skarby: 'Treasure',
+  Przedmioty: 'Items',
+  Pułapki: 'Traps',
+  'Obiekty specjalne': 'Special objects',
+}
+const groupName = (group) => t(group, groupNames[group])
 const labels = {
   ground: 'Ziemia',
   stone: 'Skała',
@@ -52,6 +80,44 @@ const labels = {
   checkpoint: 'Chorągiew',
   shop: 'Sklep',
 }
+const englishLabels = {
+  ground: 'Ground',
+  stone: 'Rock',
+  cave: 'Chamber',
+  platform: 'Ledge',
+  moving: 'Moving ledge',
+  crumble: 'Crumbling ledge',
+  ladder: 'Ladder',
+  cactus: 'Cactus',
+  rock: 'Boulder',
+  fence: 'Fence',
+  wagon: 'Wagon',
+  house: 'House',
+  barrel: 'Barrel',
+  sign: 'Signpost',
+  lantern: 'Lantern',
+  patrol: 'Outlaw',
+  shooter: 'Gunman',
+  scout: 'Tracker',
+  scorpion: 'Scorpion',
+  vulture: 'Vulture',
+  brute: 'Brute',
+  boss: 'Boss',
+  coin: 'Coin',
+  gem: 'Diamond',
+  chest: 'Chest',
+  secret: 'Secret',
+  heart: 'Heart',
+  ammo: 'Bullets',
+  dynamite: 'Dynamite',
+  spikes: 'Spikes',
+  tnt: 'Explosive',
+  start: 'Start',
+  finish: 'Finish',
+  checkpoint: 'Flag',
+  shop: 'Shop',
+}
+const label = (type) => t(labels[type], englishLabels[type])
 const sizes = {
   ground: [280, 160],
   stone: [120, 100],
@@ -120,7 +186,7 @@ const tile = (type, x, y, props = {}) => {
   return Object.assign(o, props)
 }
 const at = (t, x, y, w, h) => tile(t, x, y, w ? { w, h } : {})
-const base = (name = 'Nowa przygoda') => ({
+const base = (name = t('Nowa przygoda', 'New Adventure')) => ({
   name,
   width: 3200,
   height: 720,
@@ -138,7 +204,7 @@ const base = (name = 'Nowa przygoda') => ({
 // The same editable document is supplied as an example JSON export.
 function example() {
   return {
-    ...base('Most nad suchą rzeką'),
+    ...base(t('Most nad suchą rzeką', 'Bridge over the Dry River')),
     width: 3600,
     objects: [
       at('ground', 0, 560, 760, 160),
@@ -148,7 +214,12 @@ function example() {
       at('fence', 100, 560),
       at('cactus', 400, 560),
       at('rock', 660, 560),
-      tile('sign', 248, 560, { text: 'Po diament wejdź po drabinie. Potem wskocz na ruchomy most!' }),
+      tile('sign', 248, 560, {
+        text: t(
+          'Po diament wejdź po drabinie. Potem wskocz na ruchomy most!',
+          'Climb the ladder for the diamond. Then hop onto the moving bridge!',
+        ),
+      }),
       at('cactus', 1500, 560),
       at('start', 140, 560),
       at('platform', 420, 400, 240, 24),
@@ -193,22 +264,22 @@ export function readLevel(raw) {
   const num = (v, a, b, n) =>
     typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b
       ? v
-      : bad('Sprawdź pole „' + n + '”. Dozwolony zakres od ' + a + ' do ' + b + '.')
+      : bad(t('Sprawdź pole „{n}”. Dozwolony zakres od {a} do {b}.', 'Check the “{n}” field. Allowed range is {a} to {b}.', { n, a, b }))
   if (!raw || typeof raw.name !== 'string' || !raw.name.trim() || !Array.isArray(raw.objects))
-    bad('To nie jest plik planszy. Wybierz poziom wyeksportowany z edytora.')
-  if (raw.objects.length > MAX) bad('Plansza może zawierać do ' + MAX + ' elementów.')
+    bad(t('To nie jest plik planszy. Wybierz poziom wyeksportowany z edytora.', "This isn't a level file. Pick a level exported from the editor."))
+  if (raw.objects.length > MAX) bad(t('Plansza może zawierać do {n} elementów.', 'A level can hold up to {n} objects.', { n: MAX }))
   const level = {
     name: raw.name.trim().slice(0, 48),
-    width: Math.round(num(raw.width, 1280, 60000, 'Szerokość')),
-    height: Math.round(num(raw.height, 720, 5400, 'Wysokość')),
+    width: Math.round(num(raw.width, 1280, 60000, t('Szerokość', 'Width'))),
+    height: Math.round(num(raw.height, 720, 5400, t('Wysokość', 'Height'))),
   }
   for (const key of ['theme', 'background', 'music'])
     level[key] = Math.round(
-      num(raw[key] ?? raw.theme ?? 0, 0, key === 'background' ? skies.length - 1 : 5, 'Motyw, tło i muzyka'),
+      num(raw[key] ?? raw.theme ?? 0, 0, key === 'background' ? skies.length - 1 : 5, t('Motyw, tło i muzyka', 'Theme, background and music')),
     )
   level.objects = raw.objects.map((item, i) => {
     if (!item || typeof item.type !== 'string' || !Object.hasOwn(labels, item.type))
-      bad('Nieznany element nr ' + (i + 1) + '.')
+      bad(t('Nieznany element nr {n}.', 'Unknown object no. {n}.', { n: i + 1 }))
     const o = tile(item.type, Math.round(num(item.x, -60000, 120000, 'X')), Math.round(num(item.y, -5400, 10800, 'Y')))
     for (const [key, min, max] of [
       ['w', 12, 60000],
@@ -217,7 +288,7 @@ export function readLevel(raw) {
       ['range', 0, 2000],
       ['delay', 0.15, 30],
     ]) {
-      if (key in o && item[key] != null) o[key] = num(item[key], min, max, labels[o.type] + ' • ' + key)
+      if (key in o && item[key] != null) o[key] = num(item[key], min, max, label(o.type) + ' • ' + key)
     }
     if (o.axis) o.axis = item.axis === 'y' ? 'y' : 'x'
     if (o.type === 'sign' && typeof item.text === 'string') o.text = item.text.trim().slice(0, 84)
@@ -255,16 +326,20 @@ export function validateLevel(level) {
     if (!list.length)
       append(
         type === 'start'
-          ? 'Wstaw start gracza z grupy „Obiekty specjalne”.'
-          : 'Dodaj metę z grupy „Obiekty specjalne”.',
+          ? t('Wstaw start gracza z grupy „Obiekty specjalne”.', 'Place the player start from the “Special objects” group.')
+          : t('Dodaj metę z grupy „Obiekty specjalne”.', 'Add a finish from the “Special objects” group.'),
       )
-    if (list.length > 1) append('Zostaw tylko jeden obiekt „' + labels[type] + '”.', list[1])
+    if (list.length > 1) append(t('Zostaw tylko jeden obiekt „{x}”.', 'Keep only one “{x}”.', { x: label(type) }), list[1])
   }
   for (const o of objects) {
     const r = travel(o)
     if (r.x < 0 || r.y < 0 || r.x + r.w > level.width || r.y + r.h > level.height)
       append(
-        labels[o.type] + ' (' + o.x + ', ' + o.y + ') wychodzi poza planszę. Przesuń element lub powiększ planszę.',
+        t(
+          '{x} ({px}, {py}) wychodzi poza planszę. Przesuń element lub powiększ planszę.',
+          '{x} ({px}, {py}) sticks out of the level. Move it or make the level bigger.',
+          { x: label(o.type), px: o.x, py: o.y },
+        ),
         o,
       )
   }
@@ -285,10 +360,10 @@ export function validateLevel(level) {
   const embedded = (o) =>
     solid.some((r) => r.x < o.x + 22 && r.x + r.w > o.x - 22 && r.y < o.y - 2 && r.y + r.h > o.y - 78)
   for (const o of [start, finish]) {
-    if (embedded(o)) append(labels[o.type] + ' jest wewnątrz bloku. Ustaw go na powierzchni.', o)
+    if (embedded(o)) append(t('{x} jest wewnątrz bloku. Ustaw go na powierzchni.', '{x} is inside a block. Put it on a surface.', { x: label(o.type) }), o)
   }
   const landings = surfaces.filter((s) => start.x >= s.l - 16 && start.x <= s.r + 16 && start.y <= s.b + 2)
-  if (!landings.length) append('Pod startem brakuje podłoża. Dodaj ziemię lub pomost.', start)
+  if (!landings.length) append(t('Pod startem brakuje podłoża. Dodaj ziemię lub pomost.', "There's no floor under the start. Add ground or a ledge."), start)
   const seen = new Set(landings),
     queue = [...landings]
   for (let i = 0; i < queue.length; i++) {
@@ -315,19 +390,51 @@ export function validateLevel(level) {
       o.x >= Math.min(start.x, finish.x) &&
       o.x + o.w <= Math.max(start.x, finish.x),
   )
-  if (wall) append('Przejście do mety zasłania pełna ściana. Skróć blok ziemi albo przesuń metę.', wall, true)
+  if (wall) append(
+      t(
+        'Przejście do mety zasłania pełna ściana. Skróć blok ziemi albo przesuń metę.',
+        'A solid wall blocks the way to the finish. Shorten the ground block or move the finish.',
+      ),
+      wall,
+      true,
+    )
   else if (!reachable(finish))
-    append('Meta może być poza zasięgiem. Dodaj pomost, windę lub drabinę i przetestuj trasę.', finish, true)
+    append(
+      t(
+        'Meta może być poza zasięgiem. Dodaj pomost, windę lub drabinę i przetestuj trasę.',
+        'The finish may be out of reach. Add a ledge, lift or ladder and test the route.',
+      ),
+      finish,
+      true,
+    )
   for (const o of objects) {
     if (o.type === 'cave') {
       if (solid.some((s) => s.type === 'ground' && s.x <= o.x && s.x + s.w >= o.x + o.w && s.y <= o.y && s.y + s.h >= o.y + o.h))
-        append('Ziemia wypełnia komnatę. Zostaw w niej pustą przestrzeń i zbuduj ściany po bokach.', o, true)
+        append(
+          t(
+            'Ziemia wypełnia komnatę. Zostaw w niej pustą przestrzeń i zbuduj ściany po bokach.',
+            'Ground fills the chamber. Leave empty space inside and build walls at the sides.',
+          ),
+          o,
+          true,
+        )
       else if (o.h < 78 || o.w < 44)
-        append('Komnata jest za ciasna dla bohatera. Potrzebuje co najmniej 44 × 78 pikseli.', o, true)
+        append(
+          t(
+            'Komnata jest za ciasna dla bohatera. Potrzebuje co najmniej 44 × 78 pikseli.',
+            'The chamber is too tight for the hero. It needs at least 44 × 78 pixels.',
+          ),
+          o,
+          true,
+        )
     }
     if (['checkpoint', 'gem', 'chest', 'secret', 'shop'].includes(o.type) && !reachable(o))
       append(
-        labels[o.type] + ' (' + o.x + ', ' + o.y + ') może być poza zasięgiem skoku. Sprawdź drogę do tego miejsca.',
+        t(
+          '{x} ({px}, {py}) może być poza zasięgiem skoku. Sprawdź drogę do tego miejsca.',
+          '{x} ({px}, {py}) may be out of jumping reach. Check the way there.',
+          { x: label(o.type), px: o.x, py: o.y },
+        ),
         o,
         true,
       )
@@ -418,53 +525,164 @@ const picture = (type, size = 62) =>
   type +
   '"></canvas>'
 const hintKey = (key, label) => '<div><kbd>' + key + '</kbd><span>' + label + '</span></div>'
-const actionsHelp = [
+const actionsHelp = () => [
   [
-    'Kliknięcie',
-    'Wybierz element z palety i kliknij planszę, aby go wstawić. Możesz też przeciągać elementy z palety.',
+    t('Kliknięcie', 'Click'),
+    t(
+      'Wybierz element z palety i kliknij planszę, aby go wstawić. Możesz też przeciągać elementy z palety.',
+      'Pick an object from the palette and click the level to place it. You can also drag objects from the palette.',
+    ),
   ],
-  ['V · H · G', 'Wskaźnik, przesuwanie widoku, gumka. Prawy przycisk myszy zawsze usuwa element.'],
-  ['Shift + klik', 'Dodaj element do zaznaczenia. Przeciągnij po pustym miejscu, aby zaznaczyć obszar.'],
-  ['Przeciąganie', 'Przesuwaj zaznaczenie. Uchwyt w rogu zmienia rozmiar terenu, drabiny, kolców i platformy.'],
-  ['Alt', 'Przytrzymaj, aby ustawiać elementy poza siatką. Klawisz R włącza lub wyłącza siatkę.'],
-  ['WASD · strzałki', 'Przesuwaj widok. Możesz też chwycić planszę środkowym przyciskiem myszy lub spacją i myszą.'],
-  ['Kółko · + / −', 'Przybliżaj i oddalaj. Klawisz 0 pokazuje całą planszę. Kliknij mapkę u dołu, aby zmienić widok.'],
-  ['Ctrl + C / V / D', 'Kopiuj, wklej, duplikuj. Start i meta występują tylko raz. Ctrl + A zaznacza wszystko.'],
-  ['Delete', 'Usuń zaznaczone obiekty. Esc wraca do wskaźnika lub zamyka okno.'],
-  ['Ctrl + Z / Y', 'Cofnij lub ponów zmianę. Działa też Ctrl + Shift + Z.'],
-  ['Ctrl + S · T', 'Zapisz w „Moich poziomach” lub rozpocznij test. W trakcie testu wróć do edytora przez pauzę.'],
+  [
+    'V · H · G',
+    t(
+      'Wskaźnik, przesuwanie widoku, gumka. Prawy przycisk myszy zawsze usuwa element.',
+      'Pointer, pan view, eraser. The right mouse button always deletes an object.',
+    ),
+  ],
+  [
+    t('Shift + klik', 'Shift + click'),
+    t(
+      'Dodaj element do zaznaczenia. Przeciągnij po pustym miejscu, aby zaznaczyć obszar.',
+      'Add an object to the selection. Drag across empty space to select an area.',
+    ),
+  ],
+  [
+    t('Przeciąganie', 'Drag'),
+    t(
+      'Przesuwaj zaznaczenie. Uchwyt w rogu zmienia rozmiar terenu, drabiny, kolców i platformy.',
+      'Move the selection. The corner handle resizes terrain, ladders, spikes and ledges.',
+    ),
+  ],
+  [
+    'Alt',
+    t(
+      'Przytrzymaj, aby ustawiać elementy poza siatką. Klawisz R włącza lub wyłącza siatkę.',
+      'Hold to place objects off the grid. R turns the grid on or off.',
+    ),
+  ],
+  [
+    t('WASD · strzałki', 'WASD · arrows'),
+    t(
+      'Przesuwaj widok. Możesz też chwycić planszę środkowym przyciskiem myszy lub spacją i myszą.',
+      'Pan the view. You can also grab the level with the middle mouse button or with Space and the mouse.',
+    ),
+  ],
+  [
+    t('Kółko · + / −', 'Wheel · + / −'),
+    t(
+      'Przybliżaj i oddalaj. Klawisz 0 pokazuje całą planszę. Kliknij mapkę u dołu, aby zmienić widok.',
+      'Zoom in and out. 0 shows the whole level. Click the minimap at the bottom to jump there.',
+    ),
+  ],
+  [
+    'Ctrl + C / V / D',
+    t(
+      'Kopiuj, wklej, duplikuj. Start i meta występują tylko raz. Ctrl + A zaznacza wszystko.',
+      'Copy, paste, duplicate. There is only one start and one finish. Ctrl + A selects everything.',
+    ),
+  ],
+  [
+    'Delete',
+    t(
+      'Usuń zaznaczone obiekty. Esc wraca do wskaźnika lub zamyka okno.',
+      'Delete the selected objects. Esc returns to the pointer or closes a window.',
+    ),
+  ],
+  [
+    'Ctrl + Z / Y',
+    t('Cofnij lub ponów zmianę. Działa też Ctrl + Shift + Z.', 'Undo or redo a change. Ctrl + Shift + Z works too.'),
+  ],
+  [
+    'Ctrl + S · T',
+    t(
+      'Zapisz w „Moich poziomach” lub rozpocznij test. W trakcie testu wróć do edytora przez pauzę.',
+      'Save to “My Levels” or start a test run. During a test, return to the editor from the pause menu.',
+    ),
+  ],
 ]
-const touchHelp = [
-  ['Elementy', 'Wybierz element, potem dotknij planszy. Przesuń palec przed puszczeniem, aby poprawić położenie.'],
-  ['Wskaźnik', 'Dotknij obiektu i przeciągnij go. Przeciągnięcie po pustym miejscu zaznacza kilka elementów.'],
-  ['Opcje', 'Zaznacz obiekt, aby zmienić jego parametry. Ikona mapy otwiera ustawienia planszy.'],
+const touchHelp = () => [
   [
-    'Dwa palce',
-    'Przesuwaj planszę lub rozsuwaj i zsuwaj palce, żeby zmienić powiększenie. Dotknij mapki, aby przeskoczyć do wybranego miejsca.',
+    t('Elementy', 'Objects'),
+    t(
+      'Wybierz element, potem dotknij planszy. Przesuń palec przed puszczeniem, aby poprawić położenie.',
+      'Pick an object, then tap the level. Slide your finger before letting go to adjust the spot.',
+    ),
   ],
-  ['Rozmiar', 'Przeciągnij turkusowy uchwyt w prawym dolnym rogu zaznaczonego podestu, drabiny lub terenu.'],
   [
-    'Zapis i test',
-    'Dyskietka zapisuje poziom w bibliotece, a trójkąt uruchamia test. Po teście wrócisz do tego samego szkicu.',
+    t('Wskaźnik', 'Pointer'),
+    t(
+      'Dotknij obiektu i przeciągnij go. Przeciągnięcie po pustym miejscu zaznacza kilka elementów.',
+      'Touch an object and drag it. Dragging across empty space selects several objects.',
+    ),
+  ],
+  [
+    t('Opcje', 'Options'),
+    t(
+      'Zaznacz obiekt, aby zmienić jego parametry. Ikona mapy otwiera ustawienia planszy.',
+      'Select an object to change its settings. The map icon opens the level settings.',
+    ),
+  ],
+  [
+    t('Dwa palce', 'Two fingers'),
+    t(
+      'Przesuwaj planszę lub rozsuwaj i zsuwaj palce, żeby zmienić powiększenie. Dotknij mapki, aby przeskoczyć do wybranego miejsca.',
+      'Pan the level, or pinch to zoom. Tap the minimap to jump to that spot.',
+    ),
+  ],
+  [
+    t('Rozmiar', 'Size'),
+    t(
+      'Przeciągnij turkusowy uchwyt w prawym dolnym rogu zaznaczonego podestu, drabiny lub terenu.',
+      'Drag the turquoise handle in the bottom right corner of the selected ledge, ladder or terrain.',
+    ),
+  ],
+  [
+    t('Zapis i test', 'Save and test'),
+    t(
+      'Dyskietka zapisuje poziom w bibliotece, a trójkąt uruchamia test. Po teście wrócisz do tego samego szkicu.',
+      "The floppy disk saves the level to your library and the triangle starts a test. After the test you'll be back in the same draft.",
+    ),
   ],
 ]
-const tips = {
-  ground: 'Pełny blok. Złap za dolny róg, aby zmienić rozmiar.',
-  stone: 'Pełny blok z pęknięciami. Zamknij nim przejście. Gracz rozbije go dynamitem.',
-  cave: 'Ukrywa wnętrze do czasu wejścia lub rozbicia skały przy komnacie. Umieść ją w pustej przestrzeni. Dodaj podłogę, ściany, skarb i drogę powrotną.',
-  rock: 'Dekoracja. Do zamknięcia przejścia użyj skały z grupy „Teren”.',
-  moving: 'Platforma porusza się w obie strony. Po zaznaczeniu dwa turkusowe punkty pokazują krańce ruchu.',
-  scout: 'Tropiciel podnosi toporek i rzuca nim po łuku. Kierunek rzutu ustala, gdy pojawi się wykrzyknik.',
-  crumble: 'Po wejściu gracza pomost znika na chwilę.',
-  platform: 'Na pomost można wskoczyć od dołu.',
-  ladder: 'Połącz szczeble z powierzchnią górnego podestu.',
-  start: 'Tu rozpoczyna się przygoda. Postaw bohatera na ziemi lub na pomoście.',
-  finish: 'Dotknij mety, aby zakończyć poziom.',
-  tnt: 'Ładunek uaktywnia się, gdy gracz podejdzie w jego zasięg.',
-  checkpoint: 'Chorągiew zapisuje miejsce powrotu po utracie zdrowia.',
-  shop: 'Sklep otwiera się po podejściu i naciśnięciu E.',
-  secret: 'Ukryty skarb ujawnia się z bliska.',
-}
+const tips = () => ({
+  ground: t('Pełny blok. Złap za dolny róg, aby zmienić rozmiar.', 'A solid block. Grab the bottom corner to resize it.'),
+  stone: t(
+    'Pełny blok z pęknięciami. Zamknij nim przejście. Gracz rozbije go dynamitem.',
+    'A solid cracked block. Use it to close a passage. The player can blast it with dynamite.',
+  ),
+  cave: t(
+    'Ukrywa wnętrze do czasu wejścia lub rozbicia skały przy komnacie. Umieść ją w pustej przestrzeni. Dodaj podłogę, ściany, skarb i drogę powrotną.',
+    'Hides its inside until the player enters or blasts the rock next to it. Place it in empty space. Add a floor, walls, treasure and a way back.',
+  ),
+  rock: t(
+    'Dekoracja. Do zamknięcia przejścia użyj skały z grupy „Teren”.',
+    'Decoration. To close a passage, use the rock from the “Terrain” group.',
+  ),
+  moving: t(
+    'Platforma porusza się w obie strony. Po zaznaczeniu dwa turkusowe punkty pokazują krańce ruchu.',
+    'The ledge moves back and forth. When selected, two turquoise dots show the ends of its path.',
+  ),
+  scout: t(
+    'Tropiciel podnosi toporek i rzuca nim po łuku. Kierunek rzutu ustala, gdy pojawi się wykrzyknik.',
+    'The tracker raises a hatchet and throws it in an arc. He picks his aim when the exclamation mark appears.',
+  ),
+  crumble: t('Po wejściu gracza pomost znika na chwilę.', 'The ledge vanishes for a moment once the player steps on it.'),
+  platform: t('Na pomost można wskoczyć od dołu.', 'You can jump onto a ledge from below.'),
+  ladder: t('Połącz szczeble z powierzchnią górnego podestu.', 'Line the rungs up with the top of the upper ledge.'),
+  start: t(
+    'Tu rozpoczyna się przygoda. Postaw bohatera na ziemi lub na pomoście.',
+    'The adventure starts here. Stand the hero on ground or on a ledge.',
+  ),
+  finish: t('Dotknij mety, aby zakończyć poziom.', 'Touch the finish to complete the level.'),
+  tnt: t('Ładunek uaktywnia się, gdy gracz podejdzie w jego zasięg.', 'The explosive goes live when the player comes within range.'),
+  checkpoint: t(
+    'Chorągiew zapisuje miejsce powrotu po utracie zdrowia.',
+    'The flag saves a respawn point for when the player runs out of health.',
+  ),
+  shop: t('Sklep otwiera się po podejściu i naciśnięciu E.', 'Walk up to the shop and press E to open it.'),
+  secret: t('Ukryty skarb ujawnia się z bliska.', 'Hidden treasure shows itself up close.'),
+})
 
 export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound = () => {} }) {
   let level,
@@ -627,13 +845,13 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       '" class="ew-modal ew-paper"><header><h2>' +
       esc(title) +
       '</h2>' +
-      btn('dismiss', 'Zamknij', '', 'close') +
+      btn('dismiss', t('Zamknij', 'Close'), '', 'close') +
       '</header><div class="ew-mbody">' +
       content +
       '</div>' +
       (confirm
         ? '<footer>' +
-          btn('dismiss', 'Anuluj', 'Anuluj', '') +
+          btn('dismiss', t('Anuluj', 'Cancel'), t('Anuluj', 'Cancel'), '') +
           btn('confirm', confirm, confirm, 'ok', 'ew-primary') +
           '</footer>'
         : '') +
@@ -683,7 +901,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     const entry = { id: conflict ? uid() : docId, level: copy(level) }
     const next = [entry, ...latest.filter((s) => s.id !== entry.id)]
     if (!put(STORAGE, next)) {
-      toast('Zapis niedostępny. Wyeksportuj planszę do pliku JSON.', true)
+      toast(t('Zapis niedostępny. Wyeksportuj planszę do pliku JSON.', "Saving isn't available. Export the level to a JSON file."), true)
       return
     }
     saved = next
@@ -692,14 +910,18 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     dirty = false
     writeDraft()
     refreshStatus()
-    toast(conflict ? 'Plansza zmieniła się w innej karcie. Zapisano osobną kopię.' : 'Zapisano w „Moich poziomach”.')
+    toast(
+      conflict
+        ? t('Plansza zmieniła się w innej karcie. Zapisano osobną kopię.', 'The level changed in another tab. Saved a separate copy.')
+        : t('Zapisano w „Moich poziomach”.', 'Saved to “My Levels”.'),
+    )
   }
   function download(doc) {
     const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = (doc.name.replace(/[^\p{L}\d_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'poziom') + '.json'
+    a.download = (doc.name.replace(/[^\p{L}\d_-]+/gu, '-').replace(/^-+|-+$/g, '') || t('poziom', 'level')) + '.json'
     document.body.append(a)
     a.click()
     a.remove()
@@ -713,21 +935,21 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       try {
         const file = input.files[0]
         if (!file) return
-        if (file.size > 1024 * 1024) throw new Error('Zbyt duży plik. Limit wynosi 1 MB.')
+        if (file.size > 1024 * 1024) throw new Error(t('Zbyt duży plik. Limit wynosi 1 MB.', 'File too big. The limit is 1 MB.'))
         let raw
         try {
           raw = JSON.parse(await file.text())
         } catch {
-          throw new Error('Nie można odczytać JSON. Wybierz plik wyeksportowany z edytora.')
+          throw new Error(t('Nie można odczytać JSON. Wybierz plik wyeksportowany z edytora.', "Can't read the JSON. Pick a file exported from the editor."))
         }
         if (!mode) return
         const incoming = readLevel(raw)
         safeSwitch(() => {
           newDoc({ level: incoming })
-          toast('Wczytano kopię. Wybierz „Zapisz”, aby dodać ją do biblioteki.')
+          toast(t('Wczytano kopię. Wybierz „Zapisz”, aby dodać ją do biblioteki.', 'Copy loaded. Choose “Save” to add it to your library.'))
         })
       } catch (e) {
-        modal('Błąd importu', '<p>' + esc(e.message) + '</p>')
+        modal(t('Błąd importu', 'Import error'), '<p>' + esc(e.message) + '</p>')
       }
     }
     input.click()
@@ -735,11 +957,15 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
   function safeSwitch(next) {
     if (level ? dirty : draft?.dirty) {
       modal(
-        'Zastąpić bieżący szkic?',
-        '<p>„' +
-          esc((level || draft.level).name) +
-          '” ma niezapisane zmiany. Zapisz planszę przed przejściem do innej, jeśli chcesz je zachować.</p>',
-        'Zastąp szkic',
+        t('Zastąpić bieżący szkic?', 'Replace the current draft?'),
+        '<p>' +
+          t(
+            '„{x}” ma niezapisane zmiany. Zapisz planszę przed przejściem do innej, jeśli chcesz je zachować.',
+            '“{x}” has unsaved changes. Save the level before switching if you want to keep them.',
+            { x: esc((level || draft.level).name) },
+          ) +
+          '</p>',
+        t('Zastąp szkic', 'Replace draft'),
         next,
       )
     } else next()
@@ -753,15 +979,18 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     showMode('library')
     root.innerHTML =
       '<div class="ew-library"><header class="ew-header">' +
-      btn('back', 'Wróć', '', 'back', 'ew-round') +
+      btn('back', t('Wróć', 'Back'), '', 'back', 'ew-round') +
       '<h1>' +
       svg('library') +
-      'Moje poziomy</h1><div class="ew-grow"></div>' +
-      btn('import', 'Importuj plik JSON', 'Importuj', 'import', 'ew-ghost') +
-      btn('new', 'Utwórz planszę', 'Nowy poziom', 'new', 'ew-primary') +
-      '</header><div class="ew-content"><div class="ew-library-top"><h2>Własne przygody</h2>' +
+      t('Moje poziomy', 'My Levels') +
+      '</h1><div class="ew-grow"></div>' +
+      btn('import', t('Importuj plik JSON', 'Import a JSON file'), t('Importuj', 'Import'), 'import', 'ew-ghost') +
+      btn('new', t('Utwórz planszę', 'Create a level'), t('Nowy poziom', 'New level'), 'new', 'ew-primary') +
+      '</header><div class="ew-content"><div class="ew-library-top"><h2>' +
+      t('Własne przygody', 'Your Adventures') +
+      '</h2>' +
       ((level && dirty) || (!level && draft?.dirty)
-        ? btn('draft', 'Otwórz bieżący szkic', 'Wróć do szkicu', 'edit', 'ew-primary')
+        ? btn('draft', t('Otwórz bieżący szkic', 'Open the current draft'), t('Wróć do szkicu', 'Back to draft'), 'edit', 'ew-primary')
         : '') +
       '</div>' +
       '<div class="ew-cards">' +
@@ -771,29 +1000,36 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
             '<article class="ew-card ew-paper" data-item="' +
             i +
             '"><div class="ew-cover"><canvas width="704" height="396"></canvas>' +
-            (item.sample ? '<div class="ew-ribbon">Przykład</div>' : '') +
+            (item.sample ? '<div class="ew-ribbon">' + t('Przykład', 'Example') + '</div>' : '') +
             '</div><h3>' +
             esc(item.level.name) +
             '</h3><p>' +
-            themes[item.level.theme] +
+            themes()[item.level.theme] +
             '  ·  ' +
             item.level.width +
             ' × ' +
             item.level.height +
             ' px</p><div class="ew-actions">' +
-            btn('play', 'Uruchom planszę', 'Graj', 'test', 'ew-primary') +
-            btn('edit', 'Edytuj planszę', 'Edytuj', 'edit', 'ew-light') +
+            btn('play', t('Uruchom planszę', 'Play this level'), t('Graj', 'Play'), 'test', 'ew-primary') +
+            btn('edit', t('Edytuj planszę', 'Edit this level'), t('Edytuj', 'Edit'), 'edit', 'ew-light') +
             '<div class="ew-grow"></div>' +
-            btn('duplicate', 'Duplikuj planszę', '', 'copy') +
-            btn('export', 'Eksportuj do JSON') +
-            btn('remove', 'Usuń planszę', '', 'delete', 'ew-danger') +
+            btn('duplicate', t('Duplikuj planszę', 'Duplicate this level'), '', 'copy') +
+            btn('export', t('Eksportuj do JSON', 'Export to JSON')) +
+            btn('remove', t('Usuń planszę', 'Delete this level'), '', 'delete', 'ew-danger') +
             '</div></article>',
         )
         .join('') +
       '</div>' +
       (!saved.length
-        ? '<div class="ew-empty ew-paper"><h2>Tu trafią Twoje plansze</h2><p>Stwórz pierwszy poziom, wczytaj plik JSON lub zacznij od przykładu.</p>' +
-          btn('sample', 'Otwórz przykładową planszę', 'Otwórz przykład', 'map', 'ew-primary') +
+        ? '<div class="ew-empty ew-paper"><h2>' +
+          t('Tu trafią Twoje plansze', 'Your levels will show up here') +
+          '</h2><p>' +
+          t(
+            'Stwórz pierwszy poziom, wczytaj plik JSON lub zacznij od przykładu.',
+            'Build your first level, load a JSON file or start from the example.',
+          ) +
+          '</p>' +
+          btn('sample', t('Otwórz przykładową planszę', 'Open the example level'), t('Otwórz przykład', 'Open example'), 'map', 'ew-primary') +
           '</div>'
         : '') +
       '</div></div>'
@@ -811,7 +1047,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
         720,
       )
     }
-    if (!storageOK) toast('Pamięć lokalna niedostępna. Zachowuj plansze przez eksport.', true)
+    if (!storageOK) toast(t('Pamięć lokalna niedostępna. Zachowuj plansze przez eksport.', 'Local storage is unavailable. Keep your levels by exporting them.'), true)
   }
   function libraryAction(action, idx) {
     const item = saved[idx]
@@ -832,7 +1068,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     if (action === 'play') {
       const problems = validateLevel(item.level).filter((p) => !p.warn)
       if (problems.length) {
-        modal('Najpierw popraw planszę', '<p>' + esc(problems[0].text) + '</p>', 'Edytuj', () =>
+        modal(t('Najpierw popraw planszę', 'Fix the level first'), '<p>' + esc(problems[0].text) + '</p>', t('Edytuj', 'Edit'), () =>
           safeSwitch(() => newDoc(item)),
         )
         return
@@ -847,32 +1083,38 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     }
     if (action === 'duplicate') {
       const dupe = copy(item.level)
-      dupe.name = dupe.name.slice(0, 39) + ' (kopia)'
+      dupe.name = dupe.name.slice(0, 39) + t(' (kopia)', ' (copy)')
       const next = [{ id: uid(), level: dupe }, ...(readLibrary() ?? saved)]
       if (!put(STORAGE, next)) {
-        toast('Brak miejsca na kopię. Wyeksportuj ją do pliku.', true)
+        toast(t('Brak miejsca na kopię. Wyeksportuj ją do pliku.', 'No room for a copy. Export it to a file.'), true)
         return
       }
       saved = next
       library()
-      toast('Utworzono kopię poziomu.')
+      toast(t('Utworzono kopię poziomu.', 'Level copied.'))
     }
     if (action === 'remove') {
       modal(
-        'Usunąć poziom?',
-        '<p>Plansza „' + esc(item.level.name) + '” zniknie z tego urządzenia. Tej operacji nie można cofnąć.</p>',
-        'Usuń poziom',
+        t('Usunąć poziom?', 'Delete this level?'),
+        '<p>' +
+          t(
+            'Plansza „{x}” zniknie z tego urządzenia. Tej operacji nie można cofnąć.',
+            '“{x}” will be removed from this device. This cannot be undone.',
+            { x: esc(item.level.name) },
+          ) +
+          '</p>',
+        t('Usuń poziom', 'Delete level'),
         () => {
           const latest = readLibrary() ?? saved
           const target = latest.find((s) => s.id === item.id)
           if (!target || JSON.stringify(target.level) !== JSON.stringify(item.level)) {
             library()
-            toast('Biblioteka zmieniła się w innej karcie. Sprawdź aktualną listę plansz.', true)
+            toast(t('Biblioteka zmieniła się w innej karcie. Sprawdź aktualną listę plansz.', 'The library changed in another tab. Check the current list of levels.'), true)
             return
           }
           const next = latest.filter((s) => s.id !== item.id)
           if (!put(STORAGE, next)) {
-            toast('Nie udało się zapisać zmiany.', true)
+            toast(t('Nie udało się zapisać zmiany.', "Couldn't save the change."), true)
             return
           }
           saved = next
@@ -886,7 +1128,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
             put(DRAFT, null)
           }
           library()
-          toast('Usunięto poziom.')
+          toast(t('Usunięto poziom.', 'Level deleted.'))
         },
       )
     }
@@ -897,46 +1139,66 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     if (selected.size) activePanel = 'selection'
     root.innerHTML =
       '<div class="ew-shell"><header class="ew-header">' +
-      btn('back', 'Wróć do menu głównego', '', 'back', 'ew-round') +
-      '<h1>Edytor poziomów</h1><div class="ew-grow"></div>' +
-      btn('new', 'Utwórz nową planszę', 'Nowa', 'new', 'ew-ghost ew-compact') +
-      btn('library', 'Otwórz własne plansze', 'Moje poziomy', 'library', 'ew-ghost') +
-      btn('save', 'Zapisz (Ctrl + S)', 'Zapisz', 'save', 'ew-gold') +
-      btn('test', 'Testuj poziom (T)', 'Testuj poziom', 'test', 'ew-primary') +
-      btn('help', 'Pomoc i skróty klawiaturowe (?)', '', 'help', 'ew-round') +
+      btn('back', t('Wróć do menu głównego', 'Back to main menu'), '', 'back', 'ew-round') +
+      '<h1>' +
+      t('Edytor poziomów', 'Level Editor') +
+      '</h1><div class="ew-grow"></div>' +
+      btn('new', t('Utwórz nową planszę', 'Create a new level'), t('Nowa', 'New'), 'new', 'ew-ghost ew-compact') +
+      btn('library', t('Otwórz własne plansze', 'Open your levels'), t('Moje poziomy', 'My Levels'), 'library', 'ew-ghost') +
+      btn('save', t('Zapisz (Ctrl + S)', 'Save (Ctrl + S)'), t('Zapisz', 'Save'), 'save', 'ew-gold') +
+      btn('test', t('Testuj poziom (T)', 'Test level (T)'), t('Testuj poziom', 'Test level'), 'test', 'ew-primary') +
+      btn('help', t('Pomoc i skróty klawiaturowe (?)', 'Help and keyboard shortcuts (?)'), '', 'help', 'ew-round') +
       '</header>' +
-      '<button class="ew-scrim" data-action="closePanel" aria-label="Wróć do planszy"></button>' +
+      '<button class="ew-scrim" data-action="closePanel" aria-label="' +
+      esc(t('Wróć do planszy', 'Back to the level')) +
+      '"></button>' +
       '<aside class="ew-palette ew-paper"><h2>' +
       svg('layers') +
-      'Elementy' +
-      btn('closePanel', 'Zamknij paletę', '', 'close', 'ew-touch-btn') +
+      t('Elementy', 'Objects') +
+      btn('closePanel', t('Zamknij paletę', 'Close palette'), '', 'close', 'ew-touch-btn') +
       '</h2><label class="ew-find">' +
       svg('search') +
-      '<input type="search" aria-label="Szukaj w palecie" placeholder="Szukaj elementu…"></label><div class="ew-scroll ew-groups"></div></aside>' +
+      '<input type="search" aria-label="' +
+      esc(t('Szukaj w palecie', 'Search the palette')) +
+      '" placeholder="' +
+      esc(t('Szukaj elementu…', 'Find an object…')) +
+      '"></label><div class="ew-scroll ew-groups"></div></aside>' +
       '<section class="ew-work"><div class="ew-tools">' +
-      btn('select', 'Zaznacz (V)') +
-      btn('hand', 'Przesuwaj widok (H)') +
-      btn('erase', 'Gumka (G)') +
+      btn('select', t('Zaznacz (V)', 'Select (V)')) +
+      btn('hand', t('Przesuwaj widok (H)', 'Pan view (H)')) +
+      btn('erase', t('Gumka (G)', 'Eraser (G)')) +
       '<i></i>' +
-      btn('undo', 'Cofnij (Ctrl + Z)') +
-      btn('redo', 'Ponów (Ctrl + Y)') +
+      btn('undo', t('Cofnij (Ctrl + Z)', 'Undo (Ctrl + Z)')) +
+      btn('redo', t('Ponów (Ctrl + Y)', 'Redo (Ctrl + Y)')) +
       '<i></i>' +
-      btn('copy', 'Duplikuj (Ctrl + D)') +
-      btn('delete', 'Usuń (Delete)', '', 'delete', 'ew-danger') +
+      btn('copy', t('Duplikuj (Ctrl + D)', 'Duplicate (Ctrl + D)')) +
+      btn('delete', t('Usuń (Delete)', 'Delete (Delete)'), '', 'delete', 'ew-danger') +
       '<div class="ew-grow"></div>' +
-      btn('grid', 'Siatka i przyciąganie (R)', '', 'grid') +
+      btn('grid', t('Siatka i przyciąganie (R)', 'Grid and snapping (R)'), '', 'grid') +
       '<i></i>' +
-      btn('zoomOut', 'Oddal (−)', '', 'minus') +
-      '<output class="ew-zoom" title="Powiększenie">100%</output>' +
-      btn('zoomIn', 'Przybliż (+)', '', 'new') +
-      btn('fit', 'Pokaż całą planszę (0)', '', 'fit') +
+      btn('zoomOut', t('Oddal (−)', 'Zoom out (−)'), '', 'minus') +
+      '<output class="ew-zoom" title="' +
+      esc(t('Powiększenie', 'Zoom')) +
+      '">100%</output>' +
+      btn('zoomIn', t('Przybliż (+)', 'Zoom in (+)'), '', 'new') +
+      btn('fit', t('Pokaż całą planszę (0)', 'Show the whole level (0)'), '', 'fit') +
       '</div>' +
-      '<div class="ew-stage"><canvas class="ew-world" tabindex="0" aria-label="Obszar budowania planszy"></canvas></div>' +
+      '<div class="ew-stage"><canvas class="ew-world" tabindex="0" aria-label="' +
+      esc(t('Obszar budowania planszy', 'Level building area')) +
+      '"></canvas></div>' +
       '<div class="ew-bottom">' +
-      btn('palette', 'Elementy', 'Elementy', 'layers', 'ew-touch-btn ew-gold') +
-      '<div class="ew-mini"><canvas class="ew-overview" aria-label="Mapa całej planszy"></canvas></div>' +
+      btn('palette', t('Elementy', 'Objects'), t('Elementy', 'Objects'), 'layers', 'ew-touch-btn ew-gold') +
+      '<div class="ew-mini"><canvas class="ew-overview" aria-label="' +
+      esc(t('Mapa całej planszy', 'Map of the whole level')) +
+      '"></canvas></div>' +
       '<div class="ew-info"><span class="ew-mode"></span><span class="ew-pos">X —  &nbsp; Y —</span></div>' +
-      btn('inspector', 'Właściwości elementu i ustawienia planszy', 'Opcje', 'settings', 'ew-touch-btn ew-light') +
+      btn(
+        'inspector',
+        t('Właściwości elementu i ustawienia planszy', 'Object properties and level settings'),
+        t('Opcje', 'Options'),
+        'settings',
+        'ew-touch-btn ew-light',
+      ) +
       '</div></section>' +
       '<aside class="ew-inspector ew-paper"><div class="ew-scroll ew-props"></div><button class="ew-status" data-action="issues"></button></aside></div>'
     drawer()
@@ -1001,16 +1263,21 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     }
     observer.observe(view)
     resize()
-    if (!storageOK) toast('Brak dostępu do pamięci lokalnej. Użyj eksportu do pliku.', true)
+    if (!storageOK) toast(t('Brak dostępu do pamięci lokalnej. Użyj eksportu do pliku.', 'No access to local storage. Use export to a file.'), true)
   }
   function palette(search = '') {
     const query = search.toLocaleLowerCase('pl')
     $('.ew-groups').innerHTML =
       groups
         .map(([group, ...names], i) => {
-          const matches = names.filter((t) => {
-            const tags = t === 'stone' ? 'blok skalny dynamit' : t === 'cave' ? 'jaskinia tunel korytarz ukryty' : ''
-            return (group + ' ' + labels[t] + ' ' + tags).toLocaleLowerCase('pl').includes(query)
+          const matches = names.filter((type) => {
+            const tags =
+              type === 'stone'
+                ? t('blok skalny dynamit', 'rock block dynamite stone')
+                : type === 'cave'
+                  ? t('jaskinia tunel korytarz ukryty', 'cave tunnel corridor hidden room')
+                  : ''
+            return (groupName(group) + ' ' + label(type) + ' ' + tags).toLocaleLowerCase('pl').includes(query)
           })
           if (!matches.length) return ''
           const closed = !query && collapsed.has(i)
@@ -1020,7 +1287,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
             '" aria-expanded="' +
             !closed +
             '"><span>' +
-            group +
+            groupName(group) +
             '</span><i></i>' +
             svg('collapse') +
             '</button>' +
@@ -1029,28 +1296,29 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
             '>' +
             matches
               .map(
-                (t) =>
+                (type) =>
                   '<button draggable="' +
                   !touchLayout() +
                   '" class="ew-tile' +
-                  (t === brush ? ' ew-on' : '') +
+                  (type === brush ? ' ew-on' : '') +
                   '" data-kind="' +
-                  t +
+                  type +
                   '" aria-label="' +
-                  labels[t] +
+                  label(type) +
                   '" title="' +
-                  labels[t] +
-                  '. Kliknij lub przeciągnij na planszę.">' +
-                  picture(t, 54) +
+                  label(type) +
+                  t('. Kliknij lub przeciągnij na planszę.', '. Click or drag onto the level.') +
+                  '">' +
+                  picture(type, 54) +
                   '<span>' +
-                  labels[t] +
+                  label(type) +
                   '</span></button>',
               )
               .join('') +
             '</div></section>'
           )
         })
-        .join('') || '<p class="ew-no-results">Brak pasujących elementów.</p>'
+        .join('') || '<p class="ew-no-results">' + t('Brak pasujących elementów.', 'No matching objects.') + '</p>'
     for (const b of $$('.ew-tile'))
       b.ondragstart = (e) => {
         e.dataTransfer.effectAllowed = 'copy'
@@ -1066,39 +1334,45 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     let html =
       '<header><h2>' +
       svg(inspecting ? 'settings' : 'map') +
-      (inspecting ? 'Zaznaczenie' : 'Plansza') +
+      (inspecting ? t('Zaznaczenie', 'Selection') : t('Plansza', 'Level')) +
       '</h2>' +
       (n
         ? btn(
             inspecting ? 'levelTab' : 'itemTab',
-            inspecting ? 'Ustawienia planszy' : 'Właściwości elementu',
+            inspecting ? t('Ustawienia planszy', 'Level settings') : t('Właściwości elementu', 'Object properties'),
             '',
             inspecting ? 'map' : 'settings',
             'ew-light',
           )
         : '') +
-      btn('closePanel', 'Zamknij opcje', '', 'close', 'ew-touch-btn') +
+      btn('closePanel', t('Zamknij opcje', 'Close options'), '', 'close', 'ew-touch-btn') +
       '</header>'
     if (!inspecting) {
       html +=
-        field('name', 'Nazwa poziomu', level.name, 'maxlength="48" autocomplete="off"') +
+        field('name', t('Nazwa poziomu', 'Level name'), level.name, 'maxlength="48" autocomplete="off"') +
         '<div class="ew-pair">' +
-        numField('width', 'Szer. (px)', level.width, 1280, 60000, 20) +
-        numField('height', 'Wys. (px)', level.height, 720, 5400, 20) +
+        numField('width', t('Szer. (px)', 'Width (px)'), level.width, 1280, 60000, 20) +
+        numField('height', t('Wys. (px)', 'Height (px)'), level.height, 720, 5400, 20) +
         '</div><hr>' +
-        select('theme', 'Motyw', themes, level.theme, 'layers') +
-        select('background', 'Tło', skies, level.background, 'terrain') +
-        select('music', 'Muzyka', scores, level.music, 'music') +
+        select('theme', t('Motyw', 'Theme'), themes(), level.theme, 'layers') +
+        select(
+          'background',
+          t('Tło', 'Background'),
+          skies.map((s) => t(s)),
+          level.background,
+          'terrain',
+        ) +
+        select('music', t('Muzyka', 'Music'), scores(), level.music, 'music') +
         '<hr><div class="ew-files">' +
-        btn('import', 'Otwórz plik JSON', 'Importuj', 'import', 'ew-light') +
-        btn('export', 'Pobierz plik JSON', 'Eksportuj', 'export', 'ew-light') +
+        btn('import', t('Otwórz plik JSON', 'Open a JSON file'), t('Importuj', 'Import'), 'import', 'ew-light') +
+        btn('export', t('Pobierz plik JSON', 'Download a JSON file'), t('Eksportuj', 'Export'), 'export', 'ew-light') +
         '</div><div class="ew-save-state"></div>'
     } else {
       html +=
         '<div class="ew-picked">' +
         (o ? picture(o.type, 66) : svg('layers')) +
         '<strong>' +
-        (o ? labels[o.type] : 'Wybrano ' + n) +
+        (o ? label(o.type) : t('Wybrano {n}', '{n} selected', { n })) +
         '</strong></div>'
       if (o) {
         html +=
@@ -1109,23 +1383,39 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
         if (terrain(o.type))
           html +=
             '<div class="ew-pair">' +
-            numField('w', 'Szer. (px)', o.w, 12, 60000) +
-            numField('h', 'Wys. (px)', o.h, 8, 5400) +
+            numField('w', t('Szer. (px)', 'Width (px)'), o.w, 12, 60000) +
+            numField('h', t('Wys. (px)', 'Height (px)'), o.h, 8, 5400) +
             '</div>'
         if (o.type === 'sign')
-          html += field('text', 'Wskazówka dla gracza', o.text, 'maxlength="84" placeholder="Wpisz wiadomość…"')
-        if (o.axis) html += select('axis', 'Kierunek ruchu', ['Poziomo', 'Pionowo'], o.axis === 'y' ? 1 : 0)
+          html += field(
+            'text',
+            t('Wskazówka dla gracza', 'Hint for the player'),
+            o.text,
+            'maxlength="84" placeholder="' + esc(t('Wpisz wiadomość…', 'Type a message…')) + '"',
+          )
+        if (o.axis) html += select(
+            'axis',
+            t('Kierunek ruchu', 'Direction'),
+            [t('Poziomo', 'Horizontal'), t('Pionowo', 'Vertical')],
+            o.axis === 'y' ? 1 : 0,
+          )
         if ('range' in o)
-          html += numField('range', o.type === 'tnt' ? 'Promień czujnika (px)' : 'Zasięg ruchu (px)', o.range, 0, 2000)
-        if ('speed' in o) html += numField('speed', 'Prędkość (px/s)', o.speed, 10, 500)
+          html += numField(
+            'range',
+            o.type === 'tnt' ? t('Promień czujnika (px)', 'Trigger radius (px)') : t('Zasięg ruchu (px)', 'Movement range (px)'),
+            o.range,
+            0,
+            2000,
+          )
+        if ('speed' in o) html += numField('speed', t('Prędkość (px/s)', 'Speed (px/s)'), o.speed, 10, 500)
         if ('delay' in o)
           html += numField(
             'delay',
             o.type === 'tnt'
-              ? 'Czas do wybuchu (s)'
+              ? t('Czas do wybuchu (s)', 'Fuse time (s)')
               : o.type === 'crumble'
-                ? 'Czas do zapadnięcia (s)'
-                : 'Przerwa między atakami (s)',
+                ? t('Czas do zapadnięcia (s)', 'Time before collapse (s)')
+                : t('Przerwa między atakami (s)', 'Time between attacks (s)'),
             o.delay,
             0.15,
             30,
@@ -1134,17 +1424,23 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       }
       html +=
         '<div class="ew-files">' +
-        (o && singleton(o.type) ? '' : btn('copy', 'Duplikuj zaznaczenie', 'Kopia', 'copy', 'ew-light')) +
-        btn('delete', 'Usuń zaznaczenie', 'Usuń', 'delete', 'ew-light ew-danger') +
+        (o && singleton(o.type) ? '' : btn('copy', t('Duplikuj zaznaczenie', 'Duplicate selection'), t('Kopia', 'Copy'), 'copy', 'ew-light')) +
+        btn('delete', t('Usuń zaznaczenie', 'Delete selection'), t('Usuń', 'Delete'), 'delete', 'ew-light ew-danger') +
         '</div><p class="ew-tip">' +
         (touchLayout() && o?.type === 'shop'
-          ? 'Podejdź do sklepu i dotknij przycisku sklepu.'
-          : tips[o?.type] ||
+          ? t('Podejdź do sklepu i dotknij przycisku sklepu.', 'Walk up to the shop and tap the shop button.')
+          : tips()[o?.type] ||
             (touchLayout()
-              ? 'Przeciągnij element. Aby zaznaczyć kilka obiektów, przeciągnij po pustym miejscu.'
-              : 'Przeciągnij zaznaczenie, aby je przesunąć. Przytrzymaj Shift, aby wybrać więcej elementów.')) +
+              ? t(
+                  'Przeciągnij element. Aby zaznaczyć kilka obiektów, przeciągnij po pustym miejscu.',
+                  'Drag an object. To select several, drag across empty space.',
+                )
+              : t(
+                  'Przeciągnij zaznaczenie, aby je przesunąć. Przytrzymaj Shift, aby wybrać więcej elementów.',
+                  'Drag the selection to move it. Hold Shift to select more objects.',
+                ))) +
         '</p>' +
-        btn('levelTab', 'Ustawienia planszy', 'Ustawienia planszy', 'map', 'ew-light ew-wide')
+        btn('levelTab', t('Ustawienia planszy', 'Level settings'), t('Ustawienia planszy', 'Level settings'), 'map', 'ew-light ew-wide')
     }
     const panel = $('.ew-props')
     const scroll = panel.scrollTop
@@ -1158,7 +1454,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       target = activePanel === 'selection' && selected.size === 1 ? picked()[0] : level
     if (!(k in target)) return
     let v
-    if (k === 'name') v = input.value.trim().slice(0, 48) || 'Bez nazwy'
+    if (k === 'name') v = input.value.trim().slice(0, 48) || t('Bez nazwy', 'Untitled')
     else if (k === 'text') v = input.value.trim().slice(0, 84)
     else if (k === 'axis') v = input.value === '1' ? 'y' : 'x'
     else if (input.tagName === 'SELECT') v = +input.value
@@ -1188,23 +1484,34 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     const issues = $('.ew-status'),
       count = currentIssues.length
     const text = count
-      ? (currentIssues.some((i) => !i.warn) ? 'Do poprawy' : 'Do sprawdzenia') + ' (' + count + ')'
-      : 'Plansza gotowa'
+      ? (currentIssues.some((i) => !i.warn) ? t('Do poprawy', 'Needs fixing') : t('Do sprawdzenia', 'Worth checking')) +
+        ' (' +
+        count +
+        ')'
+      : t('Plansza gotowa', 'Level ready')
     issues.classList.toggle('ew-attention', !!count)
     issues.innerHTML = svg(count ? 'warn' : 'ok') + '<span>' + text + '</span>'
-    issues.title = count ? currentIssues[0].text : 'Kontrola planszy · ' + level.objects.length + ' elementów'
+    issues.title = count
+      ? currentIssues[0].text
+      : t('Kontrola planszy · {n} elementów', level.objects.length === 1 ? 'Level check · {n} object' : 'Level check · {n} objects', {
+          n: level.objects.length,
+        })
     $('[data-action=inspector]').classList.toggle('ew-has-issues', !!count)
     if ($('.ew-save-state'))
-      $('.ew-save-state').textContent = dirty ? 'Szkic • zapisz w bibliotece' : 'Zapisano w bibliotece'
+      $('.ew-save-state').textContent = dirty
+        ? t('Szkic • zapisz w bibliotece', 'Draft • save it to your library')
+        : t('Zapisano w bibliotece', 'Saved in your library')
   }
   function problems() {
     const errs = currentIssues.filter((e) => !e.warn),
       warnings = currentIssues.filter((e) => e.warn)
     const list = [...errs, ...warnings]
     modal(
-      'Sprawdzanie planszy',
+      t('Sprawdzanie planszy', 'Level check'),
       list.length
-        ? '<p>Wybierz pozycję z listy, aby pokazać miejsce na planszy.</p>' +
+        ? '<p>' +
+            t('Wybierz pozycję z listy, aby pokazać miejsce na planszy.', 'Pick an item from the list to show the spot on the level.') +
+            '</p>' +
             list
               .slice(0, 60)
               .map(
@@ -1217,10 +1524,23 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
                   '</button>',
               )
               .join('') +
-            (list.length > 60 ? '<p>Pozostałe uwagi pojawią się po poprawieniu błędów.</p>' : '')
-        : '<p>Start, meta oraz granice są poprawne. Plansza zawiera ' +
-            level.objects.length +
-            ' elementów.</p><p>Ocena zasięgu skoków jest przybliżona. Sprawdź w grze ruch platform i trudność trasy.</p>',
+            (list.length > 60
+              ? '<p>' + t('Pozostałe uwagi pojawią się po poprawieniu błędów.', 'More notes will appear once you fix the errors.') + '</p>'
+              : '')
+        : '<p>' +
+            t(
+              'Start, meta oraz granice są poprawne. Plansza zawiera {n} elementów.',
+              level.objects.length === 1
+                ? 'Start, finish and borders are fine. The level has {n} object.'
+                : 'Start, finish and borders are fine. The level has {n} objects.',
+              { n: level.objects.length },
+            ) +
+            '</p><p>' +
+            t(
+              'Ocena zasięgu skoków jest przybliżona. Sprawdź w grze ruch platform i trudność trasy.',
+              'Jump reach is only estimated. Playtest the moving ledges and how hard the route is.',
+            ) +
+            '</p>',
     )
   }
   function sync() {
@@ -1239,7 +1559,12 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     for (const b of $$('.ew-tile')) b.classList.toggle('ew-on', b.dataset.kind === brush)
     view.dataset.tool = activeTool
     $('.ew-mode').textContent =
-      { select: 'Zaznaczanie', hand: 'Przesuwanie', erase: 'Gumka', place: labels[brush] }[activeTool] +
+      {
+        select: t('Zaznaczanie', 'Selecting'),
+        hand: t('Przesuwanie', 'Panning'),
+        erase: t('Gumka', 'Eraser'),
+        place: label(brush),
+      }[activeTool] +
       (grid ? '  ·  20 px' : '')
     invalidate()
   }
@@ -1284,7 +1609,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
   }
   function isFull(extra = 1) {
     if (level.objects.length + extra <= MAX) return false
-    toast('Osiągnięto limit ' + MAX + ' elementów.', true)
+    toast(t('Osiągnięto limit {n} elementów.', 'You hit the limit of {n} objects.', { n: MAX }), true)
     return true
   }
   function candidate(type, p, free) {
@@ -1324,7 +1649,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
   function duplicate(arr) {
     const copies = copy(arr.filter((o) => !singleton(o.type)))
     if (!copies.length) {
-      toast('Skopiuj element inny niż start lub meta.')
+      toast(t('Skopiuj element inny niż start lub meta.', 'Copy something other than the start or finish.'))
       return
     }
     if (isFull(copies.length)) return
@@ -1832,9 +2157,9 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
         break
       case 'help':
         modal(
-          'Jak zbudować poziom?',
+          t('Jak zbudować poziom?', 'How to build a level'),
           '<div class="ew-guide">' +
-            (touchLayout() ? touchHelp : actionsHelp).map((pair) => hintKey(...pair)).join('') +
+            (touchLayout() ? touchHelp() : actionsHelp()).map((pair) => hintKey(...pair)).join('') +
             '</div>',
         )
         break
@@ -1913,7 +2238,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       tool('place', data.kind)
       drawer()
       if (touchLayout()) {
-        toast(labels[data.kind] + ' · Dotknij planszy')
+        toast(label(data.kind) + t(' · Dotknij planszy', ' · Tap the level'))
         $('.ew-toast').dataset.brush = data.kind
       }
     }
@@ -2010,7 +2335,15 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
       if (e.code === 'KeyS') save()
       if (e.code === 'KeyC') {
         clipboard = copy(picked().filter((o) => !singleton(o.type)))
-        toast(clipboard.length ? 'Skopiowano elementy (' + clipboard.length + ').' : 'Wybierz elementy do skopiowania.')
+        toast(
+          clipboard.length
+            ? t(
+                'Skopiowano elementy ({n}).',
+                clipboard.length === 1 ? 'Copied {n} object.' : 'Copied {n} objects.',
+                { n: clipboard.length },
+              )
+            : t('Wybierz elementy do skopiowania.', 'Select objects to copy.'),
+        )
       }
       if (e.code === 'KeyV' && clipboard.length) duplicate(clipboard)
       if (e.code === 'KeyD' && selected.size) duplicate(picked())

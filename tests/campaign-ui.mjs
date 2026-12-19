@@ -86,7 +86,9 @@ try {
     const trace = []
     let bossFrame = null
     let warningFrame = null
+    // Replay with the same hero, so Bruno's talents match the game.
     const result = traverse(l, {
+      hero: 'cowboy',
       onStep: (s, keys) => {
         if (s.boss && s.boss.phase === 2 && !bossFrame) bossFrame = trace.length
         if (

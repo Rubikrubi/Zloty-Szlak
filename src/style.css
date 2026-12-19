@@ -8,6 +8,9 @@
 @import '@fontsource/rye/latin-ext-400.css';
 
 :root {
+  /* Text on the pastel felt signs. */
+  --felt-ink: #4b2614;
+  --felt-glint: 0 1px 0 #fff8e6b0;
   color: #492917;
   font:
     700 18px Nunito,
@@ -120,11 +123,11 @@ body {
   bottom: 17px;
   padding: 0.4em 1.45em 0.5em;
   background: var(--menu-brown) center/100% 100% no-repeat;
-  color: #ffefc7;
+  color: var(--felt-ink);
   font: 900 17px/1.1 Nunito, sans-serif;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  text-shadow: 0 1px 2px #241308;
+  text-shadow: var(--felt-glint);
   filter: drop-shadow(0 2px 2px #28140352);
   pointer-events: none;
 }
@@ -157,10 +160,8 @@ body {
     400 25px Rye,
     Georgia,
     serif;
-  color: #ffefc7;
-  text-shadow:
-    0 1px 2px #1c0c07,
-    0 1px 6px #260d0a99;
+  color: var(--felt-ink);
+  text-shadow: var(--felt-glint);
   filter: drop-shadow(0 3px 2px #32170357);
 }
 #ui .title-stack .plank {
@@ -198,8 +199,6 @@ body {
 }
 #ui .plank.gold {
   background-image: var(--menu-gold);
-  color: #482007;
-  text-shadow: 0 1px 0 #fdebab88;
 }
 #ui .plank.primary {
   width: 376px;
@@ -246,12 +245,12 @@ body {
   border-radius: 50%;
   background: var(--menu-round) center/100% 100% no-repeat;
   filter: drop-shadow(0 3px 1.8px #2b0d0852);
-  color: #fff0c1;
+  color: var(--felt-ink);
 }
 #ui .round svg {
   width: 25px;
   height: 25px;
-  filter: drop-shadow(0 2px 1px #241308a6);
+  filter: drop-shadow(0 1px 0 #fff7e0aa);
 }
 #ui .round:focus-visible:enabled:after,
 #ui .round.chosen:enabled:after {
@@ -600,6 +599,81 @@ body {
 }
 .heroCard span {
   font-size: 17px;
+}
+#ui .heroCard .talent {
+  display: block;
+  max-width: 236px;
+  margin-top: 6px;
+  padding: 0 8px;
+  font: 700 14.5px/1.25 Nunito, sans-serif;
+  color: #6a3a1c;
+  text-align: center;
+}
+#ui .heroCard .talent b {
+  font: 900 14.5px/1.25 Nunito, sans-serif;
+  color: #1d6f66;
+}
+/* Flags under the round buttons switch the language of the whole game. */
+.title-row {
+  flex-wrap: wrap;
+}
+.language {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+/* On a low landscape screen only the flags themselves fit beside the buttons. */
+@media (max-height: 500px) and (min-aspect-ratio: 4/3) {
+  #ui .flag {
+    height: 40px;
+    padding: 0 9px;
+  }
+  #ui .flag span {
+    display: none;
+  }
+  #ui .flag svg {
+    width: 30px;
+    height: 19px;
+  }
+}
+/* The smallest phones on their side: hang the flags beside the round buttons. */
+@media (max-height: 360px) and (min-aspect-ratio: 4/3) {
+  .title-row {
+    position: relative;
+    flex-wrap: nowrap;
+  }
+  .language {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+#ui .flag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 12px;
+  background: var(--menu-brown) center/100% 100% no-repeat;
+  color: var(--felt-ink);
+  text-shadow: var(--felt-glint);
+  font: 900 17px Nunito, sans-serif;
+  filter: drop-shadow(0 3px 1.8px #2b0d0852);
+  opacity: 0.78;
+}
+#ui .flag svg {
+  width: 36px;
+  height: 23px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1.5px #6b4128, 0 2px 2px #2b0d0840;
+}
+#ui .flag[aria-pressed='true'] {
+  background-image: var(--menu-gold);
+  opacity: 1;
+}
+#ui .flag:hover {
+  opacity: 1;
 }
 .settings {
   display: grid;

@@ -10,6 +10,7 @@ import { Simulation, DIFFICULTIES, SHOP, readSkills } from './sim.js'
 import { Soundtrack } from './audio.js'
 import { markup, paintHeroes } from './menu.js'
 import { createEditor, editorSaveKeys } from './editor.js'
+import { t, setLanguage, syncLanguage, languageKey } from './i18n.js'
 
 const ui = document.querySelector('#ui'),
   frame = document.querySelector('#frame'),
@@ -117,7 +118,7 @@ function restore(raw) {
       }
     }
   } catch {
-    notice('Nie udało się odczytać zapisu gry.')
+    notice(t('Nie udało się odczytać zapisu gry.', 'Could not read the saved game.'))
   }
   return structuredClone(defaultSave)
 }
@@ -189,8 +190,10 @@ class Trail extends Phaser.Scene {
       })
       .catch((e) => {
         console.error(e)
-        ui.textContent =
-          'Nie udało się otworzyć dekoracji. Sprawdź kompletność katalogu gry i odśwież stronę.'
+        ui.textContent = t(
+          'Nie udało się otworzyć dekoracji. Sprawdź kompletność katalogu gry i odśwież stronę.',
+          'Could not load the scenery. Check that the game folder is complete and reload the page.',
+        )
       })
   }
   readProgress() {
@@ -198,7 +201,7 @@ class Trail extends Phaser.Scene {
     try {
       raw = localStorage.getItem(key)
     } catch {
-      if (this.savedText === undefined) notice('Zapis jest niedostępny w tym trybie przeglądarki.')
+      if (this.savedText === undefined) notice(t('Zapis jest niedostępny w tym trybie przeglądarki.', 'Saving is unavailable in this browser mode.'))
       this.savedText = null
       return false
     }
@@ -225,7 +228,7 @@ class Trail extends Phaser.Scene {
       this.savedText = raw
       return true
     } catch {
-      notice('Nie można zapisać postępów. Sprawdź miejsce na dysku i ustawienia przeglądarki.')
+      notice(t('Nie można zapisać postępów. Sprawdź miejsce na dysku i ustawienia przeglądarki.', 'Cannot save progress. Check disk space and browser settings.'))
       return false
     }
   }
@@ -291,7 +294,7 @@ class Trail extends Phaser.Scene {
     this.resolution()
     if (document.fullscreenElement) this.full()
     this.menu()
-    notice('Zresetowano grę. Możesz zacząć od pierwszego poziomu.')
+    notice(t('Zresetowano grę. Możesz zacząć od pierwszego poziomu.', 'The game has been reset. You can start from the first level.'))
   }
   edit(view) {
     this.sim = this.stage = null
@@ -309,6 +312,7 @@ class Trail extends Phaser.Scene {
       (n, e) => this.event(n, e),
       this.save.options.difficulty,
       kind === 'campaign' ? this.save.skills : {},
+      this.save.hero,
     )
     const restored = flag && this.sim.restoreFlag(flag)
     if (!restored && this.save[this.flagKey]?.index === this.index) {
@@ -317,19 +321,19 @@ class Trail extends Phaser.Scene {
     }
     const title =
       kind === 'test'
-        ? 'Test planszy'
+        ? t('Test planszy', 'Level test')
         : kind === 'custom'
-          ? 'Moje poziomy'
-          : this.index + 1 + '. ' + level.name
+          ? t('Moje poziomy', 'My levels')
+          : this.index + 1 + '. ' + t(level.name)
     this.stage = new Stage(this.sim, this.save.hero, title, this.save.options)
-    if (restored) this.stage.notice('Wyprawa wznowiona  •  ' + level.name, 3.8)
+    if (restored) this.stage.notice(t('Wyprawa wznowiona', 'Journey resumed') + '  •  ' + t(level.name), 3.8)
     else if (this.index === 0)
       this.stage.notice(
         this.touch.enabled && !this.lastPad
-          ? 'Wychyl drążek do końca, żeby biec.'
+          ? t('Wychyl drążek do końca, żeby biec.', 'Push the stick all the way to run.')
           : this.lastPad
-            ? 'Ruch  ← / →     •     Bieg  RT     •     Skok  A'
-            : 'Ruch  A / D     •     Bieg  Shift     •     Skok  Spacja',
+            ? t('Ruch  ← / →     •     Bieg  RT     •     Skok  A', 'Move  ← / →     •     Run  RT     •     Jump  A')
+            : t('Ruch  A / D     •     Bieg  Shift     •     Skok  Spacja', 'Move  A / D     •     Run  Shift     •     Jump  Space'),
         5.5,
       )
     this.accum = 0
@@ -387,7 +391,7 @@ class Trail extends Phaser.Scene {
       if (document.fullscreenElement) await document.exitFullscreen()
       else await root.requestFullscreen()
     } catch {
-      notice('Pełny ekran jest niedostępny w tym oknie.')
+      notice(t('Pełny ekran jest niedostępny w tym oknie.', 'Full screen is unavailable in this window.'))
     }
   }
   act(id) {
@@ -416,6 +420,10 @@ class Trail extends Phaser.Scene {
     }
     if (id === 'menu') {
       this.menu()
+      return
+    }
+    if (id.startsWith('lang-')) {
+      if (setLanguage(id.slice(5))) this.show(this.mode, id)
       return
     }
     if (id === 'play' || id.startsWith('level-')) {
@@ -505,7 +513,7 @@ class Trail extends Phaser.Scene {
       try {
         clearGameData()
       } catch {
-        notice('Nie udało się zresetować gry. Sprawdź dostęp do pamięci lokalnej.')
+        notice(t('Nie udało się zresetować gry. Sprawdź dostęp do pamięci lokalnej.', 'Could not reset the game. Check access to local storage.'))
         return
       }
       this.resetSession()
@@ -592,6 +600,11 @@ class Trail extends Phaser.Scene {
     // Discard stale sessions before another tab can save a deleted campaign or draft again.
     window.addEventListener('storage', (event) => {
       if (event.storageArea !== localStorage) return
+      if (event.key === languageKey) {
+        if (syncLanguage() && ['menu', 'levels', 'heroes', 'settings', 'credits', 'help'].includes(this.mode))
+          this.show(this.mode, document.activeElement?.dataset.act)
+        return
+      }
       if (event.key === key && event.newValue !== null) {
         if (this.readProgress() && ['menu', 'levels', 'heroes', 'settings', 'shop'].includes(this.mode)) {
           this.show(this.mode, document.activeElement?.dataset.act)

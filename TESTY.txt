@@ -1,3 +1,14 @@
+ZŁOTY SZLAK 1.3.8  •  PASTELOWY FILC I WERSJA ANGIELSKA  •  19 grudnia 2026
+
+ZMIANY
+Filcowe tabliczki w menu, w HUD-zie, na szyldach sklepów i mety oraz w sterowaniu dotykowym mają pastelowe kolory (maślany, miętowy, latte i różany) z jasnym ściegiem. Napisy na nich są ciemnobrązowe. Flagi PL i UK w menu głównym przełączają całą grę, także edytor, na polski lub angielski. Bruno („Twardziel”) ma dodatkowe serce i bęben na 8 kul. Róża („Zwinna”) ma podwójny skok i biega o 8% szybciej. Monety mają ciemny obrys i są o 10% większe, dzięki czemu widać je na jasnym tle.
+
+WYNIKI WERYFIKACJI
+• npm test — 189 testów zakończonych powodzeniem, w tym umiejętności postaci, kompletność angielskiego słownika (nazwy poziomów, rozdziałów, scenerii, drogowskazy i sklep) oraz przejście wszystkich 30 tras jako Bruno i jako Róża.
+• Dodatkowo przejście wszystkich 30 tras obiema postaciami na trzech poziomach trudności — 180 z 180 przejść do mety.
+• tests/campaign-ui.mjs, controls, expansion, touch, mobile-game, shop-ui, vault-ui, caves-ui, menu-options, credits-menu, reset-settings, save-integrity, scenery — powodzenie.
+• tests/editor-ui.mjs, cave-editor, editor-touch, editor-game — powodzenie; edytor sprawdzony także po angielsku.
+
 ZŁOTY SZLAK 1.3.7  •  DREWNIANE DROGOWSKAZY  •  18 grudnia 2026
 
 ZMIANY

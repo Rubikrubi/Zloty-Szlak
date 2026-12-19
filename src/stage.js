@@ -1,9 +1,9 @@
-import { limit, pictures as img, label, placard, world, sparkle, glow } from './world.js'
+import { limit, pictures as img, label, inked, placard, world, sparkle, glow } from './world.js'
 import { feltStrip } from './handmade-platforms.js'
 import { drawOreChip } from './mining.js'
+import { t as tr } from './i18n.js'
 export const clock = (time) =>
   [Math.floor(time / 60), Math.floor(time % 60)].map((n) => String(n).padStart(2, '0')).join(':')
-const white = '#ffefc8'
 const draw = (c, n, x, y, w, h = w) => c.drawImage(img[n], x - w / 2, y - h / 2, w, h)
 function ribbon(c, text, y, color = 'brown') {
   c.font = '900 20px Nunito'
@@ -20,35 +20,35 @@ function hud(c, sim, stage) {
     draw(c, 'heart', 124 + (i - (p.maxHp - 1) / 2) * gap, 49, gap - 2, (gap - 2) * 0.92)
   }
   c.globalAlpha = 1
-  c.fillStyle = '#ffeca543'
+  c.fillStyle = '#6a3d2240'
   c.fillRect(208, 33, 1, 31)
   draw(c, 'ammo', 239, 48, 31, 34)
-  label(c, p.ammo, 277, 50, 24, white, 'Nunito', 41)
+  inked(c, p.ammo, 277, 50, 24, 'Nunito', 41)
   draw(c, 'dynamite', 319, 48, 28, 34)
-  label(c, p.dynamite, 352, 50, 24, white, 'Nunito', 33)
+  inked(c, p.dynamite, 352, 50, 24, 'Nunito', 33)
   if (p.reloading) {
-    c.fillStyle = '#e2c47f'
+    c.fillStyle = '#b4500c'
     c.fillRect(226, 66, 64 * (1 - p.reloading / 0.78), 3)
   }
   feltStrip(c, img['menu-brown'], 817, 14, 377, 70)
   draw(c, 'coin', 869, 48, 32, 33)
-  label(c, p.coins, 913, 50, 24, white, 'Nunito', 50)
+  inked(c, p.coins, 913, 50, 24, 'Nunito', 50)
   draw(c, 'gem', 962, 48, 36, 31)
-  label(c, p.gems + '/' + sim.totalGems, 1018, 44, 21)
+  inked(c, p.gems + '/' + sim.totalGems, 1018, 44, 21)
   // Filled turquoise stitches show how many rescues are still available.
   const marks = Math.min(3, sim.totalGems)
   for (let i = 0; i < marks; i++) {
-    c.fillStyle = i < p.blessings ? '#70ede7' : '#987b64'
+    c.fillStyle = i < p.blessings ? '#1d9c96' : '#b39680'
     c.beginPath()
     c.roundRect(997 + 15 * i, 59, 12, 5, 2.5)
     c.fill()
   }
   draw(c, 'clock', 1069, 48, 30, 36)
-  label(c, clock(t), 1123, 50, 22, white, 'Nunito', 65)
+  inked(c, clock(t), 1123, 50, 22, 'Nunito', 65)
   if (sim.boss && !sim.inVault) {
     const e = sim.boss
     feltStrip(c, img['menu-red'], 413, 15, 395, 68)
-    label(c, 'Herszt  •  Faza ' + e.phase, 610, 41, 19, white, 'Rye')
+    inked(c, tr('Herszt  •  Faza {n}', 'Boss  •  Phase {n}', { n: e.phase }), 610, 41, 19, 'Rye')
     c.fillStyle = '#200e0f'
     c.fillRect(458, 55, 305, 8)
     c.fillStyle = '#ff7e42'
@@ -58,8 +58,15 @@ function hud(c, sim, stage) {
     placard(c, stage.label, 611, 48, 378, 71, 22)
     c.globalAlpha = 1
   }
-  if (p.dead) ribbon(c, sim.spawn.type === 'checkpoint' ? 'Powrót do chorągwi…' : 'Powrót na początek…', sim.underground ? 115 : 618)
-  else if (sim.prompt) ribbon(c, stage.usingPad ? sim.prompt.replace(/^E  •/, 'Y  •') : sim.prompt,
+  if (p.dead)
+    ribbon(
+      c,
+      sim.spawn.type === 'checkpoint'
+        ? tr('Powrót do chorągwi…', 'Back to the flag…')
+        : tr('Powrót na początek…', 'Back to the start…'),
+      sim.underground ? 115 : 618,
+    )
+  else if (sim.prompt) ribbon(c, stage.usingPad ? tr(sim.prompt).replace(/^E  •/, 'Y  •') : tr(sim.prompt),
     sim.underground || sim.inVault ? 110 : 642, 'teal')
   else if (stage.message && t < stage.until) {
     c.globalAlpha = limit((stage.until - t) * 3, 0, 1)
@@ -93,7 +100,8 @@ const bursts = {
   shatter: 22,
   finish: 50,
 }
-const rewards = { coin: '+1', chest: '+5', gem: '+1 ratunek', heart: '+1', ammo: '+12', dynamite: '+2', secret: '+8' }
+const rewards = { coin: '+1', chest: '+5', gem: ['+1 ratunek', '+1 rescue'], heart: '+1', ammo: '+12', dynamite: '+2', secret: '+8' }
+const reward = (k) => (Array.isArray(rewards[k]) ? tr(...rewards[k]) : rewards[k])
 export class Stage {
   constructor(sim, hero, title, options) {
     this.sim = sim
@@ -145,23 +153,30 @@ export class Stage {
     if (k === 'gem') {
       const p = this.sim.player
       this.notice(p.gems === 3 && this.sim.level.vaultGate
-        ? '3/3 diamenty  •  Przed metą wysadź pękniętą skałę i zejdź do skarbca!'
-        : 'Diamentowe Błogosławieństwo  •  Pozostałe ratunki ' + p.blessings)
+        ? tr('3/3 diamenty  •  Przed metą wysadź pękniętą skałę i zejdź do skarbca!',
+          '3/3 diamonds  •  Before the finish, blast the cracked rock and go down to the vault!')
+        : tr('Diamentowe Błogosławieństwo  •  Pozostałe ratunki {n}', 'Diamond Blessing  •  Rescues left {n}', { n: p.blessings }))
     }
     if (k === 'blessing') {
-      this.notice('Diament cię uratował!  •  Pozostałe ratunki ' + this.sim.player.blessings)
+      this.notice(tr('Diament cię uratował!  •  Pozostałe ratunki {n}', 'A diamond saved you!  •  Rescues left {n}', { n: this.sim.player.blessings }))
       this.parts.push({ k, x: e.x, y: e.y, life: 1.05, t })
     }
-    if (k === 'vaultChest') this.notice('Skarb zdobyty!  •  Wróć na szlak drzwiami po lewej.')
+    if (k === 'vaultChest') this.notice(tr('Skarb zdobyty!  •  Wróć na szlak drzwiami po lewej.', 'Treasure won!  •  Return to the trail through the door on the left.'))
     if (k === 'respawn') {
       this.follow(0, true)
       this.parts = []
-      this.notice('Znowu w siodle!', 1.7)
+      this.notice(tr('Znowu w siodle!', 'Back in the saddle!'), 1.7)
     }
-    if (k === 'hint') this.notice(e.text)
-    if (k === 'checkpoint') this.notice('Punkt kontrolny  •  Zdrowie odnowione', 2)
-    if (k === 'empty') this.notice('Brak zapasów. Poszukaj sklepu lub skrzyni.', 2)
-    if (k === 'phase') this.notice('Herszt zmienia taktykę!', 1.9)
+    if (k === 'hint') this.notice(tr(e.text))
+    if (k === 'checkpoint') this.notice(tr('Punkt kontrolny  •  Zdrowie odnowione', 'Checkpoint  •  Health restored'), 2)
+    if (k === 'empty') this.notice(tr('Brak zapasów. Poszukaj sklepu lub skrzyni.', 'Out of supplies. Look for a shop or a chest.'), 2)
+    if (k === 'phase') this.notice(tr('Herszt zmienia taktykę!', 'The boss changes tactics!'), 1.9)
+    if (k === 'jump' && e.double) {
+      // Róża's mid-air jump leaves a small puff of felt under her boots.
+      for (let i = 0; i < 6; i++)
+        this.parts.push({ k: 'dust', x: e.x + (i - 2.5) * 7, y: e.y, t, vx: (i - 2.5) * 34, vy: 50 + i * 6,
+          life: 0.3, r: 4 + (i % 3), color: '#fbe6cf' })
+    }
     if (k === 'explode' || k === 'hit') this.shake = this.options.shake ? (k === 'hit' ? 5 : 10) : 0
     const count = bursts[k]
     if (!count) return
@@ -178,7 +193,7 @@ export class Stage {
     if (k === 'checkpoint') y -= 106
     if (k === 'hit' || k === 'death') y -= 46
     if (k === 'explode') this.parts.push({ k: 'flash', x, y, t, life: .46, r: e.radius ?? 162 })
-    if (rewards[k]) this.parts.push({ k: 'score', x, y: y - 25, t, life: 0.84, text: rewards[k] })
+    if (rewards[k]) this.parts.push({ k: 'score', x, y: y - 25, t, life: 0.84, text: reward(k) })
     for (let i = 0; i < count * (this.options.particles ? 1 : 0.25); i++) {
       if (shot || k === 'impact') {
         const angle = shot ? e.angle + (Math.random() - .5) * 1.1 : i * 2.4
