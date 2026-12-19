@@ -10,39 +10,6 @@ const skills = ['jump', 'powder', 'frost', 'magnet']
 // Canvas signs share the menu's felt faces. The round buttons are CSS-only.
 export const feltArt = [...decks, 'ladder', 'menu-brown', 'menu-teal', 'menu-red', 'menu-gold']
 
-// Soft pastel felt for every sign. The weave of the original sheet stays as
-// light and shade, and the stitches turn into a pale cream thread.
-const pastel = {
-  gold: [232, 199, 124],
-  teal: [142, 197, 180],
-  brown: [212, 174, 140],
-  red: [226, 150, 139],
-  round: [212, 174, 140],
-}
-async function pastelFelt(piece, name) {
-  const { data, info } = await piece.ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  const light = (i) => 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]
-  let sum = 0,
-    count = 0
-  for (let i = 0; i < data.length; i += 4)
-    if (data[i + 3] > 200 && light(i) < 160) {
-      sum += light(i)
-      count++
-    }
-  const mean = sum / count
-  const [r, g, b] = pastel[name]
-  for (let i = 0; i < data.length; i += 4) {
-    const l = light(i)
-    const shade = 0.76 + 0.24 * Math.min(1.18, l / mean)
-    const stitch = Math.min(1, Math.max(0, (l - 160) / 45))
-    const thread = Math.min(1, l / 235)
-    data[i] = Math.min(255, r * shade) * (1 - stitch) + 255 * thread * stitch
-    data[i + 1] = Math.min(255, g * shade) * (1 - stitch) + 250 * thread * stitch
-    data[i + 2] = Math.min(255, b * shade) * (1 - stitch) + 238 * thread * stitch
-  }
-  return sharp(data, { raw: info })
-}
-
 // Keep the handmade edges and a 4 px margin from the approved "Kremowy ścieg" sheet.
 export async function packMenuArt() {
   const pieces = [
@@ -53,7 +20,7 @@ export async function packMenuArt() {
     ['round', 505, 1004, 240, 242],
   ]
   for (const [name, left, top, width, height] of pieces) {
-    const piece = await pastelFelt(input('menu-stitch').extract({ left, top, width, height }), name)
+    const piece = input('menu-stitch').extract({ left, top, width, height })
     await write(piece.resize({ width: name === 'round' ? 160 : 800 }), 'menu-' + name)
   }
 }

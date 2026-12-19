@@ -159,19 +159,14 @@ export function label(c, str, x, y, s = 20, color = '#fff4cc', font = 'Nunito', 
   if (maxWidth) c.fillText(str, x, y, maxWidth)
   else c.fillText(str, x, y)
 }
-// Dark ink on the pastel felt, with a pale glint under the letters.
-export const feltInk = '#4b2614'
+// Cream letters on the felt signs.
 export function inked(c, str, x, y, s, font = 'Nunito', maxWidth) {
-  c.save()
-  c.shadowColor = '#fff8e6b0'
-  c.shadowOffsetY = 1
-  label(c, str, x, y, s, feltInk, font, maxWidth)
-  c.restore()
+  label(c, str, x, y, s, '#ffefc8', font, maxWidth)
 }
 export function placard(c, text, x, y, w, h, size, color = 'teal', font = 'Rye') {
   feltStrip(c, pictures['menu-' + color], x - w / 2, y - h / 2, w, h)
   const inset = Math.min(w * 0.18, h * 0.62)
-  inked(c, text, x, y, size, font, w - 2 * inset)
+  label(c, text, x, y, size, color === 'gold' ? '#482007' : '#ffefc7', font, w - 2 * inset)
 }
 function timber(c, x, y, w, h) {
   c.drawImage(pictures.plank, x, y, w, h)

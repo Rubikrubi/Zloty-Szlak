@@ -20,14 +20,14 @@ function hud(c, sim, stage) {
     draw(c, 'heart', 124 + (i - (p.maxHp - 1) / 2) * gap, 49, gap - 2, (gap - 2) * 0.92)
   }
   c.globalAlpha = 1
-  c.fillStyle = '#6a3d2240'
+  c.fillStyle = '#ffeca543'
   c.fillRect(208, 33, 1, 31)
   draw(c, 'ammo', 239, 48, 31, 34)
   inked(c, p.ammo, 277, 50, 24, 'Nunito', 41)
   draw(c, 'dynamite', 319, 48, 28, 34)
   inked(c, p.dynamite, 352, 50, 24, 'Nunito', 33)
   if (p.reloading) {
-    c.fillStyle = '#b4500c'
+    c.fillStyle = '#e2c47f'
     c.fillRect(226, 66, 64 * (1 - p.reloading / 0.78), 3)
   }
   feltStrip(c, img['menu-brown'], 817, 14, 377, 70)
@@ -38,7 +38,7 @@ function hud(c, sim, stage) {
   // Filled turquoise stitches show how many rescues are still available.
   const marks = Math.min(3, sim.totalGems)
   for (let i = 0; i < marks; i++) {
-    c.fillStyle = i < p.blessings ? '#1d9c96' : '#b39680'
+    c.fillStyle = i < p.blessings ? '#70ede7' : '#987b64'
     c.beginPath()
     c.roundRect(997 + 15 * i, 59, 12, 5, 2.5)
     c.fill()

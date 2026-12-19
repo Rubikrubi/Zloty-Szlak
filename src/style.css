@@ -8,9 +8,9 @@
 @import '@fontsource/rye/latin-ext-400.css';
 
 :root {
-  /* Text on the pastel felt signs. */
-  --felt-ink: #4b2614;
-  --felt-glint: 0 1px 0 #fff8e6b0;
+  /* Cream text on the felt signs. */
+  --felt-ink: #ffefc7;
+  --felt-glint: 0 1px 2px #241308;
   color: #492917;
   font:
     700 18px Nunito,
@@ -123,11 +123,11 @@ body {
   bottom: 17px;
   padding: 0.4em 1.45em 0.5em;
   background: var(--menu-brown) center/100% 100% no-repeat;
-  color: var(--felt-ink);
+  color: #ffefc7;
   font: 900 17px/1.1 Nunito, sans-serif;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  text-shadow: var(--felt-glint);
+  text-shadow: 0 1px 2px #241308;
   filter: drop-shadow(0 2px 2px #28140352);
   pointer-events: none;
 }
@@ -160,8 +160,10 @@ body {
     400 25px Rye,
     Georgia,
     serif;
-  color: var(--felt-ink);
-  text-shadow: var(--felt-glint);
+  color: #ffefc7;
+  text-shadow:
+    0 1px 2px #1c0c07,
+    0 1px 6px #260d0a99;
   filter: drop-shadow(0 3px 2px #32170357);
 }
 #ui .title-stack .plank {
@@ -199,6 +201,8 @@ body {
 }
 #ui .plank.gold {
   background-image: var(--menu-gold);
+  color: #482007;
+  text-shadow: 0 1px 0 #fdebab88;
 }
 #ui .plank.primary {
   width: 376px;
@@ -245,12 +249,12 @@ body {
   border-radius: 50%;
   background: var(--menu-round) center/100% 100% no-repeat;
   filter: drop-shadow(0 3px 1.8px #2b0d0852);
-  color: var(--felt-ink);
+  color: #fff0c1;
 }
 #ui .round svg {
   width: 25px;
   height: 25px;
-  filter: drop-shadow(0 1px 0 #fff7e0aa);
+  filter: drop-shadow(0 2px 1px #241308a6);
 }
 #ui .round:focus-visible:enabled:after,
 #ui .round.chosen:enabled:after {
@@ -670,6 +674,8 @@ body {
 }
 #ui .flag[aria-pressed='true'] {
   background-image: var(--menu-gold);
+  color: #482007;
+  text-shadow: 0 1px 0 #fdebab88;
   opacity: 1;
 }
 #ui .flag:hover {
