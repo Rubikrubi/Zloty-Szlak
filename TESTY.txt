@@ -1,3 +1,20 @@
+ZŁOTY SZLAK 1.3.10  •  POPRAWKI STEROWANIA I EDYTORA  •  22 grudnia 2026
+
+ZMIANY
+1. Przycisk pada, który zamyka pauzę lub sklep, nie rzuca już dynamitu i nie wywołuje skoku.
+2. Na styku pomostu i ziemi ↓ + skok nie wpycha postaci w grunt.
+3. Strażnik ustawiony w edytorze na ruchomym pomoście nie spada, gdy gracz jest daleko.
+4. Podpowiedź o diamentach przy skarbcu ma wersję angielską.
+5. Kolejne wklejenia w edytorze są przesunięte i nie nakładają się na siebie.
+6. Karta poziomu pokazuje liczbę skarbów w poprawnej formie, np. „Skarby: 1”.
+
+WYNIKI WERYFIKACJI
+• npm test — 191 testów zakończonych powodzeniem.
+• Przejście 30 tras obiema postaciami na trzech poziomach trudności — 180 z 180 przejść do mety.
+• 17 zestawów testów w przeglądarce, w tym controls, campaign-ui, editor-ui i touch — powodzenie.
+• tests/desktop.mjs — powodzenie na Windows/ZlotySzlak.exe.
+• tools/check-installer.mjs — suma SHA-256, instalacja, uruchomienie wersji 1.3.10 i odinstalowanie z zachowaniem profilu gracza.
+
 ZŁOTY SZLAK 1.3.9  •  POWRÓT KREMOWEGO ŚCIEGU  •  19 grudnia 2026
 
 ZMIANY

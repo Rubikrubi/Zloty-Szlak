@@ -122,7 +122,10 @@ export class Simulation {
     }
     this.ladders = this.objects.filter((o) => o.type === 'ladder')
     this.enemies = this.objects.filter((o) => Object.hasOwn(ENEMIES, o.type))
-    for (const enemy of this.enemies) enemy.delay *= this.rules.cooldown
+    for (const enemy of this.enemies) {
+      enemy.delay *= this.rules.cooldown
+      this.boardLedge(enemy)
+    }
     this.interactables = this.objects.filter(
       (o) => LOOT.has(o.type) || ['spikes', 'tnt', 'sign', 'checkpoint', 'shop', 'finish'].includes(o.type),
     )
@@ -446,6 +449,7 @@ export class Simulation {
           vy: 0,
           vx: 0,
         })
+        this.boardLedge(e)
       }
     this.boss = null
     this.landAtSpawn()
@@ -564,7 +568,9 @@ export class Simulation {
       }
     } else p.climbing = false
     if (p.buffer > 0 && !p.hit && (p.coyote > 0 || p.climbing)) {
-      if (i.down && p.floor && !solid(p.floor)) {
+      // Where a deck meets the ground, the ground still holds the player up.
+      const held = space.solids.some((o) => overlap(p.x, HW, o) && p.y >= o.y - 0.015 && p.y - H < o.y + o.h)
+      if (i.down && p.floor && !solid(p.floor) && !held) {
         p.drop = 0.22
         p.y += 3
         p.vy = 80
@@ -822,6 +828,18 @@ export class Simulation {
     this.event('hatchet', { x, y }, { dir: e.dir })
   }
 
+  // A guard placed on a moving ledge belongs to it from the start, even when
+  // the ledge has already travelled away from the guard's home position.
+  boardLedge(e) {
+    if (e.type === 'vulture') return
+    const under = (o) => overlap(e.homeX, e.w * 0.37, { x: o.homeX, w: o.w }) && Math.abs(e.homeY - o.homeY) <= 5
+    const ledge = this.dynamic.find((o) => o.type === 'moving' && under(o))
+    if (!ledge || this.floors.some((o) => o.type !== 'moving' && under(o))) return
+    e.x = e.patrolX = e.homeX + ledge.x - ledge.homeX
+    e.y = ledge.y
+    e.floor = ledge
+  }
+
   // Keep patrols on user-built platforms as well as solid ground. A guard who
   // loses a foothold can land on a lower walkway and continue a new patrol.
   supportGuard(e, dt) {
@@ -989,7 +1007,11 @@ export class Simulation {
         if (!e.dead) e.gone = true
         continue
       }
-      if (Math.abs(e.x - p.x) > 1450) continue
+      if (Math.abs(e.x - p.x) > 1450) {
+        // Distant guards rest, but a moving ledge still carries them along.
+        if (e.floor?.type === 'moving') this.supportGuard(e, dt)
+        continue
+      }
       tick(e, 'cooldown', dt)
       tick(e, 'hit', dt)
       tick(e, 'supply', dt)

@@ -105,6 +105,7 @@ test("Angielska wersja zna nazwy poziomów, rozdziałów, scenerii, tabliczek i 
     need(item.description);
   }
   Object.values(DIFFICULTIES).forEach((d) => need(d.name));
+  for (const gems of [0, 1, 2]) need("Skarbiec  •  Diamenty " + gems + "/3");
   assert.deepEqual(missing, []);
 });
 

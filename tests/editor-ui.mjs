@@ -87,6 +87,9 @@ try{
   assert.match(await page.locator('.ew-picked').textContent(),/Wybrano 2/);
   await page.keyboard.press('Control+c');await page.keyboard.press('Control+v');
   assert.equal((await sheet()).objects.length,demo.objects.length+5);
+  await page.keyboard.press('Control+v');
+  {const o=(await sheet()).objects,n=o.length;assert.notDeepEqual(o[n-1],o[n-3],'Kolejne wklejenie nie nakłada się na poprzednie');}
+  await act('undo');
   await page.keyboard.press('Delete');
   await act('undo');await act('redo');
   assert.equal((await sheet()).objects.length,demo.objects.length+3);

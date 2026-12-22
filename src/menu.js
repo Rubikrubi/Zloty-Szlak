@@ -361,7 +361,7 @@ export function markup(app) {
                 (locked
                   ? t('Ukończ poziom {n}', 'Finish level {n}', { n: i })
                   : r
-                    ? '★'.repeat(r.stars) + '  ·  ' + clock(r.time) + '  ·  ' + t('{n} skarbów', '{n} treasures', { n: r.treasures })
+                    ? '★'.repeat(r.stars) + '  ·  ' + clock(r.time) + '  ·  ' + t('Skarby: {n}', 'Treasures: {n}', { n: r.treasures })
                     : t('Gotowy do gry', 'Ready to play')) +
                 '</small></span></button>'
               )

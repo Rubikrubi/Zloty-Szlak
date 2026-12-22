@@ -251,3 +251,32 @@ test('Sęp nurkuje, strzelec sygnalizuje atak i nie może strzelać przez litą 
   const cover=create([floor(),floor(280,70,260),object('shooter',462)]);
   run(cover,480); assert.equal(cover.player.hp,5); assert.equal(cover.events.filter(e=>e.name==='enemyShoot').length,0);
 });
+
+test('Na styku pomostu i ziemi zejście w dół nie wpycha postaci w lity grunt',()=>{
+  const deck=object('platform',400,560,{w:200,h:26});
+  const place=x=>{
+    const s=create([floor(0,400),deck,floor(600,910)]);
+    Object.assign(s.player,{x,y:560}); run(s,2);
+    run(s,30,{down:true,jump:true});
+    return s;
+  };
+  for (const x of [390,410,590,610]) {
+    const s=place(x); run(s,120);
+    assert.equal(s.player.y,560,'x = '+x);
+  }
+  assert.ok(place(500).player.y>570);
+});
+
+test('Strażnik jedzie na ruchomym pomoście także wtedy, gdy gracz jest daleko',()=>{
+  for (const axis of ['x','y']) for (let away=1;away<=12;away++) {
+    const s=new Simulation({width:9000,height:720,objects:[object('start',100),floor(0,9000),
+      object('moving',4000,300,{w:160,h:24,range:120,speed:90,axis}),object('patrol',4080,300,{range:60})]});
+    const [e]=s.enemies;
+    run(s,away*50);
+    s.player.x=3000; run(s,60);
+    assert.equal(e.floor?.type,'moving'); assert.equal(e.y,e.floor.y);
+    s.player.x=100; run(s,away*50);
+    s.player.x=3500; s.respawn(); s.player.x=3000; run(s,60);
+    assert.equal(e.floor?.type,'moving'); assert.equal(e.hp,e.maxHp);
+  }
+});

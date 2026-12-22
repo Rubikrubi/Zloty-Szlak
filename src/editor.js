@@ -1672,6 +1672,7 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
     }
     tool('select')
     commit(before)
+    return true
   }
 
   // Camera, grid and selection overlays share world coordinates with the game renderer.
@@ -2345,7 +2346,8 @@ export function createEditor({ root, render, icon, onTest, onPlay, onExit, sound
             : t('Wybierz elementy do skopiowania.', 'Select objects to copy.'),
         )
       }
-      if (e.code === 'KeyV' && clipboard.length) duplicate(clipboard)
+      // Offset the next paste from this one instead of stacking identical copies.
+      if (e.code === 'KeyV' && clipboard.length && duplicate(clipboard)) clipboard = copy(picked())
       if (e.code === 'KeyD' && selected.size) duplicate(picked())
       if (e.code === 'KeyA') {
         tool('select')

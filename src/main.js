@@ -153,6 +153,7 @@ class Trail extends Phaser.Scene {
     this.held = new Set()
     this.pressed = new Set()
     this.pad = {}
+    this.padHeld = new Set()
     this.pointer = { down: false }
     this.touch = new TouchControls(this.game.canvas)
     this.accum = 0
@@ -265,6 +266,9 @@ class Trail extends Phaser.Scene {
     this.held.clear()
     this.pressed.clear()
     this.pointer.down = false
+    // The button that closed a menu must not also jump or throw dynamite.
+    if (mode === 'play')
+      this.padHeld = new Set(['jump', 'throw', 'shoot', 'interact'].filter((k) => this.pad[k]))
     ui.innerHTML = markup(this)
     if (scroll && ui.querySelector('.veil')) ui.querySelector('.veil').scrollTop = scroll
     frame.dataset.screen = mode
@@ -746,6 +750,7 @@ class Trail extends Phaser.Scene {
     }
     const prev = this.pad
     this.pad = a
+    for (const k of this.padHeld) if (!a[k]) this.padHeld.delete(k)
     const edge = (k) => a[k] && !prev[k]
     if (Object.keys(a).some(edge)) {
       this.lastPad = true
@@ -764,7 +769,8 @@ class Trail extends Phaser.Scene {
   }
   inputState() {
     const k = (...ids) => ids.some((key) => this.held.has(key) || this.pressed.has(key))
-    const g = this.pad
+    const g = { ...this.pad }
+    for (const key of this.padHeld) g[key] = false
     const i = {
       left: g.left || k('ArrowLeft', 'KeyA'),
       right: g.right || k('ArrowRight', 'KeyD'),
